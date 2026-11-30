@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { SearchExperience } from "@/components/search-experience";
 import { catalogSearch } from "@/lib/catalog";
 import { creaPhotoUrl } from "@/lib/crea-photo";
@@ -39,9 +40,9 @@ export default async function SearchPage({
   const page = filters.page || 1;
   const pages = Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE));
   const lcp = results[0]?.images?.[0];
+  if (lcp) preload(creaPhotoUrl(lcp, "med"), { as: "image", fetchPriority: "high" });
   return (
     <>
-      {lcp ? <link rel="preload" as="image" href={creaPhotoUrl(lcp, "med")} fetchPriority="high" /> : null}
       <SearchExperience
         filters={filters}
         properties={results}

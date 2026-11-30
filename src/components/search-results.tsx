@@ -180,7 +180,8 @@ export function SearchResults({
             >
               <PropertyCard
                 property={property}
-              priority={i < 3}
+              priority={i === 0}
+              eager={i > 0 && i < 3}
                 layout="list"
               />
             </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { preload } from "react-dom";
 import { PropertyDetail } from "@/components/property-detail";
 import { catalogListing } from "@/lib/catalog";
 import { creaPhotoUrl } from "@/lib/crea-photo";
@@ -59,14 +60,6 @@ export default async function HomeDetailsPage({
   }
 
   const photo = property.images?.[0];
-  return (
-    <>
-      {photo ? (
-        <>
-          <link rel="preload" as="image" href={creaPhotoUrl(photo, "med")} fetchPriority="high" />
-        </>
-      ) : null}
-      <PropertyDetail property={property} />
-    </>
-  );
+  if (photo) preload(creaPhotoUrl(photo, "med"), { as: "image", fetchPriority: "high" });
+  return <PropertyDetail property={property} />;
 }

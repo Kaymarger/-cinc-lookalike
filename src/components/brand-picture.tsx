@@ -1,3 +1,5 @@
+import { preload } from "react-dom";
+
 /** Brand art as AVIF, then WebP, then the original file. Not routed through the image optimizer. */
 export function BrandPicture({
   name,
@@ -19,12 +21,11 @@ export function BrandPicture({
   priority?: boolean;
 }) {
   const base = `/brand/${name}`;
+  if (priority) {
+    preload(`${base}.avif`, { as: "image", type: "image/avif", fetchPriority: "high" });
+  }
   return (
-    <>
-      {priority ? (
-        <link rel="preload" as="image" href={`${base}.avif`} type="image/avif" fetchPriority="high" />
-      ) : null}
-      <picture className={pictureClassName}>
+    <picture className={pictureClassName}>
         <source srcSet={`${base}.avif`} type="image/avif" />
         <source srcSet={`${base}.webp`} type="image/webp" />
         <img
@@ -36,7 +37,6 @@ export function BrandPicture({
           decoding="async"
           className={className}
         />
-      </picture>
-    </>
+    </picture>
   );
 }

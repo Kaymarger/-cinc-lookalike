@@ -7,7 +7,7 @@ import { PageAssist } from "@/components/page-assist";
 import { useDemoAuth } from "@/lib/demo-auth";
 import { useSavedHomes } from "@/lib/saved-homes";
 import { useSavedSearches } from "@/lib/saved-searches";
-import { AlertSettings } from "@/app/account/settings/page";
+import { AlertSettings } from "@/components/alert-settings";
 import { useRecentlyViewed } from "@/lib/recently-viewed";
 
 const LINKS = [
