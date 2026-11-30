@@ -14,11 +14,13 @@ import { cn } from "@/lib/utils";
 export function PropertyCard({
   property,
   priority = false,
+  eager = false,
   className,
   layout = "grid",
 }: {
   property: Property;
   priority?: boolean;
+  eager?: boolean;
   className?: string;
   /** grid = featured/home cards; list = search column (CINC card--property2) */
   layout?: "grid" | "list";
@@ -59,6 +61,7 @@ export function PropertyCard({
               height={400}
               className="property-image absolute inset-0 h-full w-full object-cover"
               priority={priority}
+              eager={eager}
               variant="card"
             />
           ) : (
