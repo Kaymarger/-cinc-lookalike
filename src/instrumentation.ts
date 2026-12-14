@@ -6,8 +6,9 @@ export async function register() {
     if (result === "ready") console.log("[audit] QA admin is ready");
     const { retireQaOfficeOnce } = await import("./lib/qa-office");
     await retireQaOfficeOnce();
-    const { deleteQaRetestLeadsOnce } = await import("./lib/qa-leads");
+    const { deleteQaRetestLeadsOnce, deleteQa1214LeadsOnce } = await import("./lib/qa-leads");
     await deleteQaRetestLeadsOnce();
+    await deleteQa1214LeadsOnce();
   } catch (error) {
     console.error("[audit] seed failed", error instanceof Error ? error.name : "error");
   }
