@@ -90,6 +90,9 @@ test("area variants, phone format, and ad hashes stay free of raw contact text",
   assert.equal(landingHeadline("North Vancouver"), "Find your next home in North Vancouver");
   assert.equal(matchedSearchPath("North Vancouver"), "/search?city=North+Vancouver&sort=newest");
   assert.equal(areaFromParams({ utm_term: "homes for sale" }), "");
+  assert.equal(areaFromParams({ utm_term: "kitsilano" }), "Kitsilano");
+  assert.equal(matchedSearchPath("Kitsilano"), "/search?q=Kitsilano&sort=newest");
+  assert.equal(matchedSearchPath("kitsilano"), "/search?q=Kitsilano&sort=newest");
   assert.equal(formatPhoneInput("6045550100"), "(604) 555-0100");
   assert.equal(normalizePhoneForAds("(604) 555-0100"), "+16045550100");
   assert.equal(normalizeEmailForAds("  Alex@Example.com "), "alex@example.com");

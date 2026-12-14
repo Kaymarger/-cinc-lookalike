@@ -79,10 +79,19 @@ export function PublicLeadForm({
 
   useEffect(() => {
     if (!done || intent !== "buyer") return;
-    const timer = window.setTimeout(() => {
+    let left = false;
+    const go = () => {
+      if (left) return;
+      left = true;
       window.location.assign(nextHref);
-    }, 1800);
-    return () => window.clearTimeout(timer);
+    };
+    const timer = window.setTimeout(go, 4000);
+    window.addEventListener("gvhs-conversion-done", go);
+    return () => {
+      left = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("gvhs-conversion-done", go);
+    };
   }, [done, intent, nextHref]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
