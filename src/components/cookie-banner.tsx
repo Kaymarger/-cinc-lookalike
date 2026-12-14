@@ -41,7 +41,7 @@ function remember(choice: Choice) {
   window.dispatchEvent(new Event("gvhs-consent"));
 }
 
-export function CookieBanner() {
+export function CookieBanner({ inline = false }: { inline?: boolean }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -79,7 +79,11 @@ export function CookieBanner() {
   return (
     <div
       id="cookie-banner"
-      className="fixed inset-x-0 bottom-0 z-[80] border-t border-[#e6ebef] bg-white px-3 py-2 text-[13px] leading-snug text-[#1f2930] shadow-[0_-1px_4px_rgba(0,0,0,0.06)]"
+      className={
+        inline
+          ? "border-b border-[#e6ebef] bg-white px-3 py-2 text-[13px] leading-snug text-[#1f2930]"
+          : "fixed inset-x-0 bottom-0 z-[80] border-t border-[#e6ebef] bg-white px-3 py-2 text-[13px] leading-snug text-[#1f2930] shadow-[0_-1px_4px_rgba(0,0,0,0.06)]"
+      }
     >
       <div className="mx-auto flex max-w-[1170px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p>
