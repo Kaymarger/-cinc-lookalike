@@ -321,7 +321,7 @@ export async function POST(request: Request) {
     return Response.json({
       ok: true,
       persisted: true,
-      existing: saved.id !== lead.id,
+      existing: !result.created,
       storage: "postgres",
       alerts,
       lead: publicLead(saved),
