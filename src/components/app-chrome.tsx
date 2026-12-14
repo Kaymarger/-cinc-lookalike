@@ -52,7 +52,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
     return (
       <AuthModalProvider>
         <WelcomeToast />
-        <CookieBanner />
+        <CookieBanner inline />
         <header className="border-b border-[#e6ebef] bg-white">
           <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4">
             <Link href="/" className="truncate text-[15px] font-semibold text-[#04427d]">
