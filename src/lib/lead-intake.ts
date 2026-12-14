@@ -2,12 +2,14 @@ import {
   gtagIsConfigured,
   installFbqStub,
   installGtagStub,
+  loadGtagLibrary,
   loadMetaLibrary,
   markGtagConfigured,
   markMetaInited,
   metaIsInited,
   pageViewEventId,
 } from "./ads-load";
+import { PLACES } from "./places";
 import { consentGrantedInBrowser } from "./ads-consent";
 import { googleAdsId, googleAdsLeadLabel } from "./google-ads";
 import { pixelEventsForLead } from "./meta-pixel-events";
@@ -290,12 +292,26 @@ function usablePlace(value: string): string {
   return value;
 }
 
+function knownPlace(value: string) {
+  const needle = value.trim().toLowerCase();
+  return PLACES.find((place) => place.label.toLowerCase() === needle);
+}
+
+/** Ad terms arrive lowercase. A known place keeps its spelling; anything else is title case. */
+function displayPlace(value: string): string {
+  const known = knownPlace(value);
+  if (known) return known.label;
+  if (/[a-z]/.test(value) && /[A-Z]/.test(value)) return value;
+  return value.replace(/\p{L}+/gu, (word) => word.charAt(0).toLocaleUpperCase("en-CA") + word.slice(1).toLocaleLowerCase("en-CA"));
+}
+
 export function areaFromParams(params: Record<string, string | string[] | undefined>): string {
   const pick = (key: string) => {
     const raw = params[key];
     return cleanArea(Array.isArray(raw) ? raw[0] : raw);
   };
-  return pick("area") || pick("city") || usablePlace(pick("utm_term"));
+  const raw = pick("area") || pick("city") || usablePlace(pick("utm_term"));
+  return raw ? displayPlace(raw) : "";
 }
 
 export function landingHeadline(area: string): string {
@@ -304,7 +320,10 @@ export function landingHeadline(area: string): string {
 
 export function matchedSearchPath(area: string): string {
   const params = new URLSearchParams();
-  if (area) params.set("city", area);
+  const place = area.trim() ? displayPlace(area) : "";
+  const known = place ? knownPlace(place) : undefined;
+  if (known?.kind === "city") params.set("city", known.city);
+  else if (place) params.set("q", known?.label || place);
   params.set("sort", "newest");
   return `/search?${params.toString()}`;
 }
@@ -436,13 +455,18 @@ export async function trackLeadConversion(
     });
   }
   if (ads?.ga4) gtag("event", "generate_lead", { send_to: ads.ga4 });
+  const finish = () => window.dispatchEvent(new Event("gvhs-conversion-done"));
   if (google && label) {
+    loadGtagLibrary(google);
     gtag("event", "conversion", {
       send_to: `${google}/${label}`,
       value: 1.0,
       currency: "CAD",
       transaction_id: leadId,
+      event_callback: finish,
     });
+  } else {
+    finish();
   }
   window.dispatchEvent(new Event("gvhs-load-ads"));
 }

@@ -558,6 +558,20 @@ export function SearchFiltersBar({
                 </span>
               )}
             </button>
+            <select
+              aria-label="Sort listings"
+              className="h-10 min-w-0 flex-1 rounded-full border border-[#d7e0e8] bg-white px-3 text-sm text-[#333] lg:hidden"
+              value={filters.sort ?? "newest"}
+              onChange={(event) => update("sort", (event.target.value as SearchFilters["sort"]) || "newest")}
+            >
+              <option value="newest">Latest Listings</option>
+              <option value="price-asc">Price (Low to High)</option>
+              <option value="price-desc">Price (High to Low)</option>
+              <option value="beds-desc">Beds</option>
+              <option value="baths-desc">Baths</option>
+              <option value="sqft-desc">Largest first</option>
+              <option value="year-desc">Year Built</option>
+            </select>
           </div>
 
           <div className="hidden">

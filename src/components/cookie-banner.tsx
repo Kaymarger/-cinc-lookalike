@@ -54,6 +54,26 @@ export function CookieBanner() {
     });
   }, []);
 
+  useEffect(() => {
+    if (!show) return;
+    const lift = () => {
+      const banner = document.getElementById("cookie-banner");
+      const height = (banner?.offsetHeight ?? 72) + 16;
+      document.documentElement.style.scrollPaddingBottom = `${height}px`;
+      const submit = document.getElementById("start-submit");
+      if (!submit) return;
+      const rect = submit.getBoundingClientRect();
+      if (rect.bottom > window.innerHeight - height + 8) {
+        submit.scrollIntoView({ block: "center" });
+      }
+    };
+    const frame = window.requestAnimationFrame(lift);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.documentElement.style.scrollPaddingBottom = "";
+    };
+  }, [show]);
+
   if (!show) return null;
 
   return (
