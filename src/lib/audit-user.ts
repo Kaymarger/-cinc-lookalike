@@ -1,12 +1,13 @@
+import { auditLoginEmail } from "./audit-account";
 import { officeDb } from "./leads-db";
 import { hashPassword } from "./password-hash";
 
-export const AUDIT_EMAIL_DEFAULT = "audit@cinc-lookalike.local";
+export { AUDIT_EMAIL_DEFAULT } from "./audit-account";
 
 export async function ensureAuditAdmin(): Promise<"skipped" | "ready"> {
   const password = process.env.AUDIT_PASSWORD?.trim() || "";
   if (!password) return "skipped";
-  const email = (process.env.AUDIT_EMAIL?.trim() || AUDIT_EMAIL_DEFAULT).toLowerCase();
+  const email = auditLoginEmail();
   const sql = await officeDb();
   if (!sql) return "skipped";
   const hash = await hashPassword(password);
@@ -20,7 +21,7 @@ export async function ensureAuditAdmin(): Promise<"skipped" | "ready"> {
       'admin',
       'QA',
       'Audit',
-      false,
+      true,
       false,
       false,
       true
@@ -30,7 +31,7 @@ export async function ensureAuditAdmin(): Promise<"skipped" | "ready"> {
       role = 'admin',
       first_name = 'QA',
       last_name = 'Audit',
-      active = false,
+      active = true,
       bootstrap = false,
       must_set_password = false,
       routing_hidden = true,

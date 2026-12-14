@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { useOfficeSession } from "./office-session";
 import { ContactsView } from "./contacts-view";
 import { LeadSearchPage } from "./lead-searches";
 import { LeadsView } from "./leads-view";
@@ -90,10 +91,38 @@ function Frame() {
   );
 }
 
+function SignedOutOffice() {
+  const pathname = usePathname() || "/agent";
+  useEffect(() => {
+    const next = `${pathname}${window.location.search}${window.location.hash}`;
+    window.location.replace(`/agent/login?next=${encodeURIComponent(next)}`);
+  }, [pathname]);
+  return (
+    <p className="grid min-h-screen place-items-center bg-[#f4f7f8] px-4 text-sm text-[#555]">
+      Sign in required.
+    </p>
+  );
+}
+
+function OfficeSessionGate({ children }: { children: ReactNode }) {
+  const office = useOfficeSession();
+  if (!office.ready) {
+    return (
+      <p className="grid min-h-screen place-items-center bg-[#f4f7f8] px-4 text-sm text-[#555]">
+        Checking your office session…
+      </p>
+    );
+  }
+  if (!office.user) return <SignedOutOffice />;
+  return children;
+}
+
 export function CincApp() {
   return (
-    <CincStoreProvider>
-      <Frame />
-    </CincStoreProvider>
+    <OfficeSessionGate>
+      <CincStoreProvider>
+        <Frame />
+      </CincStoreProvider>
+    </OfficeSessionGate>
   );
 }

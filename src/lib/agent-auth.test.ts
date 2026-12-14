@@ -5,6 +5,8 @@ import { passwordMatches, readBecome, readSession, safeNext, signBecome, signSes
 test("safeNext only allows agent office paths", () => {
   assert.equal(safeNext("/agent/leads"), "/agent/leads");
   assert.equal(safeNext("/dashboard/spa#leads"), "/dashboard/spa#leads");
+  assert.equal(safeNext("/dashboard/settings"), "/dashboard/settings");
+  assert.equal(safeNext("/dashboard"), "/agent");
   assert.equal(safeNext("https://evil.example"), "/agent");
   assert.equal(safeNext("//evil.example"), "/agent");
   assert.equal(safeNext("/start"), "/agent");

@@ -1,42 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_NAME, verifySession } from "@/lib/agent-auth";
-
-function isOfficePath(pathname: string): boolean {
-  return (
-    pathname === "/agent" ||
-    pathname.startsWith("/agent/") ||
-    pathname === "/dashboard/spa" ||
-    pathname.startsWith("/dashboard/spa/") ||
-    pathname.startsWith("/dashboard/sellersuite") ||
-    pathname.startsWith("/dashboard/landing")
-  );
-}
+import { officeGate } from "@/lib/office-gate";
 
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  if (pathname === "/agent/login" || pathname === "/agent/forgot" || pathname === "/agent/reset") {
-    return NextResponse.next();
-  }
-
-  if (pathname.startsWith("/api/office") || pathname.startsWith("/api/leads/")) {
-    const ok = await verifySession(request.cookies.get(COOKIE_NAME)?.value);
-    if (ok) return NextResponse.next();
-    return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
-  }
-
-  if (pathname === "/api/leads") {
-    if (request.method !== "GET" && request.method !== "HEAD") return NextResponse.next();
-    const ok = await verifySession(request.cookies.get(COOKIE_NAME)?.value);
-    if (ok) return NextResponse.next();
-    return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
-  }
-
-  if (!isOfficePath(pathname)) return NextResponse.next();
+  const decision = officeGate(request.nextUrl.pathname, request.method);
+  if (decision === "public" || decision === "open") return NextResponse.next();
 
   const ok = await verifySession(request.cookies.get(COOKIE_NAME)?.value);
   if (ok) return NextResponse.next();
 
+  if (decision === "api") {
+    return NextResponse.json({ ok: false, message: "Sign in required." }, { status: 401 });
+  }
+
+  const { pathname } = request.nextUrl;
   const url = request.nextUrl.clone();
   url.pathname = "/agent/login";
   url.search = "";
@@ -50,8 +27,14 @@ export const config = {
     "/agent/:path*",
     "/dashboard/spa",
     "/dashboard/spa/:path*",
+    "/dashboard/sellersuite",
     "/dashboard/sellersuite/:path*",
+    "/dashboard/landing",
     "/dashboard/landing/:path*",
+    "/dashboard/settings",
+    "/dashboard/settings/:path*",
+    "/dashboard/pages",
+    "/dashboard/pages/:path*",
     "/api/leads",
     "/api/leads/:path*",
     "/api/office/:path*",

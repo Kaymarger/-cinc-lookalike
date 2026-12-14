@@ -21,7 +21,9 @@ export function safeNext(value: string | null | undefined): string {
     path.startsWith("/agent/") ||
     path.startsWith("/dashboard/spa") ||
     path.startsWith("/dashboard/sellersuite") ||
-    path.startsWith("/dashboard/landing");
+    path.startsWith("/dashboard/landing") ||
+    path.startsWith("/dashboard/settings") ||
+    path.startsWith("/dashboard/pages");
   if (!allowed || path.startsWith("/agent/login")) return "/agent";
   return value.slice(0, 500);
 }

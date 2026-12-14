@@ -1,5 +1,5 @@
+import { shouldRetireOfficeUser } from "@/lib/audit-account";
 import { officeDb } from "@/lib/leads-db";
-import { isQaTestAgent } from "@/lib/lead-routing-pick";
 import { listUsers } from "@/lib/office-users";
 
 const ADS_TEST_NAME = "QA Ads Test 1127";
@@ -10,7 +10,7 @@ export async function retireQaOffice(): Promise<void> {
   const sql = await officeDb();
   if (!sql) return;
   const users = await listUsers();
-  const qa = users.filter((user) => !user.bootstrap && isQaTestAgent(user));
+  const qa = users.filter((user) => shouldRetireOfficeUser(user));
   for (const user of qa) {
     await sql`
       UPDATE office_users
