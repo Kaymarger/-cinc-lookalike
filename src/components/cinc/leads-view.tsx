@@ -1126,7 +1126,7 @@ export function LeadsView({
         </button>
       </div>
 
-      <div className="relative mt-2 flex min-h-0 flex-1 max-md:block">
+      <div className="relative mt-2 flex min-h-0 flex-1 max-md:block max-md:max-w-full max-md:overflow-x-hidden">
         <div className={`min-w-0 flex-1 overflow-auto ${open ? "max-md:hidden" : ""}`}>
             <div className="space-y-2 md:hidden">
               {slice.map((row) => (
@@ -1442,7 +1442,7 @@ function LeadDetail({
     )],
   ] as const;
   return (
-    <div className={`${expanded ? "relative flex min-w-0 flex-1" : "absolute top-0 left-[310px] z-30 flex h-full w-[calc(100%-310px)] max-md:static max-md:left-0 max-md:h-auto max-md:w-full"} bg-[#f5f5f5] shadow-lg`}>
+    <div className={`${expanded ? "relative flex min-w-0 flex-1" : "absolute top-0 left-[310px] z-30 flex h-full w-[calc(100%-310px)]"} max-md:static max-md:left-0 max-md:z-auto max-md:flex max-md:h-auto max-md:w-full max-md:max-w-full max-md:translate-x-0 max-md:flex-col max-md:overflow-x-hidden bg-[#f5f5f5] shadow-lg`}>
       {!expanded ? (
         <div className="z-20 flex w-[72px] shrink-0 flex-col items-center gap-2 bg-[#f5f5f5] pt-3 max-md:h-auto max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:px-2">
           {rail.map(([label, , action]) => (
@@ -1479,7 +1479,7 @@ function LeadDetail({
         </div>
       ) : null}
       {!expanded ? (
-        <aside className="w-[320px] shrink-0 overflow-auto rounded border border-[#e5e5e5] border-t-4 border-t-[#cfcfcf] bg-white shadow-md max-md:w-full">
+        <aside className="w-[320px] shrink-0 overflow-auto rounded border border-[#e5e5e5] border-t-4 border-t-[#cfcfcf] bg-white shadow-md max-md:w-full max-md:max-w-full">
           <div className="flex items-center justify-between border-b border-[#eee] px-2 py-2 text-[18px] text-[#888]">
             <button type="button" aria-label="Back to leads" className="inline-flex h-10 items-center px-2 text-[#666]" onClick={() => go(href.leadsReturn)}><span className="text-[14px] font-semibold text-[#1c93b5] md:hidden">Back</span><span className="max-md:hidden">✕</span></button>
             <button type="button" onClick={onExpand} aria-label="Expand" className="px-1 text-[16px]">⤢</button>
@@ -1572,7 +1572,7 @@ function LeadDetail({
           </div>
         </aside>
       ) : null}
-      <section className="min-w-0 flex-1 overflow-auto bg-[#f4fbfd] p-3">
+      <section className="min-w-0 w-full max-w-full flex-1 overflow-auto bg-[#f4fbfd] p-3 max-md:overflow-x-hidden">
         {expanded ? (
           <div className="mb-2 flex items-center gap-4 border border-[#eee] bg-white px-2 py-1 text-[18px] text-[#888]">
             <button type="button" aria-label="Close" className="px-1 text-[#666]" onClick={() => go(href.leadsReturn)}>✕</button>
@@ -1582,7 +1582,7 @@ function LeadDetail({
           </div>
         ) : null}
         <NoteComposer onSave={(body, pinned, noteKind) => { onLog(row, "note", "Note added", body, noteKind, pinned); chrome.toast(pinned ? "Note pinned." : "Note added."); }} />
-        <div className="mb-3 flex gap-5 border-b border-[#e5e5e5] bg-white px-3">
+        <div className="mb-3 flex max-w-full gap-5 overflow-x-auto border-b border-[#e5e5e5] bg-white px-3 max-md:gap-3">
           {tabs.map((item) => (
             <a key={item.id} href={href.lead(row.id, item.id)} className={`py-2 text-[13px] ${tab === item.id ? "border-b-2 border-[#329bb9] font-semibold text-[#329bb9]" : "text-[#666]"}`}>
               {item.label}

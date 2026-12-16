@@ -1,5 +1,5 @@
 import { parseShape, pointInPolygon, shapeBounds } from "@/lib/geo";
-import { BUILDING_TYPE_SQL, displayHomeType, REMARKS_TYPE_SQL } from "@/lib/home-type";
+import { BUILDING_TYPE_SQL, displayHomeType, NON_RESIDENTIAL_SQL, REMARKS_TYPE_SQL } from "@/lib/home-type";
 import { officeDb } from "@/lib/leads-db";
 import type { DdfFloorPlan, DdfListing, DdfOpenHouse, DdfPhoto } from "@/lib/ddf/normalize";
 import { upcomingWeekendDates } from "@/lib/weekend-open-house";
@@ -398,7 +398,8 @@ export async function searchDdfListings(filters: SearchFilters, limit = SEARCH_P
       AND (
         ${showBusiness}
         OR (
-          property_type !~* '\\y(business|commercial)\\y'
+          property_type !~* ${NON_RESIDENTIAL_SQL}
+          AND COALESCE(building_type, '') !~* ${NON_RESIDENTIAL_SQL}
           AND address !~* 'confidential'
           AND replace(upper(postal_code), ' ', '') <> 'V0V0V0'
         )

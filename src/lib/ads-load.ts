@@ -20,6 +20,7 @@ type AdsWindow = Window & {
   __gvhsPageViewId?: string;
   __gvhsLastPageViewKey?: string;
   __gvhsPageViewQueued?: boolean;
+  __gvhsSentPageViews?: Record<string, 1>;
 };
 
 function adsWindow(): AdsWindow {
@@ -145,7 +146,12 @@ export function pageViewKey(pathname: string, search = ""): string {
 export function trackMetaPageView(pixelId: string, key: string) {
   const w = adsWindow();
   if (w.__gvhsAdsOptOut || !pixelId || !key) return;
-  if (w.__gvhsLastPageViewKey === key) return;
+  w.__gvhsSentPageViews = w.__gvhsSentPageViews || {};
+  if (w.__gvhsSentPageViews[key] || w.__gvhsLastPageViewKey === key) {
+    w.__gvhsLastPageViewKey = key;
+    return;
+  }
+  w.__gvhsSentPageViews[key] = 1;
   const fbq = installFbqStub();
   w.__gvhsLastPageViewKey = key;
   if (!w.__gvhsMetaInited) {

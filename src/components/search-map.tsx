@@ -18,29 +18,6 @@ import { propertyHref } from "@/lib/listing-url";
 import { formatPrice } from "@/lib/search";
 import "leaflet/dist/leaflet.css";
 
-function spreadPositions(items: Property[]) {
-  const groups = new Map<string, Property[]>();
-  for (const item of items) {
-    const key = `${item.lat.toFixed(4)},${item.lng.toFixed(4)}`;
-    const list = groups.get(key) ?? [];
-    list.push(item);
-    groups.set(key, list);
-  }
-  const positions = new Map<string, [number, number]>();
-  for (const list of groups.values()) {
-    list.forEach((item, index) => {
-      if (list.length === 1) {
-        positions.set(item.id, [item.lat, item.lng]);
-        return;
-      }
-      const angle = (index / list.length) * Math.PI * 2;
-      const ring = 0.00045 * (1 + Math.floor(index / 8));
-      positions.set(item.id, [item.lat + Math.sin(angle) * ring, item.lng + Math.cos(angle) * ring]);
-    });
-  }
-  return positions;
-}
-
 function priceIcon(price: number, selected: boolean) {
   const label =
     price >= 1_000_000
@@ -64,6 +41,116 @@ function priceIcon(price: number, selected: boolean) {
       text-align:center;
     ">${label}</div>`,
   });
+}
+
+function clusterIcon(count: number) {
+  return L.divIcon({
+    className: "",
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    html: `<div style="width:44px;height:44px;border-radius:999px;background:#04427d;color:#fff;display:grid;place-items:center;font:700 14px Lato,system-ui,sans-serif;border:2px solid #fff;box-shadow:0 2px 8px rgba(4,66,125,.35)">${count}</div>`,
+  });
+}
+
+function PriceMarkers({
+  properties,
+  selectedId,
+  onSelect,
+}: {
+  properties: Property[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const update = () => {
+      setZoom(map.getZoom());
+      setTick((value) => value + 1);
+    };
+    map.on("zoomend", update);
+    map.on("moveend", update);
+    return () => {
+      map.off("zoomend", update);
+      map.off("moveend", update);
+    };
+  }, [map]);
+
+  const groups = useMemo(() => {
+    const local = properties.filter((property) => inGreaterVancouver(property.lat, property.lng));
+    const points = local.map((property) => {
+      const point = map.latLngToContainerPoint([property.lat, property.lng]);
+      return { property, x: point.x, y: point.y };
+    });
+    const parent = points.map((_, index) => index);
+    const find = (index: number): number => (parent[index] === index ? index : (parent[index] = find(parent[index])));
+    const radius = 72;
+    for (let i = 0; i < points.length; i++) {
+      for (let j = i + 1; j < points.length; j++) {
+        const dx = points[i].x - points[j].x;
+        const dy = points[i].y - points[j].y;
+        if (dx * dx + dy * dy <= radius * radius) parent[find(i)] = find(j);
+      }
+    }
+    const grouped = new Map<number, Property[]>();
+    points.forEach((point, index) => {
+      const root = find(index);
+      const list = grouped.get(root) ?? [];
+      list.push(point.property);
+      grouped.set(root, list);
+    });
+    return [...grouped.values()].map((items) => ({
+      id: items.map((item) => item.id).sort().join(","),
+      lat: items.reduce((sum, item) => sum + item.lat, 0) / items.length,
+      lng: items.reduce((sum, item) => sum + item.lng, 0) / items.length,
+      items,
+    }));
+  }, [map, properties, tick, zoom]);
+
+  return (
+    <>
+      {groups.map((group) =>
+        group.items.length === 1 ? (
+          <Marker
+            key={group.id}
+            position={[group.items[0].lat, group.items[0].lng]}
+            icon={priceIcon(group.items[0].price, group.items[0].id === selectedId)}
+            eventHandlers={{ click: () => onSelect(group.items[0].id) }}
+          >
+            <Popup>
+              <div className="min-w-[160px] font-[family-name:var(--font-sans)] text-sm">
+                <p className="font-semibold text-[var(--cedar-deep)]">{formatPrice(group.items[0].price)}</p>
+                <p className="mt-0.5 text-[var(--ink)]">{group.items[0].address}</p>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  {group.items[0].beds} bd · {group.items[0].baths} ba · {group.items[0].sqft.toLocaleString()} sf
+                </p>
+                <a href={propertyHref(group.items[0])} className="mt-2 inline-block text-[var(--cedar)] hover:underline">
+                  View details
+                </a>
+              </div>
+            </Popup>
+          </Marker>
+        ) : (
+          <Marker
+            key={group.id}
+            position={[group.lat, group.lng]}
+            icon={clusterIcon(group.items.length)}
+            eventHandlers={{
+              click: () => {
+                const bounds = L.latLngBounds(group.items.map((item) => [item.lat, item.lng] as [number, number]));
+                if (bounds.getNorthEast().equals(bounds.getSouthWest())) {
+                  map.setView(bounds.getCenter(), Math.min(map.getZoom() + 2, 17));
+                  return;
+                }
+                map.fitBounds(bounds.pad(0.4), { maxZoom: Math.min(map.getZoom() + 2, 17) });
+              },
+            }}
+          />
+        )
+      )}
+    </>
+  );
 }
 
 function WheelZoom() {
@@ -165,14 +252,6 @@ export function SearchMap({
       local.reduce((s, p) => s + p.lng, 0) / local.length;
     return [lat, lng];
   }, [properties, circle]);
-  const placed = useMemo(() => {
-    const local = properties.filter((p) => inGreaterVancouver(p.lat, p.lng));
-    const positions = spreadPositions(local);
-    return local.map((property) => ({
-      property,
-      position: positions.get(property.id) || ([property.lat, property.lng] as [number, number]),
-    }));
-  }, [properties]);
   const [drawing, setDrawing] = useState(false);
   const [canClose, setCanClose] = useState(false);
   const closeShape = useRef<(() => void) | null>(null);
@@ -193,35 +272,7 @@ export function SearchMap({
       <FitBounds properties={properties} selectedId={selectedId} circle={drawing ? null : circle} />
       <CircleDraw drawing={false} circle={drawing ? null : circle ?? null} onCircle={(next) => { setDrawing(false); onCircle?.(next); }} />
       <ShapeDraw drawing={drawing} shape={shape ?? null} onCanClose={setCanClose} closeShape={closeShape} onShape={(next) => { setDrawing(false); setCanClose(false); onShape?.(next); if (next) onCircle?.(null); }} />
-      {placed.map(({ property, position }) => (
-        <Marker
-          key={property.id}
-          position={position}
-          icon={priceIcon(property.price, property.id === selectedId)}
-          eventHandlers={{
-            click: () => onSelect(property.id),
-          }}
-        >
-          <Popup>
-            <div className="min-w-[160px] font-[family-name:var(--font-sans)] text-sm">
-              <p className="font-semibold text-[var(--cedar-deep)]">
-                {formatPrice(property.price)}
-              </p>
-              <p className="mt-0.5 text-[var(--ink)]">{property.address}</p>
-              <p className="text-xs text-[var(--ink-muted)]">
-                {property.beds} bd · {property.baths} ba ·{" "}
-                {property.sqft.toLocaleString()} sf
-              </p>
-              <a
-                href={propertyHref(property)}
-                className="mt-2 inline-block text-[var(--cedar)] hover:underline"
-              >
-                View details
-              </a>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
+      <PriceMarkers properties={properties} selectedId={selectedId} onSelect={onSelect} />
     </MapContainer>
       {onShape || onCircle ? (
         <div className="absolute top-3 right-3 z-[500] flex max-w-[240px] flex-col items-end gap-2">

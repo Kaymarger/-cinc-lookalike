@@ -50,13 +50,14 @@ export function PropertyCard({
         onPointerDown={() => {
           try {
             const list = document.getElementById("listing-results");
-            if (list) {
-              sessionStorage.setItem(
-                "gvhs-search-list-scroll",
-                JSON.stringify({ top: list.scrollTop, href: `${location.pathname}${location.search}` })
-              );
-            }
-            sessionStorage.setItem("gvhs-search-scroll", String(window.scrollY || 0));
+            sessionStorage.setItem(
+              "gvhs-search-list-scroll",
+              JSON.stringify({
+                list: list?.scrollTop || 0,
+                win: window.scrollY || 0,
+                href: `${location.pathname}${location.search}`,
+              })
+            );
           } catch {
             /* storage can be blocked */
           }
@@ -106,7 +107,7 @@ export function PropertyCard({
           )}
         >
           <div className="flex items-start justify-between gap-3">
-            <p className="property-price whitespace-nowrap text-[21px] leading-[1.7] text-[#3498d8]">
+            <p className="property-price h-9 overflow-hidden whitespace-nowrap text-[21px] leading-9 text-[#3498d8]">
               {formatPrice(property.price)}
             </p>
             <div className="property-interactions relative z-[2]">
@@ -115,7 +116,7 @@ export function PropertyCard({
           </div>
 
           <div className="mt-2 grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-0.5">
-            <p className="property-address line-clamp-3 min-h-[3.9em] text-[13px] leading-snug text-[#444]">
+            <p className="property-address h-10 overflow-hidden text-[13px] leading-5 text-[#444]" style={{ lineHeight: "20px" }}>
               {spacedCommas(property.address)}, {property.city}, {property.province}{" "}
               {property.postalCode}
             </p>
