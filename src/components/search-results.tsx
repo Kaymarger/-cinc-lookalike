@@ -52,56 +52,74 @@ export function SearchResults({
     setVisible(window.matchMedia("(min-width: 1024px)").matches ? 24 : 8);
   }, [properties.length, properties[0]?.id]);
 
+  useEffect(() => {
+    const save = () => {
+      const list = document.getElementById("listing-results");
+      try {
+        sessionStorage.setItem(
+          "gvhs-search-list-scroll",
+          JSON.stringify({
+            list: list?.scrollTop || 0,
+            win: window.scrollY || 0,
+            href: `${location.pathname}${location.search}`,
+            cards: document.querySelectorAll(".card--property2").length,
+          })
+        );
+      } catch {
+        /* ignore */
+      }
+    };
+    const onDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (!target.closest('a[href^="/homedetails"]')) return;
+      save();
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, []);
+
   useLayoutEffect(() => {
-    let listTarget = 0;
-    let windowTarget = 0;
+    let saved: { list: number; win: number; href?: string; cards?: number } | null = null;
     try {
       const raw = sessionStorage.getItem("gvhs-search-list-scroll");
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as { list?: number; win?: number; href?: string };
-      const here = `${location.pathname}${location.search}`;
-      if (parsed.href && parsed.href !== here) return;
-      listTarget = Number(parsed.list) || 0;
-      windowTarget = Number(parsed.win) || 0;
+      if (raw) saved = JSON.parse(raw) as { list: number; win: number; href?: string; cards?: number };
     } catch {
-      return;
+      saved = null;
     }
+    const here = `${location.pathname}${location.search}`;
+    if (!saved || (saved.href && saved.href !== here)) return;
+    const listTarget = Number(saved.list) || 0;
+    const windowTarget = Number(saved.win) || 0;
+    const needCards = Math.max(1, saved.cards || 1);
     if (listTarget <= 0 && windowTarget <= 0) return;
     let stop = false;
     const apply = () => {
       if (stop) return;
       const list = document.getElementById("listing-results");
-      const cards = list?.querySelectorAll(".card--property2");
-      if (!list || !cards || cards.length === 0) return;
-      if (listTarget > 0 && list.scrollHeight >= listTarget + 20 && Math.abs(list.scrollTop - listTarget) > 2) {
-        list.scrollTop = listTarget;
-      }
+      const count = list?.querySelectorAll(".card--property2").length || 0;
+      if (!list || count < needCards) return;
+      if (listTarget > 0 && Math.abs(list.scrollTop - listTarget) > 2) list.scrollTop = listTarget;
       if (windowTarget > 0 && Math.abs(window.scrollY - windowTarget) > 2) window.scrollTo(0, windowTarget);
     };
     apply();
-    const list = document.getElementById("listing-results");
-    const observer = new ResizeObserver(apply);
-    if (list) observer.observe(list);
     const pulse = window.setInterval(apply, 50);
+    const onScroll = () => apply();
+    const listNow = document.getElementById("listing-results");
+    listNow?.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     const done = window.setTimeout(() => {
       stop = true;
       window.clearInterval(pulse);
-      observer.disconnect();
-      const current = document.getElementById("listing-results");
-      const listOk = listTarget <= 0 || (current != null && Math.abs(current.scrollTop - listTarget) < 8);
-      if (listOk) {
-        try {
-          sessionStorage.removeItem("gvhs-search-list-scroll");
-        } catch {
-          /* ignore */
-        }
-      }
-    }, 1200);
+      listNow?.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
+    }, 3500);
     return () => {
       stop = true;
       window.clearInterval(pulse);
       window.clearTimeout(done);
-      observer.disconnect();
+      listNow?.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
     };
   }, [view, visible, properties.length]);
 
@@ -183,7 +201,7 @@ export function SearchResults({
         id="searchListingHeader"
         className="mb-4 flex flex-wrap items-center justify-between gap-3"
       >
-        <div className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 text-sm text-[var(--ink-muted)] md:h-6 md:min-h-6 md:flex-nowrap md:overflow-hidden">
+        <div className="flex h-12 items-center gap-x-6 overflow-hidden text-sm leading-6 text-[var(--ink-muted)] md:h-6">
           <span>
             Avg price{" "}
             <strong className="font-semibold text-[var(--ink)]">

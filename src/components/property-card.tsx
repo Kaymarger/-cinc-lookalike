@@ -56,6 +56,7 @@ export function PropertyCard({
                 list: list?.scrollTop || 0,
                 win: window.scrollY || 0,
                 href: `${location.pathname}${location.search}`,
+                cards: document.querySelectorAll(".card--property2").length,
               })
             );
           } catch {
@@ -120,7 +121,7 @@ export function PropertyCard({
               {spacedCommas(property.address)}, {property.city}, {property.province}{" "}
               {property.postalCode}
             </p>
-            <div className="text-right text-[13px] leading-snug text-[#444]">
+            <div className="h-10 overflow-hidden text-right text-[13px] leading-5 text-[#444]">
               <p className="property-address">{property.sqft > 0 ? formatSqft(property.sqft) : ""}</p>
               <p className="property-bdba">
                 {bedsLabel} | {bathsLabel}
@@ -128,7 +129,7 @@ export function PropertyCard({
             </div>
           </div>
 
-          <p className="mt-2 line-clamp-3 min-h-[3.6em] text-[12px] leading-snug text-[#3d5160]">
+          <p className="mt-2 h-10 overflow-hidden text-[12px] text-[#3d5160]" style={{ lineHeight: "20px" }}>
             {property.mlsNumber}
             {property.neighborhood ? ` · ${property.neighborhood}` : ""}
             {property.propertyType ? ` · ${property.propertyType}` : ""}
@@ -138,7 +139,7 @@ export function PropertyCard({
               : ""}
           </p>
 
-          <div className="property-mls relative z-[2] mt-3 flex min-h-[4.75rem] items-center gap-2 border-t border-[#eee] pt-2.5 text-[12px] text-[#3d5160]">
+          <div className="property-mls relative z-[2] mt-3 grid h-[92px] grid-cols-[32px_minmax(0,1fr)] items-start gap-2 overflow-hidden border-t border-[#eee] pt-2.5 text-[12px] text-[#3d5160]">
             <img
               src="/brand/mls-vancouver.gif"
               alt="MLS®"
@@ -148,16 +149,18 @@ export function PropertyCard({
               decoding="async"
               className="h-[22px] w-8 shrink-0 object-contain"
             />
-            <span className="leading-tight">
-              Listing brokerage: {property.brokerage || "See listing"}
+            <div className="min-w-0">
+              <p className="h-10 overflow-hidden" style={{ lineHeight: "20px" }}>
+                Listing brokerage: {property.brokerage || "See listing"}
+              </p>
               {property.feed === "ddf" ? (
-                <span className="mt-1 block">
+                <span className="mt-1 block h-7 w-[125px] overflow-hidden">
                   <RealtorBadge href={property.realtorUrl || ""} />
                 </span>
               ) : null}
-            </span>
+            </div>
           </div>
-          <div className="relative z-[2] mt-3">
+          <div className="relative z-[2] mt-3 h-10 overflow-hidden">
             <CompareToggle property={property} className="w-full" />
           </div>
         </div>

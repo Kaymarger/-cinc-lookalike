@@ -138,12 +138,17 @@ function PriceMarkers({
             icon={clusterIcon(group.items.length)}
             eventHandlers={{
               click: () => {
+                const current = map.getZoom();
+                const maxZoom = map.getMaxZoom() || 18;
                 const bounds = L.latLngBounds(group.items.map((item) => [item.lat, item.lng] as [number, number]));
-                if (bounds.getNorthEast().equals(bounds.getSouthWest())) {
-                  map.setView(bounds.getCenter(), Math.min(map.getZoom() + 2, 17));
-                  return;
+                let target = Math.min(current + 2, maxZoom);
+                if (bounds.isValid() && !bounds.getNorthEast().equals(bounds.getSouthWest())) {
+                  const fitted = map.getBoundsZoom(bounds.pad(0.15), false);
+                  if (fitted > current) target = Math.min(fitted, current + 2, maxZoom);
                 }
-                map.fitBounds(bounds.pad(0.4), { maxZoom: Math.min(map.getZoom() + 2, 17) });
+                if (target <= current) target = Math.min(current + 1, maxZoom);
+                if (target <= current) return;
+                map.setView(bounds.isValid() ? bounds.getCenter() : map.getCenter(), target, { animate: true });
               },
             }}
           />
@@ -197,25 +202,21 @@ function FitBounds({
       if (bounds.isValid()) map.fitBounds(bounds, { animate: true, padding: [28, 28] });
       return;
     }
-    fitted.current = "";
     const withCoords = properties.filter((p) => inGreaterVancouver(p.lat, p.lng));
     if (withCoords.length === 0) return;
+    const signature = withCoords.map((property) => property.id).join(",");
     if (selectedId) {
       const selected = withCoords.find((p) => p.id === selectedId);
       if (selected) {
         const currentZoom = map.getZoom();
-        const nextZoom = Number.isFinite(currentZoom)
-          ? Math.max(currentZoom, 13)
-          : 13;
-        map.flyTo([selected.lat, selected.lng], nextZoom, {
-          duration: 0.6,
-        });
+        const nextZoom = Number.isFinite(currentZoom) ? Math.max(currentZoom, 13) : 13;
+        map.flyTo([selected.lat, selected.lng], nextZoom, { duration: 0.6 });
         return;
       }
     }
-    const bounds = L.latLngBounds(
-      withCoords.map((p) => [p.lat, p.lng] as [number, number])
-    );
+    if (fitted.current === signature) return;
+    fitted.current = signature;
+    const bounds = L.latLngBounds(withCoords.map((p) => [p.lat, p.lng] as [number, number]));
     if (bounds.isValid()) {
       const zoom = map.getBoundsZoom(bounds.pad(0.18), false, L.point(28, 28));
       map.setView(bounds.getCenter(), Math.min(13, Math.max(7, zoom)), { animate: true });
