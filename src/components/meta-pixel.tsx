@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
-import { loadMetaLibrary } from "@/lib/ads-load";
+import { loadMetaLibrary, scheduleAdsLibraries } from "@/lib/ads-load";
 import { isPublicLeadPath, pixelEventsForLead, safeSearchString } from "@/lib/meta-pixel-events";
 import { metaPixelId } from "@/lib/meta-pixel";
 import type { SearchFilters } from "@/lib/types";
@@ -49,17 +49,7 @@ export function MetaPixel() {
   const pathname = usePathname() || "/";
   useEffect(() => {
     if (!isPublicLeadPath(pathname)) return;
-    const start = () => loadMetaLibrary();
-    const timer = window.setTimeout(start, 20000);
-    window.addEventListener("pointerdown", start, { once: true, passive: true });
-    window.addEventListener("keydown", start, { once: true });
-    window.addEventListener("gvhs-load-ads", start);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("pointerdown", start);
-      window.removeEventListener("keydown", start);
-      window.removeEventListener("gvhs-load-ads", start);
-    };
+    return scheduleAdsLibraries(() => loadMetaLibrary());
   }, [pathname]);
   if (!isPublicLeadPath(pathname)) return null;
   const id = metaPixelId();

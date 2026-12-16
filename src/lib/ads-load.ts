@@ -98,3 +98,34 @@ export function metaIsInited(): boolean {
 export function pageViewEventId(): string {
   return adsWindow().__gvhsPageViewId || "";
 }
+
+/** First idle after the page is interactive, or 2.5s if the browser stays busy. */
+export const ADS_IDLE_TIMEOUT_MS = 2500;
+
+/**
+ * Load ad libraries on the first idle moment, or on the first tap or keypress
+ * if that happens sooner. A signup still loads them immediately through gvhs-load-ads.
+ * The callback runs once.
+ */
+export function scheduleAdsLibraries(start: () => void): () => void {
+  let started = false;
+  const run = () => {
+    if (started) return;
+    started = true;
+    start();
+  };
+  const idle = window.requestIdleCallback?.(run, { timeout: ADS_IDLE_TIMEOUT_MS });
+  const timer = idle == null ? window.setTimeout(run, ADS_IDLE_TIMEOUT_MS) : undefined;
+  window.addEventListener("pointerdown", run, { once: true, passive: true });
+  window.addEventListener("keydown", run, { once: true });
+  window.addEventListener("gvhs-consent", run);
+  window.addEventListener("gvhs-load-ads", run);
+  return () => {
+    if (idle != null && window.cancelIdleCallback) window.cancelIdleCallback(idle);
+    if (timer != null) window.clearTimeout(timer);
+    window.removeEventListener("pointerdown", run);
+    window.removeEventListener("keydown", run);
+    window.removeEventListener("gvhs-consent", run);
+    window.removeEventListener("gvhs-load-ads", run);
+  };
+}
