@@ -19,6 +19,7 @@ type AdsWindow = Window & {
   __gvhsAdsOptOut?: boolean;
   __gvhsPageViewId?: string;
   __gvhsLastPageViewKey?: string;
+  __gvhsPageViewQueued?: boolean;
 };
 
 function adsWindow(): AdsWindow {
@@ -68,7 +69,15 @@ export function installFbqStub(): Fbq {
   return queued;
 }
 
-export function loadMetaLibrary() {
+function flushQueuedFbq() {
+  const fbq = adsWindow().fbq;
+  if (!fbq || typeof fbq.callMethod !== "function" || !fbq.queue?.length) return;
+  const pending = fbq.queue.slice();
+  fbq.queue.length = 0;
+  for (const args of pending) fbq.callMethod.apply(fbq, args as unknown as unknown[]);
+}
+
+function attachMetaLibrary() {
   const w = adsWindow();
   if (w.__gvhsAdsOptOut || w.__gvhsMetaLoading) return;
   if (document.querySelector('script[src*="connect.facebook.net/en_US/fbevents.js"]')) return;
@@ -77,7 +86,29 @@ export function loadMetaLibrary() {
   script.async = true;
   script.src = "https://connect.facebook.net/en_US/fbevents.js";
   script.dataset.gvhsMeta = "1";
+  script.onload = () => {
+    flushQueuedFbq();
+    window.setTimeout(flushQueuedFbq, 0);
+  };
   document.head.appendChild(script);
+}
+
+export function loadMetaLibrary() {
+  const w = adsWindow();
+  if (w.__gvhsAdsOptOut || w.__gvhsMetaLoading) return;
+  if (document.querySelector('script[src*="connect.facebook.net/en_US/fbevents.js"]')) return;
+  // The inline bootstrap queues PageView before this may insert the library.
+  // On a long listing page the library used to start first and drop that hit.
+  if (!w.__gvhsPageViewQueued) {
+    const start = () => {
+      window.removeEventListener("gvhs-pageview-queued", start);
+      attachMetaLibrary();
+    };
+    window.addEventListener("gvhs-pageview-queued", start);
+    window.setTimeout(start, 2000);
+    return;
+  }
+  attachMetaLibrary();
 }
 
 export function markGtagConfigured() {
