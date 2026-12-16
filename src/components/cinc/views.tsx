@@ -13,6 +13,7 @@ import { OfficeGeneralSettings } from "./office-general";
 import { go, href } from "./route";
 import { INTEGRATIONS, NOTIFY_GROUPS, nowLabel, uid, useCinc, type Deal, type DealStage, type Mail, type Template } from "./store";
 import { templateAudience } from "@/lib/cinc-lists";
+import { leadPlace } from "@/lib/lead-place";
 import { BillingPlaceholder, CustomFieldsPanel, DialerSettingsPanel, PageEditor, SearchSettingsPanel, ThemeLayoutPicker } from "./office-panels";
 import { loadOfficePrefs, saveOfficePrefs } from "./office-prefs";
 import { Btn, checkCls, EmptyArt, Field, inputCls, Menu, ModalFrame, useComposer } from "./ui";
@@ -3118,20 +3119,15 @@ function TodoEdit({ item, onClose }: { item: { id: string; title: string; due: s
   );
 }
 
-const LEAD_PLACES = ["North Vancouver", "West Vancouver", "New Westminster", "Port Coquitlam", "Port Moody", "Maple Ridge", "Pitt Meadows", "White Rock", "Coal Harbour", "Kitsilano", "Vancouver", "Burnaby", "Richmond", "Surrey", "Coquitlam", "Langley", "Delta"];
-
-function leadCity(lead: { propertyAddress?: string; searchLabel?: string; notes?: string }): string {
-  const area = lead.notes?.match(/Area:\s*([^\n]+)/i)?.[1]?.trim();
-  if (area) return area;
-  const blob = `${lead.searchLabel || ""}\n${lead.notes || ""}\n${lead.propertyAddress || ""}`;
-  const found = LEAD_PLACES.find((place) => blob.toLowerCase().includes(place.toLowerCase()));
-  if (found === "Coal Harbour" || found === "Kitsilano") return "Vancouver";
-  if (found) return found;
-  const label = (lead.searchLabel || "").split("·")[0].trim();
-  if (label && label.length < 32 && !/\d/.test(label) && !/greater vancouver|all areas/i.test(label)) return label;
-  const parts = (lead.propertyAddress || "").split(",").map((part) => part.trim()).filter(Boolean);
-  const city = parts.find((part, index) => index > 0 && !/^(bc|british columbia)$/i.test(part) && !/^[A-Z]\d[A-Z]/i.test(part));
-  return city || "";
+function inRange(createdAt: string, range: string): boolean {
+  const at = new Date(createdAt).getTime();
+  if (!Number.isFinite(at)) return range === "YTD" || range === "Custom Range";
+  const now = Date.now();
+  if (range === "Yesterday") return now - at >= 86400000 && now - at < 172800000;
+  if (range === "Last 7") return now - at <= 7 * 86400000;
+  if (range === "Last 30") return now - at <= 30 * 86400000;
+  if (range === "YTD") return new Date(at).getFullYear() === new Date().getFullYear();
+  return true;
 }
 
 export function BrokerLaunchpad() {
@@ -3141,10 +3137,11 @@ export function BrokerLaunchpad() {
   const [customOpen, setCustomOpen] = useState(false);
   const [board, setBoard] = useState<"Pipeline" | "Activity" | "CINC Extras">("Pipeline");
   const open = state.reminders.filter((item) => !item.done).length;
+  const ranged = leads.filter((lead) => inRange(lead.createdAt, range));
   const cities = new Map<string, number>();
   const sources = new Map<string, number>();
-  for (const lead of leads) {
-    const city = leadCity(lead);
+  for (const lead of ranged) {
+    const city = leadPlace(lead);
     if (city) cities.set(city, (cities.get(city) || 0) + 1);
     const source = lead.source || "Website";
     sources.set(source, (sources.get(source) || 0) + 1);
@@ -3152,7 +3149,14 @@ export function BrokerLaunchpad() {
   const top = [...cities.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
   const topSources = [...sources.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
   const maxCity = top[0]?.[1] || 1;
-  const trend = [leads.filter((lead) => lead.status === "new").length, leads.filter((lead) => lead.status === "contacted").length, leads.filter((lead) => lead.status === "showing").length, leads.filter((lead) => lead.status === "nurture").length, leads.length];
+  const buckets = new Map<string, number>();
+  for (const lead of ranged) {
+    const at = new Date(lead.createdAt);
+    const key = Number.isFinite(at.getTime()) ? `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}` : "Undated";
+    buckets.set(key, (buckets.get(key) || 0) + 1);
+  }
+  const trend = [...buckets.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-8);
+  const trendMax = Math.max(1, ...trend.map((item) => item[1]));
   return (
     <div className="bg-[#f4f4f4] p-4">
       <div className="mb-3 flex flex-wrap items-center gap-3 border-b-2 border-[#d9363e] bg-white px-4 py-3">
@@ -3168,22 +3172,27 @@ export function BrokerLaunchpad() {
       </div>
       {customOpen ? <p className="mb-3 bg-white px-3 py-2 text-[13px] text-[#555]">Custom range uses the leads currently in the office. Pick another range to close this note.</p> : null}
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {[["New", leads.filter((lead) => lead.status === "new").length], ["Contacted", leads.filter((lead) => lead.status === "contacted").length], ["Showing", leads.filter((lead) => lead.status === "showing").length], ["Nurture", leads.filter((lead) => lead.status === "nurture").length], ["Closed", leads.filter((lead) => lead.status === "closed").length], ["All", leads.length]].map(([label, value]) => (
+        {[["New", ranged.filter((lead) => lead.status === "new").length], ["Contacted", ranged.filter((lead) => lead.status === "contacted").length], ["Showing", ranged.filter((lead) => lead.status === "showing").length], ["Nurture", ranged.filter((lead) => lead.status === "nurture").length], ["Closed", ranged.filter((lead) => lead.status === "closed").length], ["All", ranged.length]].map(([label, value]) => (
           <article key={String(label)} className="bg-white p-4"><p className="text-[13px] text-[#666]">{label}</p><p className="text-[32px] text-[#1c93b5]">{value}</p></article>
         ))}
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-3">
         <article className="bg-white p-4">
           <h2 className="mb-2 font-semibold">Lead Trends</h2>
-          <svg viewBox="0 0 200 80" className="h-24 w-full" aria-label="Lead trends line chart">
-            <polyline fill="none" stroke="#1c93b5" strokeWidth="2" points={trend.map((value, index) => `${20 + index * 40},${70 - (value / Math.max(...trend, 1)) * 50}`).join(" ")} />
+          <svg viewBox="0 0 240 90" className="h-28 w-full" aria-label="Lead trends line chart">
+            {trend.length ? (
+              <>
+                <polyline fill="none" stroke="#1c93b5" strokeWidth="2" points={trend.map((item, index) => `${20 + index * (200 / Math.max(1, trend.length - 1))},${75 - (item[1] / trendMax) * 55}`).join(" ")} />
+                {trend.map((item, index) => <circle key={item[0]} cx={20 + index * (200 / Math.max(1, trend.length - 1))} cy={75 - (item[1] / trendMax) * 55} r="3" fill="#1c93b5" />)}
+              </>
+            ) : <text x="20" y="45" fill="#888" fontSize="12">No leads in this range.</text>}
           </svg>
         </article>
         <article className="bg-white p-4">
           <h2 className="mb-2 font-semibold">Top 10 Lead Cities</h2>
-          {top.map(([city, count]) => (
+          {top.length ? top.map(([city, count]) => (
             <p key={city} className="mb-1 text-[13px]"><span className="mb-1 block">{city}</span><span className="block h-2 bg-[#d7eef3]"><span className="block h-2 bg-[#1c93b5]" style={{ width: `${Math.max(8, (count / maxCity) * 100)}%` }} /></span></p>
-          ))}
+          )) : <p className="text-[13px] text-[#666]">No city is named on the leads in this range.</p>}
         </article>
         <article className="bg-white p-4">
           <h2 className="mb-2 font-semibold">Top 10 Lead Sources</h2>

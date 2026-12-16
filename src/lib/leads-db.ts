@@ -12,7 +12,7 @@ import type { OfficeRole } from "@/lib/office-access";
 import { seesAllLeads } from "@/lib/office-access";
 
 export type StoredLead = SanitizedLead & {
-  status: "new";
+  status: "new" | "contacted" | "showing" | "nurture" | "closed";
   activityBody: string;
   assignedUserId: string | null;
   partnerName: string;
@@ -418,7 +418,7 @@ export function rowToStoredLead(row: LeadRow): StoredLead {
     partnerUserId: row.partner_user_id,
     listingAgent: row.listing_agent || "Unassigned",
     createdAt,
-    status: "new",
+    status: row.status === "contacted" || row.status === "showing" || row.status === "nurture" || row.status === "closed" ? row.status : "new",
     trashed: row.status === "trashed",
     activityBody: [notes, summary].filter(Boolean).join("\n"),
   };

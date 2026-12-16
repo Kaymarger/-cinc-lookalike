@@ -6,7 +6,7 @@ import {
 } from "@/lib/lead-intake";
 import { cookies } from "next/headers";
 import { COOKIE_NAME, verifySession } from "@/lib/agent-auth";
-import { databaseStatus, deleteAuditTestLeads, insertLead, leadsDatabaseConfigured, listLeads, type StoredLead } from "@/lib/leads-db";
+import { databaseStatus, insertLead, leadsDatabaseConfigured, listLeads, type StoredLead } from "@/lib/leads-db";
 import { resolveNewLeadAssignee } from "@/lib/lead-routing";
 import { insertSearch } from "@/lib/lead-searches-db";
 import { assignedAgentName, notifyAssignedAgent, sendWelcomeAndAlert } from "@/lib/notify-lead";
@@ -77,7 +77,7 @@ function publicLead(lead: SanitizedLead | StoredLead) {
     smsOptIn: lead.smsOptIn,
     source: lead.source,
     intent: lead.intent,
-    status: "new" as const,
+    status: "status" in lead && ["new", "contacted", "showing", "nurture", "closed"].includes(String(lead.status)) ? lead.status : "new",
     propertyAddress: lead.propertyAddress,
     propertyId: lead.propertyId,
     searchLabel: lead.searchLabel,
@@ -117,10 +117,7 @@ export async function GET() {
     });
   }
   try {
-    await deleteAuditTestLeads();
-    const { retireQaOfficeOnce } = await import("@/lib/qa-office");
-    await retireQaOfficeOnce();
-    const leads = await listLeads(500, {
+    const leads = await listLeads(2000, {
       role: actor.user.role,
       userId: actor.user.id,
       name: actor.user.name,

@@ -3,6 +3,7 @@ import { BECOME_COOKIE, COOKIE_NAME, agentPassword, passwordMatches, readBecome,
 import { databaseStatus, leadsDatabaseConfigured, type DatabaseStatus } from "@/lib/leads-db";
 import {
   canManageUsers,
+  seesAllLeads,
   type OfficeRole,
 } from "@/lib/office-access";
 import { permissionsFor, type OfficePermissions } from "@/lib/office-permissions";
@@ -50,8 +51,8 @@ function actorFrom(
     publicUser: toPublic(user),
     realUser: toPublic(real),
     database,
-    seesAll: permissions.teamLeader,
-    canManageUsers: (manageOverride ?? (canManageUsers(user.role) && database.connected && !impersonating)) && permissions.teamLeader,
+    seesAll: seesAllLeads(user.role) || permissions.teamLeader,
+    canManageUsers: manageOverride ?? (canManageUsers(user.role) && database.connected && !impersonating),
     canReassign: permissions.canAssign,
     canExport: permissions.exportLeads,
     canDelete: permissions.editTasks,

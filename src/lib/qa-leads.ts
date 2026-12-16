@@ -1,4 +1,4 @@
-import { deleteLeadByEmail, officeDb } from "@/lib/leads-db";
+import { deleteAuditTestLeads, deleteLeadByEmail, officeDb } from "@/lib/leads-db";
 
 const MARKER = "qa-leads-1127-once";
 
@@ -9,6 +9,21 @@ const QA_EMAILS = [
 ];
 
 const MARKER_1214 = "qa-leads-1214-once";
+const MARKER_PROBES = "qa-probes-once";
+
+/** Delete probe rows once. Later startups see the marker and leave the lead table alone. */
+export async function deleteAuditProbesOnce(): Promise<void> {
+  const sql = await officeDb();
+  if (!sql) return;
+  const done = await sql<{ id: string }[]>`SELECT id FROM office_settings WHERE id = ${MARKER_PROBES} LIMIT 1`;
+  if (done[0]) return;
+  await deleteAuditTestLeads();
+  await sql`
+    INSERT INTO office_settings (id, document, updated_at)
+    VALUES (${MARKER_PROBES}, ${sql.json({ once: true })}, now())
+    ON CONFLICT (id) DO NOTHING
+  `;
+}
 
 /** Delete the December 14 QA journey leads once, including their saved homes, notes, and alerts. */
 export async function deleteQa1214LeadsOnce(): Promise<void> {
