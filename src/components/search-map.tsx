@@ -52,6 +52,20 @@ function clusterIcon(count: number) {
   });
 }
 
+function zoomCluster(map: L.Map, items: Property[]) {
+  const current = map.getZoom();
+  const maxZoom = map.getMaxZoom() || 18;
+  const bounds = L.latLngBounds(items.map((item) => [item.lat, item.lng] as [number, number]));
+  let target = Math.min(current + 2, maxZoom);
+  if (bounds.isValid() && !bounds.getNorthEast().equals(bounds.getSouthWest())) {
+    const fitted = map.getBoundsZoom(bounds.pad(0.15), false);
+    if (fitted > current) target = Math.min(fitted, current + 2, maxZoom);
+  }
+  if (target <= current) target = Math.min(current + 1, maxZoom);
+  if (target <= current) return;
+  map.setView(bounds.isValid() ? bounds.getCenter() : map.getCenter(), target, { animate: true });
+}
+
 function PriceMarkers({
   properties,
   selectedId,
@@ -137,18 +151,10 @@ function PriceMarkers({
             position={[group.lat, group.lng]}
             icon={clusterIcon(group.items.length)}
             eventHandlers={{
-              click: () => {
-                const current = map.getZoom();
-                const maxZoom = map.getMaxZoom() || 18;
-                const bounds = L.latLngBounds(group.items.map((item) => [item.lat, item.lng] as [number, number]));
-                let target = Math.min(current + 2, maxZoom);
-                if (bounds.isValid() && !bounds.getNorthEast().equals(bounds.getSouthWest())) {
-                  const fitted = map.getBoundsZoom(bounds.pad(0.15), false);
-                  if (fitted > current) target = Math.min(fitted, current + 2, maxZoom);
-                }
-                if (target <= current) target = Math.min(current + 1, maxZoom);
-                if (target <= current) return;
-                map.setView(bounds.isValid() ? bounds.getCenter() : map.getCenter(), target, { animate: true });
+              click: () => zoomCluster(map, group.items),
+              keydown: (event) => {
+                const key = event.originalEvent?.key;
+                if (key === "Enter" || key === " ") zoomCluster(map, group.items);
               },
             }}
           />
