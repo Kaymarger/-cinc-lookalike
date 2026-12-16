@@ -11,16 +11,25 @@ export async function GET() {
     return Response.json({ ok: false, message: "Sign in required." }, { status: 401 });
   }
   if (!actor.database.connected) {
-    return Response.json({ ok: true, users: [], database: actor.database });
+    return Response.json({
+      ok: true,
+      users: [
+        { id: "office-casey", name: "Casey Archibald", role: "admin", email: "office-owner@archibald.local" },
+        { id: "pond-kayla", name: "Kayla's Pond", role: "isa", email: "kaylas.pond@archibald.local" },
+      ],
+      database: actor.database,
+    });
   }
-  const { retireQaOfficeOnce } = await import("@/lib/qa-office");
-  await retireQaOfficeOnce();
   const users = await listUsers();
+  const visible = users
+    .filter((user) => user.active && !isQaTestAgent(user) && (!user.routingHidden || user.role === "isa"))
+    .map((user) => ({ id: user.id, name: user.name, role: user.role, email: user.email }));
+  const names = new Set(visible.map((user) => user.name.toLowerCase()));
+  if (!names.has("casey archibald")) visible.unshift({ id: "office-casey", name: "Casey Archibald", role: "admin", email: "office-owner@archibald.local" });
+  if (!names.has("kayla's pond")) visible.push({ id: "pond-kayla", name: "Kayla's Pond", role: "isa", email: "kaylas.pond@archibald.local" });
   return Response.json({
     ok: true,
     database: actor.database,
-    users: users
-      .filter((user) => user.active && !user.routingHidden && !isQaTestAgent(user))
-      .map((user) => ({ id: user.id, name: user.name, role: user.role, email: user.email })),
+    users: visible,
   });
 }

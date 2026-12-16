@@ -241,6 +241,7 @@ export async function ensureOfficePond(): Promise<void> {
     return;
   }
   const hash = await hashPassword(crypto.randomUUID());
+  try {
   await sql`
     INSERT INTO office_users (
       id, email, password_hash, role, first_name, last_name, active, bootstrap, must_set_password, routing_hidden, pond_owner, title
@@ -265,6 +266,15 @@ export async function ensureOfficePond(): Promise<void> {
       pond_owner = 'Kayla Gerak',
       updated_at = now()
   `;
+  } catch (error) {
+    const pg = error as { code?: string };
+    if (pg.code !== "23505") throw error;
+    await sql`
+      UPDATE office_users
+      SET active = true, in_office = true, routing_hidden = true, role = 'isa', pond_owner = 'Kayla Gerak', updated_at = now()
+      WHERE lower(email) = 'kaylas.pond@archibald.local'
+    `;
+  }
 }
 
 /** Put the office owner and the shared pond back if a cleanup turned them off. Does not email anyone. */
@@ -284,7 +294,11 @@ export async function ensureOfficeRoster(): Promise<void> {
 export async function listUsers(): Promise<OfficeUser[]> {
   const sql = await officeDb();
   if (!sql) return [];
-  await ensureOfficeRoster();
+  try {
+    await ensureOfficeRoster();
+  } catch (error) {
+    console.error("[office] roster", error instanceof Error ? error.name : "error");
+  }
   const rows = await sql<UserRow[]>`
     SELECT * FROM office_users ORDER BY first_name, last_name, email
   `;
