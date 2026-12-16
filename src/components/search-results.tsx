@@ -52,33 +52,6 @@ export function SearchResults({
     setVisible(window.matchMedia("(min-width: 1024px)").matches ? 24 : 8);
   }, [properties.length, properties[0]?.id]);
 
-  useEffect(() => {
-    const save = () => {
-      const list = document.getElementById("listing-results");
-      try {
-        sessionStorage.setItem(
-          "gvhs-search-list-scroll",
-          JSON.stringify({
-            list: list?.scrollTop || 0,
-            win: window.scrollY || 0,
-            href: `${location.pathname}${location.search}`,
-            cards: document.querySelectorAll(".card--property2").length,
-          })
-        );
-      } catch {
-        /* ignore */
-      }
-    };
-    const onDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (!target.closest('a[href^="/homedetails"]')) return;
-      save();
-    };
-    document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
-  }, []);
-
   useLayoutEffect(() => {
     let saved: { list: number; win: number; href?: string; cards?: number } | null = null;
     try {
@@ -125,14 +98,26 @@ export function SearchResults({
 
   useEffect(() => {
     if (!showMap) return;
-    const start = () => setMapReady(true);
-    const idle = window.requestIdleCallback?.(start, { timeout: 2000 });
-    const timer = idle == null ? window.setTimeout(start, 400) : undefined;
-    return () => {
-      if (idle != null && window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      if (timer != null) window.clearTimeout(timer);
+    let cancelled = false;
+    const pane = () => document.getElementById("search-map-pane");
+    const start = () => {
+      if (cancelled) return;
+      const box = pane()?.getBoundingClientRect();
+      if (box && box.width < 40) return;
+      setMapReady(true);
     };
-  }, [showMap]);
+    const obs = new ResizeObserver(start);
+    const box = pane();
+    if (box) obs.observe(box);
+    const idle = window.requestIdleCallback?.(start, { timeout: 2000 });
+    const timer = window.setTimeout(start, 400);
+    return () => {
+      cancelled = true;
+      obs.disconnect();
+      if (idle != null && window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+    };
+  }, [showMap, view]);
 
   useEffect(() => {
     if (!selectedId) return;
@@ -277,7 +262,8 @@ export function SearchResults({
 
         {showMap ? (
           <div
-            className="sticky top-[5.5rem] h-[calc(100dvh-18rem-var(--cookie-banner-offset,0px))] max-h-[520px] overflow-hidden border border-border bg-[var(--mist)] lg:h-[calc(100vh-13rem)] lg:max-h-none"
+            id="search-map-pane"
+            className="search-map-pane sticky top-[5.5rem] h-[calc(100dvh-18rem-var(--cookie-banner-offset,0px))] max-h-[520px] overflow-hidden border border-border bg-[var(--mist)] lg:h-[calc(100vh-13rem)] lg:max-h-none"
           >
             {mapReady ? <SearchMap
               properties={properties}

@@ -47,22 +47,6 @@ export function PropertyCard({
         href={propertyHref(property)}
         className="absolute inset-0 z-[1]"
         aria-label={`${property.address} — ${formatPrice(property.price)}`}
-        onPointerDown={() => {
-          try {
-            const list = document.getElementById("listing-results");
-            sessionStorage.setItem(
-              "gvhs-search-list-scroll",
-              JSON.stringify({
-                list: list?.scrollTop || 0,
-                win: window.scrollY || 0,
-                href: `${location.pathname}${location.search}`,
-                cards: document.querySelectorAll(".card--property2").length,
-              })
-            );
-          } catch {
-            /* storage can be blocked */
-          }
-        }}
       />
       <div className="property-content">
         <div

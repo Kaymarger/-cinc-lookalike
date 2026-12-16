@@ -257,6 +257,12 @@ textarea {
   font-weight: 700;
 }
 
+@media (max-width: 1023px) {
+  html[data-search-view="list"] .search-map-pane {
+    display: none;
+  }
+}
+
 @media (max-width: 767px) {
   .cinc-root main {
     -webkit-overflow-scrolling: touch;
