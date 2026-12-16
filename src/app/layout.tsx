@@ -9,6 +9,7 @@ import { LeadsProvider } from "@/lib/leads";
 import { RecentlyViewedProvider } from "@/lib/recently-viewed";
 import { SavedHomesProvider } from "@/lib/saved-homes";
 import { SavedSearchesProvider } from "@/lib/saved-searches";
+import { SearchScrollMemory } from "@/components/search-scroll-memory";
 import "./globals.css";
 
 const lato = Lato({
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <AdPixels />
+        <SearchScrollMemory />
         <SavedHomesProvider>
           <SavedSearchesProvider>
             <CompareProvider>

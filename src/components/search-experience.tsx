@@ -22,19 +22,28 @@ export function SearchExperience({
   };
   heading?: string;
 }) {
-  const [view, setView] = useState<"list" | "map" | "split">("list");
+  const [view, setView] = useState<"list" | "map" | "split">("split");
   useEffect(() => {
-    if (window.matchMedia("(min-width: 1024px)").matches) setView("split");
+    if (window.matchMedia("(max-width: 1023px)").matches) setView("list");
   }, []);
 
   return (
     <div>
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            'if(window.matchMedia("(max-width:1023px)").matches)document.documentElement.setAttribute("data-search-view","list");',
+        }}
+      />
       <TrackPropertySearch filters={filters} />
       <SearchFiltersBar
         initial={filters}
         resultCount={stats.count}
         view={view}
-        onView={setView}
+        onView={(mode) => {
+          document.documentElement.removeAttribute("data-search-view");
+          setView(mode);
+        }}
         heading={heading}
       />
       <SearchResults
