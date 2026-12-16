@@ -103,6 +103,7 @@
   }
   html {
     @apply font-sans;
+    font-family: var(--font-sans), "Lato Fallback", Arial, sans-serif;
     font-size: 16px;
   }
   /* Agent CRM stays at real CINC sizes at 1280 and grows slightly on wide screens. */
@@ -117,7 +118,7 @@
   h4,
   h5,
   .font-heading {
-    font-family: var(--font-display), system-ui, sans-serif;
+    font-family: var(--font-display), "Roboto Fallback", Arial, sans-serif;
   }
   /* CINC Camelot link colors */
   a {
@@ -208,6 +209,24 @@ input,
 select,
 textarea {
   font-size: 16px;
+}
+
+@font-face {
+  font-family: "Lato Fallback";
+  src: local("Arial");
+  size-adjust: 97.4%;
+  ascent-override: 101.5%;
+  descent-override: 22.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Roboto Fallback";
+  src: local("Arial");
+  size-adjust: 99.7%;
+  ascent-override: 93%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
 }
 
 .skip-link {

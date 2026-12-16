@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ADS_IDLE_TIMEOUT_MS, scheduleAdsLibraries } from "./ads-load.ts";
+import { ADS_IDLE_TIMEOUT_MS, pageViewKey, scheduleAdsLibraries, trackMetaPageView } from "./ads-load.ts";
 
 type Listener = () => void;
 
@@ -67,6 +67,31 @@ test("the first tap loads ad libraries once, before idle", () => {
   win.idleFn()?.();
   win.listeners.get("gvhs-load-ads")?.();
   assert.equal(started, 1);
+});
+
+test("each public page queues one PageView and only the first keeps the event id", () => {
+  const queue: unknown[] = [];
+  function fbq(this: unknown) {
+    queue.push(Array.from(arguments));
+  }
+  Object.assign(globalThis, {
+    window: {
+      fbq,
+      __gvhsPageViewId: "pv-landing",
+      __gvhsAdsOptOut: false,
+    },
+  });
+  assert.equal(pageViewKey("/search", "?area=Kitsilano"), pageViewKey("/search", "area=Kitsilano"));
+  trackMetaPageView("1412153377363377", pageViewKey("/search", "area=Kitsilano"));
+  trackMetaPageView("1412153377363377", pageViewKey("/search", "area=Kitsilano"));
+  trackMetaPageView("1412153377363377", pageViewKey("/homedetails/bc/richmond/1/home", ""));
+  const views = queue.filter((entry) => {
+    const args = entry as unknown[];
+    return args[0] === "track" && args[1] === "PageView";
+  }) as unknown[][];
+  assert.equal(views.length, 2);
+  assert.equal((views[0][3] as { eventID?: string }).eventID, "pv-landing");
+  assert.equal(views[1][3], undefined);
 });
 
 test("a busy browser still loads ad libraries within a few seconds", () => {

@@ -8,6 +8,7 @@ import {
   markMetaInited,
   metaIsInited,
   pageViewEventId,
+  pageViewKey,
 } from "./ads-load";
 import { PLACES } from "./places";
 import { consentGrantedInBrowser } from "./ads-consent";
@@ -421,6 +422,13 @@ export async function trackLeadConversion(
       if (pageView) fbq("track", "PageView", {}, { eventID: pageView });
       else fbq("track", "PageView");
       markMetaInited();
+      const path = window.location?.pathname || "";
+      if (path) {
+        (window as AdsWindow & { __gvhsLastPageViewKey?: string }).__gvhsLastPageViewKey = pageViewKey(
+          path,
+          window.location?.search || ""
+        );
+      }
     } else if (emailHash || phoneHash) {
       fbq("init", ads.meta, {
         ...(emailHash ? { em: emailHash } : {}),

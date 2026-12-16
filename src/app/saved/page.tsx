@@ -41,7 +41,7 @@ export default function SavedHomesPage() {
       <div className="border-b border-[#e8eef3] bg-white px-4 py-3">
         <PageAssist />
       </div>
-      <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto min-h-[70vh] max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-[family-name:var(--font-display)] text-3xl text-[#222]">

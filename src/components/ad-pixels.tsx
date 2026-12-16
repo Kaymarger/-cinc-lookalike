@@ -79,9 +79,25 @@ export function AdPixels() {
       <link rel="preconnect" href="https://ddfcdn.realtor.ca" crossOrigin="" />
       <script dangerouslySetInnerHTML={{ __html: ATTRIBUTION_BOOTSTRAP }} />
       <script dangerouslySetInnerHTML={{ __html: `window.__gvhsAds=${config};` }} />
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `if(!window.__gvhsAdsOptOut&&!window.fbq){var n=window.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!window._fbq)window._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];}`,
+        }}
+      />
       {tagId ? <script dangerouslySetInnerHTML={{ __html: consentAndConfig }} /> : null}
       <AdsLibraries tagId={tagId} />
       <MetaPixelGate />
     </>
   );
+}
+
+/**
+ * Runs after the page body, including the landing-page event id script.
+ * Installs nothing heavy: the stub is already in the head of the body, and this
+ * only queues the first PageView so fbevents can flush it when it loads on idle.
+ */
+export function MetaPageViewBootstrap() {
+  const id = metaPixelId();
+  const boot = `setTimeout(function(){if(window.__gvhsAdsOptOut||window.__gvhsMetaInited)return;var path=location.pathname||"/";var blocked=["/agent","/dashboard/spa","/dashboard/sellersuite","/dashboard/landing","/dashboard/settings","/dashboard/pages"];for(var i=0;i<blocked.length;i++){if(path===blocked[i]||path.indexOf(blocked[i]+"/")===0)return;}if(!window.fbq)return;var q=location.search||"";if(q.charAt(0)==="?")q=q.slice(1);var key=q?path+"?"+q:path;window.__gvhsLastPageViewKey=key;fbq("init",${JSON.stringify(id)});var pv=window.__gvhsPageViewId;if(pv){fbq("track","PageView",{},{eventID:pv});}else{fbq("track","PageView");}window.__gvhsMetaInited=true;},0);`;
+  return <script dangerouslySetInnerHTML={{ __html: boot }} />;
 }

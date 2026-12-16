@@ -1,15 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useOfficeSession } from "@/components/cinc/office-session";
 import { AuthModalProvider } from "@/components/auth-modal";
-import { CompareTray } from "@/components/compare-tray";
 import { CookieBanner } from "@/components/cookie-banner";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { SITE } from "@/lib/site";
+
+const SiteHeader = dynamic(() => import("@/components/site-header").then((m) => m.SiteHeader));
+const SiteFooter = dynamic(() => import("@/components/site-footer").then((m) => m.SiteFooter));
+const CompareTray = dynamic(() => import("@/components/compare-tray").then((m) => m.CompareTray));
 
 function WelcomeToast() {
   const [show, setShow] = useState(false);

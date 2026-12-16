@@ -18,6 +18,7 @@ type AdsWindow = Window & {
   __gvhsMetaLoading?: boolean;
   __gvhsAdsOptOut?: boolean;
   __gvhsPageViewId?: string;
+  __gvhsLastPageViewKey?: string;
 };
 
 function adsWindow(): AdsWindow {
@@ -97,6 +98,34 @@ export function metaIsInited(): boolean {
 
 export function pageViewEventId(): string {
   return adsWindow().__gvhsPageViewId || "";
+}
+
+/** Same key for the inline bootstrap and later route changes. */
+export function pageViewKey(pathname: string, search = ""): string {
+  const query = search.startsWith("?") ? search.slice(1) : search;
+  return query ? `${pathname}?${query}` : pathname || "/";
+}
+
+/**
+ * Queue one PageView for this URL. The first call also inits the pixel and
+ * keeps the landing event id so it matches the server CAPI event.
+ * Later URLs get their own PageView and do not reuse that id.
+ */
+export function trackMetaPageView(pixelId: string, key: string) {
+  const w = adsWindow();
+  if (w.__gvhsAdsOptOut || !pixelId || !key) return;
+  if (w.__gvhsLastPageViewKey === key) return;
+  const fbq = installFbqStub();
+  w.__gvhsLastPageViewKey = key;
+  if (!w.__gvhsMetaInited) {
+    fbq("init", pixelId);
+    const eventId = w.__gvhsPageViewId;
+    if (eventId) fbq("track", "PageView", {}, { eventID: eventId });
+    else fbq("track", "PageView");
+    w.__gvhsMetaInited = true;
+    return;
+  }
+  fbq("track", "PageView");
 }
 
 /** First idle after the page is interactive, or 2.5s if the browser stays busy. */
