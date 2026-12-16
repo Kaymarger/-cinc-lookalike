@@ -27,6 +27,10 @@ test("confidential business rows stay out of a residential search", () => {
   assert.equal(isBusinessListing({ address: "11769 CONFIDENTIAL STREET", postalCode: "V0V 0V0", propertyType: "Single Family" }), true);
   assert.equal(isBusinessListing({ address: "404 1990 Dunbar Street", postalCode: "V6R 3M3", propertyType: "Single Family" }), false);
   assert.equal(isBusinessListing({ propertyType: "Business" }), true);
+  assert.equal(isBusinessListing({ propertyType: "Office" }), true);
+  assert.equal(isBusinessListing({ propertyType: "Retail" }), true);
+  assert.equal(isBusinessListing({ propertyType: "Industrial" }), true);
+  assert.equal(isBusinessListing({ propertyType: "Single Family" }), false);
 });
 
 test("listing facts use the remark neighbourhood and real heating text", () => {

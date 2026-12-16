@@ -638,10 +638,10 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
               </button>
             </div>
           </header>
-          <div className="flex min-h-0 flex-1">
-            <main className="min-w-0 flex-1 overflow-auto px-[30px] py-4">{children}</main>
+          <div className="flex min-h-0 flex-1 max-md:overflow-x-hidden">
+            <main className="min-w-0 flex-1 overflow-auto px-[30px] py-4 max-md:overflow-x-hidden max-md:px-3">{children}</main>
             {rail && route.view !== "website" && route.view !== "settings" && route.view !== "seller" && route.view !== "landing" && route.view !== "leadsearch" ? (
-              <aside className="flex w-[220px] shrink-0 flex-col border-l border-[#e5e5e5] bg-[#f4f4f4]">
+              <aside className="flex w-[220px] shrink-0 flex-col border-l border-[#e5e5e5] bg-[#f4f4f4] max-md:hidden">
                 <div className="border-b-2 border-[#1c93b5] bg-white px-3 py-2 text-[13px] font-semibold text-[#1c93b5]">Activity</div>
                 <label className="px-2 py-2">
                   <select className="h-7 w-full border border-[#ccc] bg-white text-[12px]" value={feed} onChange={(event) => setFeed(event.target.value)}>

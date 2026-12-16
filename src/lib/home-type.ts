@@ -13,14 +13,21 @@ export const BUILDING_TYPE_SQL: Record<string, string> = {
   townhouse: "townhouse|townhome|row",
   house: "house|single|detached|duplex",
   "half duplex": "duplex|semi",
-  business: "business|commercial",
+  business: "business|commercial|office|retail|industrial",
   land: "vacant|land|lot",
 };
 
-export function isBusinessListing(input: { propertyType?: string; address?: string; postalCode?: string }): boolean {
-  const type = input.propertyType || "";
+/** Property types that are not homes. Kept out of the default search, map, and counts. */
+export const NON_RESIDENTIAL_SQL =
+  "\\y(business|commercial|office|retail|industrial|business land|commercial land|land for business)\\y";
+
+const NON_RESIDENTIAL_RE =
+  /\b(business|commercial|office|retail|industrial|business land|commercial land|land for business)\b/i;
+
+export function isBusinessListing(input: { propertyType?: string; buildingType?: string; address?: string; postalCode?: string }): boolean {
+  const type = `${input.propertyType || ""} ${input.buildingType || ""}`;
   const postal = (input.postalCode || "").replace(/\s/g, "");
-  if (/\b(business|commercial)\b/i.test(type)) return true;
+  if (NON_RESIDENTIAL_RE.test(type)) return true;
   if (/confidential/i.test(input.address || "")) return true;
   return /^v0v0v0$/i.test(postal);
 }
@@ -30,7 +37,7 @@ export function displayHomeType(input: { propertyType?: string; buildingType?: s
   const building = (input.buildingType || "").toLowerCase();
   const remarks = input.description || "";
   const blob = `${building} ${remarks}`.toLowerCase();
-  if (/\b(business|commercial)\b/i.test(raw) || /\b(business|commercial)\b/.test(building)) return "Business";
+  if (NON_RESIDENTIAL_RE.test(`${raw} ${building}`)) return "Business";
   if (/townhouse|townhome|row\s*\/\s*townhouse|row house/.test(blob) || /\b(townhouses?|townhomes?)\b/i.test(remarks)) return "Townhouse";
   if (/condo|condominium|strata|penthouse/.test(building) || /\b(condo|condominium|penthouse)s?\b/i.test(remarks)) return "Condo";
   if (/\bapartments?\b/i.test(blob) || /\bapartment\b/i.test(raw)) return "Apartment";
@@ -70,6 +77,27 @@ export function listingNeighbourhood(city: string, neighborhood: string | undefi
 
 export function spacedCommas(value: string): string {
   return value.replace(/,(?=\S)/g, ", ");
+}
+
+export function exteriorLabel(remarks: string): string {
+  const hits = [
+    [/balcony/i, "Balcony"],
+    [/patio/i, "Patio"],
+    [/\bdeck\b/i, "Deck"],
+    [/garden/i, "Garden"],
+    [/\byard\b/i, "Yard"],
+  ] as const;
+  return hits.filter(([pattern]) => pattern.test(remarks)).map(([, label]) => label).join(", ");
+}
+
+export function lotLabel(remarks: string): string {
+  const hits = [
+    [/\bview\b/i, "View"],
+    [/\byard\b/i, "Yard"],
+    [/garden/i, "Garden"],
+    [/\blot\b/i, "Lot"],
+  ] as const;
+  return hits.filter(([pattern]) => pattern.test(remarks)).map(([, label]) => label).join(", ");
 }
 
 export function heatingLabel(remarks: string): string {

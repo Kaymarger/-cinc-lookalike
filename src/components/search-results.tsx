@@ -52,43 +52,31 @@ export function SearchResults({
     setVisible(window.matchMedia("(min-width: 1024px)").matches ? 24 : 8);
   }, [properties.length, properties[0]?.id]);
 
-  useEffect(() => {
-    const list = document.getElementById("listing-results");
-    if (!list) return;
-    const remember = () => {
-      try {
-        sessionStorage.setItem(
-          "gvhs-search-list-scroll",
-          JSON.stringify({ top: list.scrollTop, href: `${location.pathname}${location.search}` })
-        );
-      } catch {
-        /* ignore */
-      }
-    };
-    list.addEventListener("scroll", remember, { passive: true });
-    return () => list.removeEventListener("scroll", remember);
-  }, [view, visible, properties.length]);
-
   useLayoutEffect(() => {
-    let target = 0;
+    let listTarget = 0;
+    let windowTarget = 0;
     try {
       const raw = sessionStorage.getItem("gvhs-search-list-scroll");
-      if (raw) {
-        const parsed = JSON.parse(raw) as { top?: number; href?: string };
-        const here = `${location.pathname}${location.search}`;
-        if (typeof parsed.top === "number" && (!parsed.href || parsed.href === here)) target = parsed.top;
-      }
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { list?: number; win?: number; href?: string };
+      const here = `${location.pathname}${location.search}`;
+      if (parsed.href && parsed.href !== here) return;
+      listTarget = Number(parsed.list) || 0;
+      windowTarget = Number(parsed.win) || 0;
     } catch {
-      target = 0;
+      return;
     }
-    if (!target) return;
+    if (listTarget <= 0 && windowTarget <= 0) return;
     let stop = false;
     const apply = () => {
       if (stop) return;
       const list = document.getElementById("listing-results");
-      if (!list) return;
-      if (list.scrollHeight < target + 40) return;
-      if (Math.abs(list.scrollTop - target) > 2) list.scrollTop = target;
+      const cards = list?.querySelectorAll(".card--property2");
+      if (!list || !cards || cards.length === 0) return;
+      if (listTarget > 0 && list.scrollHeight >= listTarget + 20 && Math.abs(list.scrollTop - listTarget) > 2) {
+        list.scrollTop = listTarget;
+      }
+      if (windowTarget > 0 && Math.abs(window.scrollY - windowTarget) > 2) window.scrollTo(0, windowTarget);
     };
     apply();
     const list = document.getElementById("listing-results");
@@ -100,14 +88,15 @@ export function SearchResults({
       window.clearInterval(pulse);
       observer.disconnect();
       const current = document.getElementById("listing-results");
-      if (current && Math.abs(current.scrollTop - target) < 8) {
+      const listOk = listTarget <= 0 || (current != null && Math.abs(current.scrollTop - listTarget) < 8);
+      if (listOk) {
         try {
           sessionStorage.removeItem("gvhs-search-list-scroll");
         } catch {
           /* ignore */
         }
       }
-    }, 1600);
+    }, 1200);
     return () => {
       stop = true;
       window.clearInterval(pulse);

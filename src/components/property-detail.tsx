@@ -20,7 +20,7 @@ import { ShareListing } from "@/components/share-listing";
 import { TrackView } from "@/components/track-view";
 import { ViewGate } from "@/components/view-gate";
 import { DdfDisclaimer, RealtorBadge } from "@/components/ddf-attribution";
-import { displayHomeType, heatingLabel, laundryLabel, listingNeighbourhood, spacedCommas } from "@/lib/home-type";
+import { displayHomeType, exteriorLabel, heatingLabel, laundryLabel, listingNeighbourhood, lotLabel, spacedCommas } from "@/lib/home-type";
 import { listingKeyFacts, formatPrice, formatSqft, fullAddress, getSimilarProperties } from "@/lib/search";
 import { SITE } from "@/lib/site";
 import type { Property } from "@/lib/types";
@@ -45,6 +45,7 @@ function FactGroup({
     const value = row.value.trim();
     if (!value || value === "—" || value === "-" || value === "0" || value === "0.0" || value === "n/a") return false;
     if (/year built/i.test(row.label) && Number(value) <= 0) return false;
+    if (/see listing/i.test(value)) return false;
     return true;
   });
   if (visible.length === 0) return null;
@@ -172,7 +173,7 @@ export function PropertyDetail({ property }: { property: Property }) {
       value:
         property.features.filter((f) =>
           /balcony|patio|garden|yard|deck/i.test(f)
-        ).join(", ") || "See listing features",
+        ).join(", ") || exteriorLabel(property.description),
     },
     {
       label: "Interior Features:",
@@ -221,7 +222,7 @@ export function PropertyDetail({ property }: { property: Property }) {
   ];
 
   const land = [
-    { label: "Lot Features:", value: property.features.filter((feature) => /yard|garden|lot|view/i.test(feature)).join(", ") || "See listing" },
+    { label: "Lot Features:", value: property.features.filter((feature) => /yard|garden|lot|view/i.test(feature)).join(", ") || lotLabel(property.description) },
     { label: "Neighbourhood:", value: neighbourhood || property.city },
     { label: "Zoning:", value: attached ? "Multi-family" : "Residential" },
   ];
@@ -243,8 +244,7 @@ export function PropertyDetail({ property }: { property: Property }) {
       label: "Heating:",
       value:
         property.features.find((f) => /heat|radiant|furnace/i.test(f)) ||
-        heating ||
-        "See listing",
+        heating,
     },
     {
       label: "Laundry:",
