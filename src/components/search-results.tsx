@@ -52,43 +52,69 @@ export function SearchResults({
     setVisible(window.matchMedia("(min-width: 1024px)").matches ? 24 : 8);
   }, [properties.length, properties[0]?.id]);
 
-  const savedScroll = useRef<{ y: number; listY: number; id: string } | null | undefined>(undefined);
-  useLayoutEffect(() => {
-    if (savedScroll.current === undefined) {
+  useEffect(() => {
+    const list = document.getElementById("listing-results");
+    if (!list) return;
+    const remember = () => {
       try {
-        const rawWin = sessionStorage.getItem("gvhs-search-scroll");
-        const rawList = sessionStorage.getItem("gvhs-search-list-scroll");
-        const rawId = sessionStorage.getItem("gvhs-search-scroll-id");
-        sessionStorage.removeItem("gvhs-search-scroll");
-        sessionStorage.removeItem("gvhs-search-list-scroll");
-        sessionStorage.removeItem("gvhs-search-scroll-id");
-        savedScroll.current =
-          rawWin == null && rawList == null
-            ? null
-            : {
-                y: rawWin == null ? 0 : Number(rawWin),
-                listY: rawList == null ? 0 : Number(rawList),
-                id: rawId || "listing-results",
-              };
+        sessionStorage.setItem(
+          "gvhs-search-list-scroll",
+          JSON.stringify({ top: list.scrollTop, href: `${location.pathname}${location.search}` })
+        );
       } catch {
-        savedScroll.current = null;
+        /* ignore */
       }
+    };
+    list.addEventListener("scroll", remember, { passive: true });
+    return () => list.removeEventListener("scroll", remember);
+  }, [view, visible, properties.length]);
+
+  useLayoutEffect(() => {
+    let target = 0;
+    try {
+      const raw = sessionStorage.getItem("gvhs-search-list-scroll");
+      if (raw) {
+        const parsed = JSON.parse(raw) as { top?: number; href?: string };
+        const here = `${location.pathname}${location.search}`;
+        if (typeof parsed.top === "number" && (!parsed.href || parsed.href === here)) target = parsed.top;
+      }
+    } catch {
+      target = 0;
     }
-    const pos = savedScroll.current;
-    if (!pos || (pos.y <= 0 && pos.listY <= 0)) return;
-    const restore = () => {
-      if (pos.y > 0) window.scrollTo(0, pos.y);
-      const list = document.getElementById(pos.id) || document.getElementById("listing-results");
-      if (list && pos.listY > 0) list.scrollTop = pos.listY;
+    if (!target) return;
+    let stop = false;
+    const apply = () => {
+      if (stop) return;
+      const list = document.getElementById("listing-results");
+      if (!list) return;
+      if (list.scrollHeight < target + 40) return;
+      if (Math.abs(list.scrollTop - target) > 2) list.scrollTop = target;
     };
-    restore();
-    const frame = window.requestAnimationFrame(restore);
-    const timers = [0, 50, 200, 500].map((ms) => window.setTimeout(restore, ms));
+    apply();
+    const list = document.getElementById("listing-results");
+    const observer = new ResizeObserver(apply);
+    if (list) observer.observe(list);
+    const pulse = window.setInterval(apply, 50);
+    const done = window.setTimeout(() => {
+      stop = true;
+      window.clearInterval(pulse);
+      observer.disconnect();
+      const current = document.getElementById("listing-results");
+      if (current && Math.abs(current.scrollTop - target) < 8) {
+        try {
+          sessionStorage.removeItem("gvhs-search-list-scroll");
+        } catch {
+          /* ignore */
+        }
+      }
+    }, 1600);
     return () => {
-      window.cancelAnimationFrame(frame);
-      timers.forEach((id) => window.clearTimeout(id));
+      stop = true;
+      window.clearInterval(pulse);
+      window.clearTimeout(done);
+      observer.disconnect();
     };
-  }, [view, visible]);
+  }, [view, visible, properties.length]);
 
   useEffect(() => {
     if (!showMap) return;
