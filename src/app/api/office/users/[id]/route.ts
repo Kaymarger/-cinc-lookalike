@@ -1,6 +1,7 @@
 import { isOfficeRole } from "@/lib/office-access";
 import { currentActor } from "@/lib/office-actor";
-import { deleteUser, toPublic, updateUser, type UserDraft } from "@/lib/office-users";
+import { officeUserDeleteRefusal } from "@/lib/office-delete";
+import { countActiveAdmins, deleteUser, findUserById, toPublic, updateUser, type UserDraft } from "@/lib/office-users";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +15,15 @@ export async function DELETE(
   if (!actor.database.connected) return Response.json({ ok: false, message: actor.database.message }, { status: 409 });
   if (!actor.canManageUsers) return Response.json({ ok: false, message: "Only an admin or broker can delete users." }, { status: 403 });
   const { id } = await context.params;
-  if (actor.user.id === id) return Response.json({ ok: false, message: "You cannot delete the account you are signed in with." }, { status: 400 });
+  const target = await findUserById(id);
+  if (!target) return Response.json({ ok: false, message: "That user was not found." }, { status: 404 });
+  const refusal = officeUserDeleteRefusal(actor.user.id, target, await countActiveAdmins(id));
+  if (refusal === "self") {
+    return Response.json({ ok: false, message: "You cannot delete the account you are signed in with." }, { status: 400 });
+  }
+  if (refusal === "last_admin") {
+    return Response.json({ ok: false, message: "The office needs at least one active admin." }, { status: 400 });
+  }
   try {
     const removed = await deleteUser(id);
     if (!removed) return Response.json({ ok: false, message: "That user was not found." }, { status: 404 });

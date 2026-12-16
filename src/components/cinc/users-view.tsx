@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { isQaTestAgent } from "@/lib/lead-routing-pick";
 import { roleLabel, type OfficeRole } from "@/lib/office-access";
 import { PERMISSION_COLUMNS, defaultPermissions, type OfficePermissions } from "@/lib/permission-options";
@@ -52,7 +52,6 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
   const [pondOnly, setPondOnly] = useState(false);
   const [showDisabled, setShowDisabled] = useState(false);
   const [pickedAgents, setPickedAgents] = useState<string[]>([]);
-  const cleanedQa = useRef(false);
   const agentList = useOfficeList("agents", "name", ["name", "email", "role", "status"]);
 
   async function load() {
@@ -80,14 +79,6 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
       cancelled = true;
     };
   }, [office.ready, office.user]);
-
-  useEffect(() => {
-    if (cleanedQa.current || !office.canManageUsers) return;
-    const leftover = users.filter((user) => user.email.toLowerCase() === "qa@example.com" || user.name === "QA Test" || isQaTestAgent(user));
-    if (!leftover.length) return;
-    cleanedQa.current = true;
-    void Promise.all(leftover.map((user) => fetch(`/api/office/users/${user.id}`, { method: "DELETE" }))).then(() => load());
-  }, [users, office.canManageUsers]);
 
   function startCreate() {
     setEditing(null);
