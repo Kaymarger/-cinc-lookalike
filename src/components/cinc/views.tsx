@@ -13,7 +13,7 @@ import { OfficeGeneralSettings } from "./office-general";
 import { go, href } from "./route";
 import { INTEGRATIONS, NOTIFY_GROUPS, nowLabel, uid, useCinc, type Deal, type DealStage, type Mail, type Template } from "./store";
 import { templateAudience } from "@/lib/cinc-lists";
-import { leadPlace } from "@/lib/lead-place";
+import { assigneeName, leadPlace, leadSourceLabel } from "@/lib/lead-place";
 import { BillingPlaceholder, CustomFieldsPanel, DialerSettingsPanel, PageEditor, SearchSettingsPanel, ThemeLayoutPicker } from "./office-panels";
 import { loadOfficePrefs, saveOfficePrefs } from "./office-prefs";
 import { Btn, checkCls, EmptyArt, Field, inputCls, Menu, ModalFrame, useComposer } from "./ui";
@@ -2929,29 +2929,21 @@ export function TasksView() {
 
 export function MarketingView() {
   const chrome = useChrome();
+  const { leads } = useLeads();
   const now = new Date();
-  const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const [year, setYear] = useState(previous.getFullYear());
-  const [month, setMonth] = useState(previous.getMonth());
-  const filledMonth = useRef(false);
+  const [year, setYear] = useState(now.getFullYear());
+  const [month, setMonth] = useState(now.getMonth());
+  const [searchBudget, setSearchBudget] = useState("");
+  const [listcastBudget, setListcastBudget] = useState("");
   const [report, setReport] = useState<{ locations: { location: string; leads: number; cost: number | null }[]; totalLeads: number; searchBudget: number; listcastBudget: number }>({ locations: [], totalLeads: 0, searchBudget: 0, listcastBudget: 0 });
   const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   useEffect(() => {
     void fetch(`/api/office/marketing?year=${year}&month=${month + 1}`, { cache: "no-store" }).then(async (response) => {
       const data = await response.json().catch(() => null);
       if (!data?.ok) return;
-      if (!data.totalLeads && !filledMonth.current) {
-        filledMonth.current = true;
-        const latest = await fetch("/api/office/marketing?latest=1", { cache: "no-store" }).then((item) => item.json()).catch(() => null);
-        if (latest?.ok && latest.totalLeads) {
-          setYear(latest.year);
-          setMonth(latest.month - 1);
-          setReport(latest);
-          return;
-        }
-      }
-      if (data.totalLeads) filledMonth.current = true;
       setReport(data);
+      setSearchBudget(String(data.searchBudget || ""));
+      setListcastBudget(String(data.listcastBudget || ""));
     });
   }, [year, month]);
   function shift(delta: number) {
@@ -2961,15 +2953,32 @@ export function MarketingView() {
     setYear(next.getFullYear());
     setMonth(next.getMonth());
   }
+  const monthLeads = leads.filter((lead) => {
+    if (lead.trashed) return false;
+    const at = new Date(lead.createdAt);
+    return at.getFullYear() === year && at.getMonth() === month;
+  });
+  const fromLeads = new Map<string, number>();
+  for (const lead of monthLeads) {
+    const place = leadPlace(lead);
+    if (!place) continue;
+    fromLeads.set(place, (fromLeads.get(place) || 0) + 1);
+  }
+  const budgetValue = Number(searchBudget) || report.searchBudget;
   const listed = report.locations.filter((row) => row.leads > 0);
-  const listedLeads = listed.reduce((sum, row) => sum + row.leads, 0);
+  const derived = [...fromLeads.entries()].sort((a, b) => b[1] - a[1]).map(([location, count]) => ({
+    location,
+    leads: count,
+    cost: budgetValue > 0 && monthLeads.length ? Math.round(budgetValue / monthLeads.length) : null,
+  }));
   const areaRows = listed.length ? listed.map((row) => ({
     location: row.location,
     leads: row.leads,
-    cost: report.searchBudget > 0 && report.totalLeads > 0 ? Math.round(report.searchBudget / report.totalLeads) : row.cost,
-  })) : report.totalLeads > 0 ? [{ location: "All areas", leads: report.totalLeads, cost: report.searchBudget > 0 ? Math.round(report.searchBudget / report.totalLeads) : null }] : [];
-  const otherLeads = Math.max(0, report.totalLeads - listedLeads);
-  const areaTotal = report.totalLeads;
+    cost: budgetValue > 0 && (report.totalLeads || monthLeads.length) ? Math.round(budgetValue / (report.totalLeads || monthLeads.length)) : row.cost,
+  })) : derived.length ? derived : monthLeads.length ? [{ location: "All areas", leads: monthLeads.length, cost: budgetValue > 0 ? Math.round(budgetValue / monthLeads.length) : null }] : [];
+  const listedLeads = areaRows.reduce((sum, row) => sum + row.leads, 0);
+  const otherLeads = Math.max(0, (listed.length ? report.totalLeads : monthLeads.length) - listedLeads);
+  const areaTotal = listed.length ? report.totalLeads : monthLeads.length;
   function exportCsv() {
     const lines = ["LOCATION,LEADS,COST PER LEAD", ...areaRows.map((row) => `${row.location},${row.leads},${row.cost ?? ""}`), `Total,${areaTotal},`];
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
@@ -3001,8 +3010,20 @@ export function MarketingView() {
         <Menu className="ml-3" label={<span className="border border-[#ccc] bg-white px-2 py-1 text-[12px]">Export All ▾</span>} items={[{ label: "Excel (.csv)", onClick: exportCsv }]} />
       </div>
       <div className="mb-4 grid gap-3 md:grid-cols-2">
-        <article className="bg-[#1c93b5] px-6 py-8 text-white"><p className="text-[16px]">Search</p><p className="text-[40px] leading-tight">${report.searchBudget.toLocaleString("en-CA")}</p></article>
-        <article className="border border-[#e5e5e5] bg-white px-6 py-8"><p className="text-[16px] text-[#666]">ListCast</p><p className="text-[40px] leading-tight text-[#243238]">${report.listcastBudget.toLocaleString("en-CA")}</p></article>
+        <article className="bg-[#1c93b5] px-6 py-8 text-white">
+          <p className="text-[16px]">Search</p>
+          <label className="mt-3 block text-[13px]">Search budget
+            <input className="mt-1 h-10 w-full rounded bg-white px-2 text-[22px] text-[#243238]" inputMode="decimal" aria-label="Search budget" value={searchBudget} onChange={(event) => setSearchBudget(event.target.value.replace(/[^0-9.]/g, ""))} />
+          </label>
+          <button type="button" className="mt-3 bg-white px-3 py-1 text-[13px] font-semibold text-[#1c93b5]" onClick={() => void saveBudget("searchBudget", Number(searchBudget) || 0)}>Save</button>
+        </article>
+        <article className="border border-[#e5e5e5] bg-white px-6 py-8">
+          <p className="text-[16px] text-[#666]">ListCast</p>
+          <label className="mt-3 block text-[13px] text-[#666]">ListCast budget
+            <input className="mt-1 h-10 w-full rounded border border-[#ccc] px-2 text-[22px] text-[#243238]" inputMode="decimal" aria-label="ListCast budget" value={listcastBudget} onChange={(event) => setListcastBudget(event.target.value.replace(/[^0-9.]/g, ""))} />
+          </label>
+          <button type="button" className="mt-3 bg-[#1c93b5] px-3 py-1 text-[13px] font-semibold text-white" onClick={() => void saveBudget("listcastBudget", Number(listcastBudget) || 0)}>Save</button>
+        </article>
       </div>
       <h2 className="mb-2 text-[22px] font-semibold">Search Marketing</h2>
       <div className="grid gap-3 lg:grid-cols-[320px_1fr]">
@@ -3062,7 +3083,7 @@ export function MarketingView() {
         <table className="w-full border border-[#e5e5e5] bg-white text-left text-[13px]">
           <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>%</th><th>Cost per lead</th></tr></thead>
           <tbody>
-            {areaRows.length ? areaRows.map((row) => <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads}</td><td>{areaTotal ? `${Math.round((row.leads / areaTotal) * 100)}%` : "0%"}</td><td>{row.cost == null ? "—" : `$${row.cost}`}</td></tr>) : <tr><td className="px-3 py-3 text-[#666]" colSpan={4}>Data unavailable for this time period</td></tr>}
+            {areaRows.length ? areaRows.map((row) => <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads}</td><td>{areaTotal ? `${Math.round((row.leads / areaTotal) * 100)}%` : "0%"}</td><td>{row.cost == null ? "—" : `$${row.cost}`}</td></tr>) : <tr><td className="px-3 py-3 text-[#666]" colSpan={4}>No leads in this month.</td></tr>}
             <tr className="border-t border-[#ddd] font-bold"><td className="px-3 py-2">Total</td><td>{areaTotal}</td><td>100%</td><td>{report.searchBudget > 0 && areaTotal > 0 ? `$${Math.round(report.searchBudget / areaTotal)}` : "$0"}</td></tr>
           </tbody>
         </table>
@@ -3133,24 +3154,32 @@ function inRange(createdAt: string, range: string): boolean {
 export function BrokerLaunchpad() {
   const { leads } = useLeads();
   const { state } = useCinc();
-  const [range, setRange] = useState("Last 30");
+  const office = useOfficeSession();
+  const agentRows = [...new Set([
+    "Casey Archibald",
+    "Kayla Gerak",
+    "Kayla's Pond",
+    ...office.roster.map((user) => user.name).filter((name) => name && !/^qa\b/i.test(name)),
+  ])];
+  const [range, setRange] = useState("All");
   const [customOpen, setCustomOpen] = useState(false);
   const [board, setBoard] = useState<"Pipeline" | "Activity" | "CINC Extras">("Pipeline");
   const open = state.reminders.filter((item) => !item.done).length;
-  const ranged = leads.filter((lead) => inRange(lead.createdAt, range));
+  const ranged = leads.filter((lead) => !lead.trashed && inRange(lead.createdAt, range));
+  const chartLeads = leads.filter((lead) => !lead.trashed);
   const cities = new Map<string, number>();
   const sources = new Map<string, number>();
-  for (const lead of ranged) {
+  for (const lead of chartLeads) {
     const city = leadPlace(lead);
     if (city) cities.set(city, (cities.get(city) || 0) + 1);
-    const source = lead.source || "Website";
+    const source = leadSourceLabel(lead);
     sources.set(source, (sources.get(source) || 0) + 1);
   }
   const top = [...cities.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
   const topSources = [...sources.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
   const maxCity = top[0]?.[1] || 1;
   const buckets = new Map<string, number>();
-  for (const lead of ranged) {
+  for (const lead of chartLeads) {
     const at = new Date(lead.createdAt);
     const key = Number.isFinite(at.getTime()) ? `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}` : "Undated";
     buckets.set(key, (buckets.get(key) || 0) + 1);
@@ -3166,7 +3195,7 @@ export function BrokerLaunchpad() {
       </div>
       <p className="mb-3 bg-[#fde7ec] px-4 py-3 text-[14px] text-[#8a2430]">Today your team has {open} reminder{open === 1 ? "" : "s"} due, and {state.appointments.length} task{state.appointments.length === 1 ? "" : "s"} due.</p>
       <div className="mb-3 flex gap-2">
-        {["Yesterday", "Last 7", "Last 30", "YTD", "Custom Range"].map((label) => (
+        {["Yesterday", "Last 7", "Last 30", "YTD", "All", "Custom Range"].map((label) => (
           <button key={label} type="button" className={`h-8 px-3 text-[13px] ${range === label ? "bg-[#1c93b5] text-white" : "bg-white text-[#333]"}`} onClick={() => { setRange(label); setCustomOpen(label === "Custom Range"); }}>{label}</button>
         ))}
       </div>
@@ -3218,8 +3247,8 @@ export function BrokerLaunchpad() {
       <table className="mt-3 w-full bg-white text-left text-[13px]">
         <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Agent</th><th>Leads</th><th>Open reminders</th></tr></thead>
         <tbody>
-          {["Casey Archibald", "Kayla Gerak"].map((name) => (
-            <tr key={name} className="border-t border-[#eee]"><td className="px-3 py-2">{name}</td><td>{leads.filter((lead) => lead.assignedTo === name).length}</td><td>{state.reminders.filter((item) => !item.done && item.leadName).length}</td></tr>
+          {agentRows.map((name) => (
+            <tr key={name} className="border-t border-[#eee]"><td className="px-3 py-2">{name}</td><td>{chartLeads.filter((lead) => assigneeName(lead.assignedTo).toLowerCase() === name.toLowerCase()).length}</td><td>{state.reminders.filter((item) => !item.done && (item.leadName || "").trim().toLowerCase() === name.toLowerCase()).length}</td></tr>
           ))}
         </tbody>
       </table>

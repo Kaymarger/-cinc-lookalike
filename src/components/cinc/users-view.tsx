@@ -26,6 +26,41 @@ type Draft = {
 
 type LinkBox = { title: string; url: string; emailed: boolean };
 
+const blankProfile = {
+  cell: "",
+  home: "",
+  office: "",
+  title: "",
+  license: "",
+  loan: "",
+  bio: "",
+  signature: "",
+  subdomain: "",
+  facebook: "",
+  google: "",
+  pinterest: "",
+  twitter: "",
+  instagram: "",
+  youtube: "",
+  linkedin: "",
+  active: true,
+  bootstrap: false,
+};
+
+function coreAgents(): OfficeProfile[] {
+  return [
+    { ...blankProfile, id: "office-casey", email: "office-owner@archibald.local", role: "admin", roleLabel: "Broker", firstName: "Casey", lastName: "Archibald", name: "Casey Archibald", bootstrap: true, title: "Owner" },
+    { ...blankProfile, id: "pond-kayla", email: "kaylas.pond@archibald.local", role: "isa", roleLabel: "ISA", firstName: "Kayla's", lastName: "Pond", name: "Kayla's Pond", title: "Pond", pondOwner: "Kayla Gerak" },
+  ];
+}
+
+function agentRoster(users: OfficeProfile[], opts: { showDisabled: boolean; pondOnly: boolean }): OfficeProfile[] {
+  const saved = users.filter((user) => !isQaTestAgent(user) && (opts.showDisabled ? !user.active : user.active) && (!opts.pondOnly || user.role === "isa"));
+  const names = new Set(saved.map((user) => user.name.trim().toLowerCase()));
+  const extras = opts.showDisabled ? [] : coreAgents().filter((user) => !names.has(user.name.toLowerCase()) && (!opts.pondOnly || user.role === "isa"));
+  return [...saved, ...extras];
+}
+
 const blank = (): Draft => ({
   firstName: "",
   lastName: "",
@@ -208,7 +243,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
       <>
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[16px] text-[#243238]">{(users.filter((user) => !isQaTestAgent(user) && (showDisabled ? !user.active : user.active) && (!pondOnly || user.role === "isa")).length || (office.user && !isQaTestAgent(office.user) ? 1 : 0))} Total Agents</h1>
+          <h1 className="text-[16px] text-[#243238]">{agentRoster(users, { showDisabled, pondOnly }).length} Total Agents</h1>
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${pondOnly ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setPondOnly((value) => !value)}>Show Only Pond Accounts</button>
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${showDisabled ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setShowDisabled((value) => !value)}>Show Disabled Agents</button>
         </div>
@@ -239,8 +274,8 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
         </div>
       ) : null}
       {(() => {
-        const source = users.filter((user) => !isQaTestAgent(user) && (showDisabled ? !user.active : user.active) && (!pondOnly || user.role === "isa"));
-        const base = source.length ? source : office.user ? [office.user] : [];
+        const base = agentRoster(users, { showDisabled, pondOnly });
+        const savedIds = new Set(users.map((user) => user.id));
         const arranged = applyOfficeList(base.map((user) => ({
           name: user.name,
           email: user.email,
@@ -282,9 +317,9 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
                 <div className="flex w-[150px] shrink-0 flex-col items-stretch gap-2">
                   <button type="button" className="border border-[#ccc] bg-white px-2 py-1" onClick={() => office.canManageUsers ? setPermUser(permUser?.id === user.id ? null : user) : setMessage("Only an admin or broker can edit permissions.")}>Edit Permissions</button>
                   {permUser?.id === user.id ? <PermissionsPopover user={user} onClose={() => setPermUser(null)} onSaved={(text) => { setMessage(text); office.refresh(); }} /> : null}
-                  {user.active && user.role !== "isa" ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
-                  {user.active && user.id !== office.user?.id ? <button type="button" className="bg-[#d9363e] px-2 py-1 text-white" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can disable users."); return; } void fetch(`/api/office/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: false }) }).then(() => load()); }}>Disable</button> : null}
-                  {user.id !== office.user?.id ? <button type="button" className="border border-[#d9363e] px-2 py-1 text-[#d9363e]" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can delete users."); return; } if (!window.confirm(`Delete ${user.name}?`)) return; void fetch(`/api/office/users/${user.id}`, { method: "DELETE" }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; setMessage(response.ok ? "Agent deleted." : data?.message || "Could not delete that agent."); if (response.ok) await load(); }); }}>Delete</button> : null}
+                  {savedIds.has(user.id) && user.active && user.role !== "isa" ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
+                  {savedIds.has(user.id) && user.active && user.id !== office.user?.id ? <button type="button" className="bg-[#d9363e] px-2 py-1 text-white" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can disable users."); return; } void fetch(`/api/office/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: false }) }).then(() => load()); }}>Disable</button> : null}
+                  {user.id !== office.user?.id && savedIds.has(user.id) ? <button type="button" className="border border-[#d9363e] px-2 py-1 text-[#d9363e]" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can delete users."); return; } if (!window.confirm(`Delete ${user.name}?`)) return; void fetch(`/api/office/users/${user.id}`, { method: "DELETE" }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; setMessage(response.ok ? "Agent deleted." : data?.message || "Could not delete that agent."); if (response.ok) await load(); }); }}>Delete</button> : null}
                 </div>
               </article>
             ))}
