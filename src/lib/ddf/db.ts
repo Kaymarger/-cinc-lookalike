@@ -1,4 +1,5 @@
 import { parseShape, pointInPolygon, shapeBounds } from "@/lib/geo";
+import { BUILDING_TYPE_SQL, displayHomeType, REMARKS_TYPE_SQL } from "@/lib/home-type";
 import { officeDb } from "@/lib/leads-db";
 import type { DdfFloorPlan, DdfListing, DdfOpenHouse, DdfPhoto } from "@/lib/ddf/normalize";
 import { upcomingWeekendDates } from "@/lib/weekend-open-house";
@@ -52,6 +53,7 @@ type ListingRow = {
   baths: number | string | null;
   sqft: number | null;
   property_type: string;
+  building_type?: string | null;
   public_remarks: string;
   brokerage_name: string;
   realtor_url: string;
@@ -120,7 +122,11 @@ export function propertyFromRow(row: ListingRow): Property {
     beds: Number(row.beds ?? 0) || 0,
     baths,
     sqft: Number(row.sqft ?? 0) || 0,
-    propertyType: row.property_type,
+    propertyType: displayHomeType({
+      propertyType: row.property_type,
+      buildingType: row.building_type || "",
+      description: row.public_remarks,
+    }),
     yearBuilt: 0,
     description: row.public_remarks,
     features: [],
@@ -143,13 +149,7 @@ export function propertyFromRow(row: ListingRow): Property {
   };
 }
 
-const TYPE_SQL: Record<string, string> = {
-  condo: "condo|apartment|condominium",
-  apartment: "condo|apartment|condominium",
-  house: "house|single|detached|duplex",
-  townhouse: "town",
-  "half duplex": "duplex|semi",
-};
+const TYPE_SQL = BUILDING_TYPE_SQL;
 
 export async function countListingsMissingBrokerage(): Promise<number> {
   const sql = await officeDb();
@@ -176,7 +176,8 @@ export async function upsertDdfListings(listings: DdfListing[]): Promise<number>
         listing_key, listing_id, list_price, address, city, province, postal_code,
         beds, baths, sqft, property_type, public_remarks, brokerage_name, realtor_url,
         latitude, longitude, listed_at, photos, modification_timestamp, updated_at,
-        neighbourhood, virtual_tour_url, video_url, floor_plans, open_houses, details_synced
+        neighbourhood, virtual_tour_url, video_url, floor_plans, open_houses, details_synced,
+        building_type
       ) VALUES (
         ${listing.listingKey},
         ${listing.listingId},
@@ -203,7 +204,8 @@ export async function upsertDdfListings(listings: DdfListing[]): Promise<number>
         ${listing.videoUrl},
         ${sql.json(listing.floorPlans)},
         ${sql.json(listing.openHouses)},
-        ${listing.detailsSynced}
+        ${listing.detailsSynced},
+        ${listing.buildingType || ""}
       )
       ON CONFLICT (listing_key) DO UPDATE SET
         listing_id = EXCLUDED.listing_id,
@@ -216,6 +218,7 @@ export async function upsertDdfListings(listings: DdfListing[]): Promise<number>
         baths = EXCLUDED.baths,
         sqft = EXCLUDED.sqft,
         property_type = EXCLUDED.property_type,
+        building_type = CASE WHEN EXCLUDED.building_type <> '' THEN EXCLUDED.building_type ELSE ddf_listings.building_type END,
         public_remarks = EXCLUDED.public_remarks,
         brokerage_name = CASE WHEN EXCLUDED.brokerage_name <> '' THEN EXCLUDED.brokerage_name ELSE ddf_listings.brokerage_name END,
         realtor_url = EXCLUDED.realtor_url,
@@ -371,14 +374,17 @@ export async function searchDdfListings(filters: SearchFilters, limit = SEARCH_P
   const qLower = q.toLowerCase();
   const metro = /^(greater vancouver|metro vancouver|gvrd|vancouver area)$/i.test(qLower);
   const text = metro ? "" : q;
-  const typePattern = filters.propertyType ? TYPE_SQL[filters.propertyType.toLowerCase()] || filters.propertyType : "";
+  const typeKey = (filters.propertyType || "").toLowerCase();
+  const typePattern = filters.propertyType ? TYPE_SQL[typeKey] || filters.propertyType : "";
+  const remarksPattern = REMARKS_TYPE_SQL[typeKey] || "";
+  const showBusiness = typeKey === "business";
   const newestOnly = Boolean(filters.newListings);
   const weekendDates = filters.weekend ? upcomingWeekendDates() : [];
   const circleOn = filters.circleLat != null && filters.circleLng != null && (filters.circleKm || 0) > 0;
   const rows = await sql<ListingRow[]>`
     SELECT
       listing_key, listing_id, list_price, address, city, province, postal_code,
-      beds, baths, sqft, property_type, ''::text AS public_remarks, brokerage_name, realtor_url,
+      beds, baths, sqft, property_type, public_remarks, brokerage_name, realtor_url,
       latitude, longitude, listed_at, modification_timestamp, neighbourhood, open_houses,
       CASE
         WHEN jsonb_typeof(photos) = 'array' AND jsonb_array_length(photos) > 0 THEN jsonb_build_array(photos->0)
@@ -389,6 +395,14 @@ export async function searchDdfListings(filters: SearchFilters, limit = SEARCH_P
     WHERE lower(city) = ANY(${GREATER_VANCOUVER_CITIES})
       AND COALESCE(list_price, 0) >= 50000
       AND property_type !~* '(lease|rental|for rent)'
+      AND (
+        ${showBusiness}
+        OR (
+          property_type !~* '\\y(business|commercial)\\y'
+          AND address !~* 'confidential'
+          AND replace(upper(postal_code), ' ', '') <> 'V0V0V0'
+        )
+      )
       AND (${city} = '' OR lower(city) = ${city})
       AND (${filters.minPrice ?? null}::int IS NULL OR list_price >= ${filters.minPrice ?? null})
       AND (${filters.maxPrice ?? null}::int IS NULL OR list_price <= ${filters.maxPrice ?? null})
@@ -443,6 +457,8 @@ export async function searchDdfListings(filters: SearchFilters, limit = SEARCH_P
       AND (
         ${typePattern} = ''
         OR property_type ~* ${typePattern}
+        OR COALESCE(building_type, '') ~* ${typePattern}
+        OR (${remarksPattern} <> '' AND public_remarks ~* ${remarksPattern})
         OR (${typePattern.includes("duplex")} AND public_remarks ~* 'duplex')
       )
     ORDER BY ${orderBy(sql, filters.sort)}
@@ -557,7 +573,9 @@ export async function ddfListingsForAlert(input: {
 }): Promise<Property[]> {
   const sql = await officeDb();
   if (!sql) return [];
-  const typePattern = input.propertyType ? TYPE_SQL[input.propertyType.toLowerCase()] || input.propertyType : "";
+  const typeKey = input.propertyType.toLowerCase();
+  const typePattern = input.propertyType ? TYPE_SQL[typeKey] || input.propertyType : "";
+  const remarksPattern = REMARKS_TYPE_SQL[typeKey] || "";
   const rows = await sql<ListingRow[]>`
     SELECT * FROM ddf_listings
     WHERE lower(city) = ANY(${GREATER_VANCOUVER_CITIES})
@@ -570,6 +588,8 @@ export async function ddfListingsForAlert(input: {
       AND (
         ${typePattern} = ''
         OR property_type ~* ${typePattern}
+        OR COALESCE(building_type, '') ~* ${typePattern}
+        OR (${remarksPattern} <> '' AND public_remarks ~* ${remarksPattern})
         OR (${typePattern.includes("duplex")} AND public_remarks ~* 'duplex')
       )
       AND COALESCE(listed_at, modification_timestamp, updated_at) >= now() - (${input.windowDays} || ' days')::interval

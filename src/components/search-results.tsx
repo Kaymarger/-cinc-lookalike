@@ -104,7 +104,12 @@ export function SearchResults({
   useEffect(() => {
     if (!selectedId) return;
     const el = cardRefs.current[selectedId];
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const list = document.getElementById("listing-results");
+    if (!el || !list) return;
+    const elRect = el.getBoundingClientRect();
+    const listRect = list.getBoundingClientRect();
+    const visible = elRect.top >= listRect.top && elRect.bottom <= listRect.bottom;
+    if (!visible) el.scrollIntoView({ block: "nearest", behavior: "auto" });
   }, [selectedId]);
 
   if (properties.length === 0) {
@@ -163,7 +168,7 @@ export function SearchResults({
         id="searchListingHeader"
         className="mb-4 flex flex-wrap items-center justify-between gap-3"
       >
-        <div className="flex h-6 flex-nowrap items-center gap-x-6 overflow-hidden text-sm text-[var(--ink-muted)]">
+        <div className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 text-sm text-[var(--ink-muted)] md:h-6 md:min-h-6 md:flex-nowrap md:overflow-hidden">
           <span>
             Avg price{" "}
             <strong className="font-semibold text-[var(--ink)]">
@@ -239,7 +244,7 @@ export function SearchResults({
 
         {showMap ? (
           <div
-            className="sticky top-[5.5rem] h-[min(70vh,640px)] overflow-hidden border border-border bg-[var(--mist)] lg:h-[calc(100vh-13rem)]"
+            className="sticky top-[5.5rem] h-[calc(100dvh-18rem-var(--cookie-banner-offset,0px))] max-h-[520px] overflow-hidden border border-border bg-[var(--mist)] lg:h-[calc(100vh-13rem)] lg:max-h-none"
           >
             {mapReady ? <SearchMap
               properties={properties}

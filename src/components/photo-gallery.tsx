@@ -43,6 +43,7 @@ export function PhotoGallery({
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0]));
   const [gate, setGate] = useState(false);
   const unlockedRef = useRef(false);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const { user } = useDemoAuth();
 
   const unlockGallery = useCallback(() => {
@@ -284,13 +285,29 @@ export function PhotoGallery({
               <ChevronLeft className="size-6" />
             </button>
 
-            <div className="relative h-full w-full max-w-5xl">
+            <div
+              className="relative h-full w-full max-w-5xl touch-pan-y"
+              onPointerDown={(event) => {
+                swipe.current = { x: event.clientX, y: event.clientY };
+              }}
+              onPointerUp={(event) => {
+                const start = swipe.current;
+                swipe.current = null;
+                if (!start || gate) return;
+                const dx = event.clientX - start.x;
+                const dy = event.clientY - start.y;
+                if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+                if (dx < 0) next();
+                else prev();
+              }}
+            >
               <ListingPhoto
                 src={images[index]}
                 alt={`${alt} photo ${index + 1}`}
                 width={1600}
                 height={1066}
                 priority
+                variant="card"
                 className="absolute inset-0 h-full w-full object-contain"
               />
             </div>
@@ -326,7 +343,7 @@ export function PhotoGallery({
                     : "border-transparent opacity-70 hover:opacity-100"
                 )}
               >
-                <ListingPhoto src={src} alt="" width={96} height={64} variant="card" className="absolute inset-0 h-full w-full object-cover" />
+                <ListingPhoto src={src} alt="" width={96} height={64} eager variant="card" className="absolute inset-0 h-full w-full object-cover" />
               </button>
             ))}
           </div>

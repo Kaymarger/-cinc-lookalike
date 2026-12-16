@@ -1,3 +1,4 @@
+import { isBusinessListing, matchesHomeType } from "./home-type";
 import { properties } from "./properties";
 import { insideCircle, parseShape, pointInPolygon } from "./geo";
 import type { Property, SearchFilters } from "./types";
@@ -174,10 +175,15 @@ export function searchProperties(filters: SearchFilters): Property[] {
     results = results.filter((p) => p.baths >= filters.baths!);
   }
   if (filters.propertyType) {
-    results = results.filter(
-      (p) =>
-        p.propertyType.toLowerCase() === filters.propertyType!.toLowerCase()
+    results = results.filter((p) =>
+      matchesHomeType(filters.propertyType!, {
+        propertyType: p.propertyType,
+        description: p.description,
+      })
     );
+  }
+  if ((filters.propertyType || "").toLowerCase() !== "business") {
+    results = results.filter((p) => !isBusinessListing(p));
   }
   if (filters.minSqft != null) {
     results = results.filter((p) => p.sqft >= filters.minSqft!);

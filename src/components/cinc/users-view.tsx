@@ -241,15 +241,15 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
       ) : null}
       {mode === "manage" ? (
       <>
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-[16px] text-[#243238]">{agentRoster(users, { showDisabled, pondOnly }).length} Total Agents</h1>
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${pondOnly ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setPondOnly((value) => !value)}>Show Only Pond Accounts</button>
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${showDisabled ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setShowDisabled((value) => !value)}>Show Disabled Agents</button>
         </div>
-        <div className="flex gap-2">
-          <button type="button" className="h-[30px] rounded bg-[#329bb9] px-3 text-[14px] text-white shadow-sm" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}>Add Pond</button>
-          <button type="button" className="h-[30px] rounded bg-[#329bb9] px-3 text-[14px] text-white shadow-sm" onClick={() => { setPond(false); startCreate(); }}>Add Agent</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}>Add Pond</button>
+          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setPond(false); startCreate(); }}>Add Agent</button>
         </div>
       </div>
       {dbOff ? (
@@ -301,7 +301,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
             {pickedAgents.length && office.canManageUsers ? <button type="button" className="mb-2 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { void Promise.all(pickedAgents.filter((id) => id !== office.user?.id).map((id) => fetch(`/api/office/users/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: false }) }))).then(() => { setPickedAgents([]); setMessage("Selected agents disabled."); void load(); }); }}>Disable selected</button> : null}
             <div className="grid gap-4 sm:grid-cols-2">
             {roster.map((user) => (
-              <article key={user.id} className="relative flex items-center justify-between rounded border border-[#e5e5e5] bg-white p-4 text-[14px]">
+              <article key={user.id} className="relative flex items-center justify-between rounded border border-[#e5e5e5] bg-white p-4 text-[14px] max-md:flex-col max-md:items-stretch max-md:gap-3">
                 <input type="checkbox" className="absolute top-2 right-2" aria-label={`Select ${user.name}`} checked={pickedAgents.includes(user.id)} onChange={(event) => setPickedAgents(event.target.checked ? [...pickedAgents, user.id] : pickedAgents.filter((id) => id !== user.id))} />
                 <div className="flex gap-4">
                   <div className="relative h-28 w-28 shrink-0">
@@ -314,7 +314,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
                     <p className="italic">{user.role === "isa" ? "(Pond Account) Agent" : user.role === "broker" || user.role === "admin" ? "Broker" : "Agent"}{user.active ? "" : " · Disabled"}</p>
                   </div>
                 </div>
-                <div className="flex w-[150px] shrink-0 flex-col items-stretch gap-2">
+                <div className="flex w-[150px] shrink-0 flex-col items-stretch gap-2 max-md:w-full">
                   <button type="button" className="border border-[#ccc] bg-white px-2 py-1" onClick={() => office.canManageUsers ? setPermUser(permUser?.id === user.id ? null : user) : setMessage("Only an admin or broker can edit permissions.")}>Edit Permissions</button>
                   {permUser?.id === user.id ? <PermissionsPopover user={user} onClose={() => setPermUser(null)} onSaved={(text) => { setMessage(text); office.refresh(); }} /> : null}
                   {savedIds.has(user.id) && user.active && user.role !== "isa" ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}

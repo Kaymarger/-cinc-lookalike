@@ -18,6 +18,29 @@ import { propertyHref } from "@/lib/listing-url";
 import { formatPrice } from "@/lib/search";
 import "leaflet/dist/leaflet.css";
 
+function spreadPositions(items: Property[]) {
+  const groups = new Map<string, Property[]>();
+  for (const item of items) {
+    const key = `${item.lat.toFixed(4)},${item.lng.toFixed(4)}`;
+    const list = groups.get(key) ?? [];
+    list.push(item);
+    groups.set(key, list);
+  }
+  const positions = new Map<string, [number, number]>();
+  for (const list of groups.values()) {
+    list.forEach((item, index) => {
+      if (list.length === 1) {
+        positions.set(item.id, [item.lat, item.lng]);
+        return;
+      }
+      const angle = (index / list.length) * Math.PI * 2;
+      const ring = 0.00045 * (1 + Math.floor(index / 8));
+      positions.set(item.id, [item.lat + Math.sin(angle) * ring, item.lng + Math.cos(angle) * ring]);
+    });
+  }
+  return positions;
+}
+
 function priceIcon(price: number, selected: boolean) {
   const label =
     price >= 1_000_000
@@ -142,6 +165,14 @@ export function SearchMap({
       local.reduce((s, p) => s + p.lng, 0) / local.length;
     return [lat, lng];
   }, [properties, circle]);
+  const placed = useMemo(() => {
+    const local = properties.filter((p) => inGreaterVancouver(p.lat, p.lng));
+    const positions = spreadPositions(local);
+    return local.map((property) => ({
+      property,
+      position: positions.get(property.id) || ([property.lat, property.lng] as [number, number]),
+    }));
+  }, [properties]);
   const [drawing, setDrawing] = useState(false);
   const [canClose, setCanClose] = useState(false);
   const closeShape = useRef<(() => void) | null>(null);
@@ -162,12 +193,10 @@ export function SearchMap({
       <FitBounds properties={properties} selectedId={selectedId} circle={drawing ? null : circle} />
       <CircleDraw drawing={false} circle={drawing ? null : circle ?? null} onCircle={(next) => { setDrawing(false); onCircle?.(next); }} />
       <ShapeDraw drawing={drawing} shape={shape ?? null} onCanClose={setCanClose} closeShape={closeShape} onShape={(next) => { setDrawing(false); setCanClose(false); onShape?.(next); if (next) onCircle?.(null); }} />
-      {properties
-        .filter((p) => inGreaterVancouver(p.lat, p.lng))
-        .map((property) => (
+      {placed.map(({ property, position }) => (
         <Marker
           key={property.id}
-          position={[property.lat, property.lng]}
+          position={position}
           icon={priceIcon(property.price, property.id === selectedId)}
           eventHandlers={{
             click: () => onSelect(property.id),

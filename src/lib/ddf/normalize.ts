@@ -21,6 +21,7 @@ export type DdfListing = {
   baths: number;
   sqft: number;
   propertyType: string;
+  buildingType: string;
   remarks: string;
   brokerage: string;
   officeKey: string;
@@ -189,6 +190,23 @@ function areaName(value: unknown, city: string): string {
   return name;
 }
 
+export function buildingTypeOf(record: Record<string, unknown>): string {
+  const parts: string[] = [];
+  const take = (value: unknown) => {
+    if (typeof value === "string" && value.trim()) parts.push(value.trim());
+    else if (Array.isArray(value)) parts.push(value.map((item) => (typeof item === "string" ? item.trim() : "")).filter(Boolean).join(" "));
+  };
+  for (const key of ["StructureType", "OwnershipType", "CommonInterest", "BuildingType", "ArchitecturalStyle"]) {
+    take(record[key]);
+  }
+  const building = record.Building;
+  if (building && typeof building === "object" && !Array.isArray(building)) {
+    take((building as Record<string, unknown>).Type);
+    take((building as Record<string, unknown>).BuildingType);
+  }
+  return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+
 export function neighbourhoodOf(record: Record<string, unknown>): string {
   const city = text(record.City).toLowerCase();
   const values: string[] = [];
@@ -282,6 +300,7 @@ export function listingFromOData(record: Record<string, unknown>): DdfListing | 
     baths,
     sqft: Math.round(num(record.LivingArea ?? record.BuildingAreaTotal)),
     propertyType: text(record.PropertySubType) || text(record.PropertyType),
+    buildingType: buildingTypeOf(record),
     remarks: text(record.PublicRemarks),
     brokerage: officeName(record),
     officeKey: text(record.ListOfficeKey),
@@ -344,6 +363,7 @@ export function listingFromRetsXml(block: string): DdfListing | null {
     baths: num(xmlText(block, "BathroomTotal") || xmlText(block, "BathroomsTotalInteger")),
     sqft: Math.round(num(xmlText(block, "SizeInterior") || xmlText(block, "LivingArea"))),
     propertyType: xmlText(block, "Type") || xmlText(block, "PropertyType"),
+    buildingType: [xmlText(block, "OwnershipType"), xmlText(block, "BuildingType"), xmlText(block, "StructureType")].filter(Boolean).join(" "),
     remarks: xmlText(block, "PublicRemarks"),
     brokerage: xmlText(block, "OfficeName") || xmlText(block, "ListOfficeName"),
     officeKey: xmlText(block, "ListOfficeKey"),

@@ -16,7 +16,7 @@ import { useLeads } from "@/lib/leads";
 type Mode = "signup" | "login";
 
 type Ctx = {
-  openSignup: () => void;
+  openSignup: (reason?: "photos") => void;
   openLogin: () => void;
 };
 
@@ -30,6 +30,7 @@ export function useAuthModal() {
 
 export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode | null>(null);
+  const [signupReason, setSignupReason] = useState<"photos" | "account">("account");
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("login") !== "1") return;
@@ -42,12 +43,15 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   return (
     <AuthModalContext.Provider
       value={{
-        openSignup: () => setMode("signup"),
+        openSignup: (reason) => {
+          setSignupReason(reason === "photos" ? "photos" : "account");
+          setMode("signup");
+        },
         openLogin: () => setMode("login"),
       }}
     >
       {children}
-      {mode && <AuthDialog mode={mode} onMode={setMode} onClose={() => setMode(null)} />}
+      {mode && <AuthDialog mode={mode} signupReason={signupReason} onMode={setMode} onClose={() => setMode(null)} />}
     </AuthModalContext.Provider>
   );
 }
@@ -72,10 +76,12 @@ function Field({
 
 function AuthDialog({
   mode,
+  signupReason,
   onMode,
   onClose,
 }: {
   mode: Mode;
+  signupReason: "photos" | "account";
   onMode: (mode: Mode) => void;
   onClose: () => void;
 }) {
@@ -178,7 +184,7 @@ function AuthDialog({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-3 right-3 text-2xl leading-none text-[#7b97aa]"
+          className="absolute top-2 right-2 inline-flex h-10 w-10 items-center justify-center text-2xl leading-none text-[#7b97aa]"
           aria-label="Close"
         >
           ×
@@ -256,7 +262,7 @@ function AuthDialog({
                   type="submit"
                   className="text-2xl text-[#09c] hover:underline"
                 >
-                  Continue to Photos &gt;
+                  {signupReason === "photos" ? "Continue to Photos >" : "Create my account >"}
                 </button>
               </p>
               <p className="mt-3 text-center text-sm italic underline">
@@ -265,7 +271,7 @@ function AuthDialog({
                 </button>
               </p>
               <p className="mt-4 text-center text-[10px] leading-snug text-[#354652]">
-                By clicking &quot;Continue To Photos&quot;, you agree to the{" "}
+                By clicking &quot;{signupReason === "photos" ? "Continue To Photos" : "Create my account"}&quot;, you agree to the{" "}
                 <Link href="/terms" className="font-bold underline" onClick={onClose}>
                   Terms of Use
                 </Link>{" "}

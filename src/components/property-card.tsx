@@ -6,6 +6,7 @@ import { useCompare } from "@/lib/compare";
 import { propertyHref } from "@/lib/listing-url";
 import type { Property } from "@/lib/types";
 import { RealtorBadge } from "@/components/ddf-attribution";
+import { spacedCommas } from "@/lib/home-type";
 import { formatPrice, formatSqft } from "@/lib/search";
 import { weekendOpenHouseLabel } from "@/lib/weekend-open-house";
 import { cn } from "@/lib/utils";
@@ -120,7 +121,7 @@ export function PropertyCard({
 
           <div className="mt-2 grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-0.5">
             <p className="property-address min-h-[2.6em] text-[13px] leading-snug text-[#444]">
-              {property.address}, {property.city}, {property.province}{" "}
+              {spacedCommas(property.address)}, {property.city}, {property.province}{" "}
               {property.postalCode}
             </p>
             <div className="text-right text-[13px] leading-snug text-[#444]">

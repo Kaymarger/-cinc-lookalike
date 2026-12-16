@@ -44,8 +44,9 @@ export function HeroSearch() {
             if (value.trim()) setError(false);
           }}
           onPick={(place: Place) => {
-            setQ(place.label);
             setError(false);
+            const query = place.kind === "city" ? `city=${encodeURIComponent(place.city)}` : `q=${encodeURIComponent(place.label)}`;
+            router.push(`/search?${query}`);
           }}
           placeholder="City or postal code"
           aria-label="Search Bar"
