@@ -22,7 +22,7 @@ export function ViewGate({ propertyId }: { propertyId: string }) {
     }
     if (!seen.includes(propertyId)) seen = [...seen, propertyId].slice(-40);
     localStorage.setItem(KEY, JSON.stringify(seen));
-    if (seen.length >= LIMIT) openSignup();
+    if (seen.length >= LIMIT) openSignup("photos");
   }, [openSignup, propertyId, ready, user]);
 
   return null;

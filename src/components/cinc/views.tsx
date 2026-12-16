@@ -162,16 +162,16 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
         <div className="p-4">
           {tab === "Contact Requested" ? (
             <>
-              <div className="mb-3 flex gap-3 text-[12px]">
+              <div className="mb-3 flex flex-wrap gap-3 text-[12px]">
                 <Menu
-                  label={<span className="inline-flex h-[34px] w-[190px] items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">Type: {typeFilter} <Chevron /></span>}
+                  label={<span className="inline-flex h-[34px] w-[190px] max-w-full items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">Type: {typeFilter} <Chevron /></span>}
                   items={["All", "AI Ready", "Cash Offer Inquiry", "Etta Message", "HomePulse Inquiry", "Property Inquiry", "Showing Request"].map((label) => ({
                     label,
                     onClick: () => setTypeFilter(label),
                   }))}
                 />
                 <Menu
-                  label={<span className="inline-flex h-[34px] w-[210px] items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">{statusFilter} <Chevron /></span>}
+                  label={<span className="inline-flex h-[34px] w-[210px] max-w-full items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">{statusFilter} <Chevron /></span>}
                   items={["Awaiting Response", "Acted On", "Dismissed"].map((label) => ({
                     label,
                     onClick: () => setStatusFilter(label),
@@ -213,10 +213,10 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
                         />
                       </span>
                     </div>
-                    <div className="mt-3 flex items-start gap-3">
-                      <img src={CRM_PROPERTIES[index % CRM_PROPERTIES.length].image} alt="" width={150} height={100} className="h-[100px] w-[150px] shrink-0 object-cover" />
-                      <div>
-                        <a className="text-[13px] font-bold text-[#1c93b5]" href={`/search?q=${encodeURIComponent(item.address.split(",")[0] || item.address)}`}>{item.address}</a>
+                    <div className="mt-3 flex items-start gap-3 max-md:flex-col">
+                      <img src={CRM_PROPERTIES[index % CRM_PROPERTIES.length].image} alt="" width={150} height={100} className="h-[100px] w-[150px] shrink-0 object-cover max-md:h-auto max-md:w-full" />
+                      <div className="min-w-0 flex-1">
+                        <a className="block break-words text-[13px] font-bold text-[#1c93b5]" href={`/search?q=${encodeURIComponent(item.address.split(",")[0] || item.address)}`}>{item.address}</a>
                         <p className="text-[12px]">{item.price}</p>
                       </div>
                     </div>
@@ -1009,9 +1009,9 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
         ) : (
           <div className="bg-white shadow-sm">
             {slice.length ? slice.map((mail, index) => (
-              <div key={mail.id} className={`flex h-[45px] w-full items-center gap-3 border-b border-[#eee] px-3 text-left text-[13px] ${index % 2 ? "bg-[#f7f7f7]" : "bg-white"} ${mail.unread ? "font-semibold" : ""}`}>
+              <div key={mail.id} className={`flex h-[45px] w-full items-center gap-3 border-b border-[#eee] px-3 text-left text-[13px] max-md:h-auto max-md:flex-col max-md:items-stretch max-md:gap-1 max-md:py-2 ${index % 2 ? "bg-[#f7f7f7]" : "bg-white"} ${mail.unread ? "font-semibold" : ""}`}>
                 <input className={checkCls} type="checkbox" checked={picked.includes(mail.id)} onChange={(event) => setPicked(event.target.checked ? [...picked, mail.id] : picked.filter((id) => id !== mail.id))} />
-                <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => { setOpenId(mail.id); update((current) => ({ ...current, mail: current.mail.map((item) => item.id === mail.id ? { ...item, unread: false } : item) })); }}>
+                <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left max-md:w-full max-md:flex-col max-md:items-stretch" onClick={() => { setOpenId(mail.id); update((current) => ({ ...current, mail: current.mail.map((item) => item.id === mail.id ? { ...item, unread: false } : item) })); }}>
                 {folder === "drafts" ? (
                   <>
                     <span className={`w-36 truncate ${mail.to ? "font-semibold" : "text-[#aaa]"}`}>{mail.to || "(no recipient)"}</span>
@@ -1025,12 +1025,12 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                 ) : (
                   <>
                     <span className={`grid h-4 w-4 shrink-0 place-items-center text-white ${mail.kind === "text" ? "bg-[#2e9e5b]" : "bg-[#3aa0c8]"}`} aria-hidden />
-                    <span className="w-28 shrink-0 truncate">{mail.from || "System"}</span>
-                    <span className="w-40 shrink-0 truncate font-semibold">{mail.subject || "(no subject)"}</span>
-                    <span className="min-w-0 flex-1 truncate text-[#666]">{mail.body}</span>
+                    <span className="w-28 shrink-0 truncate max-md:w-full">{mail.from || "System"}</span>
+                    <span className="w-40 shrink-0 truncate font-semibold max-md:w-full">{mail.subject || "(no subject)"}</span>
+                    <span className="min-w-0 flex-1 truncate text-[#666] max-md:w-full">{mail.body}</span>
                   </>
                 )}
-                <span className="font-bold">{mail.at}</span>
+                <span className="shrink-0 font-bold">{mail.at}</span>
                 </button>
               </div>
             )) : <p className="px-4 py-10 text-center text-[13px] text-[#666]">No messages in this folder.</p>}
@@ -3002,7 +3002,7 @@ export function MarketingView() {
     }
   }
   return (
-    <div className="bg-[#f4f4f4] p-4">
+    <div className="overflow-x-hidden bg-[#f4f4f4] p-4">
       <div className="mb-3 flex items-center border border-[#e5e5e5] border-t-4 border-t-[#ddd] bg-white px-4 py-3">
         <button type="button" className="text-[20px] text-[#666]" onClick={() => shift(-1)} aria-label="Previous month">‹</button>
         <span className="flex-1 text-center text-[18px] font-semibold">{names[month]} {year}</span>
@@ -3026,7 +3026,7 @@ export function MarketingView() {
         </article>
       </div>
       <h2 className="mb-2 text-[22px] font-semibold">Search Marketing</h2>
-      <div className="grid gap-3 lg:grid-cols-[320px_1fr]">
+      <div className="grid min-w-0 gap-3 lg:grid-cols-[320px_1fr]">
         <article className="bg-[#e7f4f8] p-4 text-[13px]">
           <p className="font-semibold">Budget</p>
           <p className="mt-2 text-[28px] font-semibold text-[#1c93b5]">BUYER ${report.searchBudget.toLocaleString("en-CA")}</p>
@@ -3080,13 +3080,15 @@ export function MarketingView() {
           })()}
           <p className="mt-2 text-[12px] text-[#666]">All other areas: {otherLeads}</p>
         </article>
-        <table className="w-full border border-[#e5e5e5] bg-white text-left text-[13px]">
+        <div className="min-w-0 overflow-x-auto">
+        <table className="w-full min-w-0 border border-[#e5e5e5] bg-white text-left text-[13px]">
           <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>%</th><th>Cost per lead</th></tr></thead>
           <tbody>
             {areaRows.length ? areaRows.map((row) => <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads}</td><td>{areaTotal ? `${Math.round((row.leads / areaTotal) * 100)}%` : "0%"}</td><td>{row.cost == null ? "—" : `$${row.cost}`}</td></tr>) : <tr><td className="px-3 py-3 text-[#666]" colSpan={4}>No leads in this month.</td></tr>}
             <tr className="border-t border-[#ddd] font-bold"><td className="px-3 py-2">Total</td><td>{areaTotal}</td><td>100%</td><td>{report.searchBudget > 0 && areaTotal > 0 ? `$${Math.round(report.searchBudget / areaTotal)}` : "$0"}</td></tr>
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

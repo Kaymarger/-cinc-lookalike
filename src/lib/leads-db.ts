@@ -185,6 +185,7 @@ const SCHEMA_STATEMENTS = [
   `ALTER TABLE ddf_listings ADD COLUMN IF NOT EXISTS open_houses jsonb NOT NULL DEFAULT '[]'::jsonb`,
   `ALTER TABLE ddf_listings ADD COLUMN IF NOT EXISTS details_synced boolean NOT NULL DEFAULT false`,
   `CREATE INDEX IF NOT EXISTS ddf_listings_neighbourhood_idx ON ddf_listings (lower(neighbourhood))`,
+  `ALTER TABLE ddf_listings ADD COLUMN IF NOT EXISTS building_type text NOT NULL DEFAULT ''`,
   `CREATE TABLE IF NOT EXISTS ddf_sync_state (
   id text PRIMARY KEY,
   detail_url text,

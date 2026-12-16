@@ -1098,11 +1098,13 @@ export function LeadsView({
               label={<span className="inline-flex h-[22px] items-center rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">{pageSize} ▾</span>}
               items={[5, 10, 25, 50, 100].map((size) => ({ label: String(size), onClick: () => { setPageSize(size); setPage(0); } }))}
             />
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
             <span className="text-[12px] font-bold">
               {filtered.length ? `${safePage * pageSize + 1} - ${Math.min(filtered.length, (safePage + 1) * pageSize)} of ${filtered.length}` : "0 of 0"}
             </span>
-            <button type="button" className="px-1 disabled:opacity-30" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>‹</button>
-            <button type="button" className="px-1 text-[#1c93b5] disabled:opacity-30" disabled={safePage >= pages - 1} onClick={() => setPage((value) => value + 1)}>›</button>
+            <button type="button" className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-30 md:h-auto md:w-auto md:px-1" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>‹</button>
+            <button type="button" className="inline-flex h-10 w-10 items-center justify-center text-[#1c93b5] disabled:opacity-30 md:h-auto md:w-auto md:px-1" disabled={safePage >= pages - 1} onClick={() => setPage((value) => value + 1)}>›</button>
+            </span>
           </>
         )}
       </div>
@@ -1124,9 +1126,20 @@ export function LeadsView({
         </button>
       </div>
 
-      <div className="relative mt-2 flex min-h-0 flex-1">
-        <div className="min-w-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[1280px] border-collapse bg-white text-left text-[14px]">
+      <div className="relative mt-2 flex min-h-0 flex-1 max-md:block">
+        <div className={`min-w-0 flex-1 overflow-auto ${open ? "max-md:hidden" : ""}`}>
+            <div className="space-y-2 md:hidden">
+              {slice.map((row) => (
+                <a key={row.id} href={href.lead(row.id, "activity")} className="block rounded border border-[#e5e5e5] bg-white p-3 text-[14px]">
+                  <p className="font-bold text-[#1c93b5]">{row.name}</p>
+                  <p className="mt-1">{row.phone}</p>
+                  <p className="break-all text-[13px] text-[#1c93b5]">{row.email}</p>
+                  <p className="mt-1 text-[12px] text-[#666]">{row.city && row.city !== "—" ? row.city : "No city"} · {row.pipeline}</p>
+                </a>
+              ))}
+              {!slice.length ? <p className="bg-white px-4 py-10 text-center text-[13px] text-[#888]">No leads match these filters.</p> : null}
+            </div>
+            <table className="hidden w-full min-w-[1280px] border-collapse bg-white text-left text-[14px] md:table">
               <thead className="sticky top-0 z-10 bg-white text-center text-[11px] font-normal tracking-wide text-[#888] uppercase">
                 <tr className="grid min-h-[48px]" style={{ gridTemplateColumns: `36px minmax(260px, 1.7fr) repeat(${Math.max(leadColumns.length - 1, 1)}, minmax(90px, 1fr))` }}>
                   <th className="border-r border-b border-[#e5e5e5]" />
@@ -1429,9 +1442,9 @@ function LeadDetail({
     )],
   ] as const;
   return (
-    <div className={`${expanded ? "relative flex min-w-0 flex-1" : "absolute top-0 left-[310px] z-30 flex h-full w-[calc(100%-310px)]"} bg-[#f5f5f5] shadow-lg`}>
+    <div className={`${expanded ? "relative flex min-w-0 flex-1" : "absolute top-0 left-[310px] z-30 flex h-full w-[calc(100%-310px)] max-md:static max-md:left-0 max-md:h-auto max-md:w-full"} bg-[#f5f5f5] shadow-lg`}>
       {!expanded ? (
-        <div className="z-20 flex w-[72px] shrink-0 flex-col items-center gap-2 bg-[#f5f5f5] pt-3">
+        <div className="z-20 flex w-[72px] shrink-0 flex-col items-center gap-2 bg-[#f5f5f5] pt-3 max-md:h-auto max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:px-2">
           {rail.map(([label, , action]) => (
             <button key={label} type="button" title={label === "Email" ? "Email Lead" : label === "Text" ? "Text Lead" : label} className="grid place-items-center text-[#1c93b5]" onClick={action}>
               <span className="grid h-11 w-11 place-items-center rounded-full bg-[#329bb9] text-white"><RailIcon name={label} /></span>
@@ -1466,9 +1479,9 @@ function LeadDetail({
         </div>
       ) : null}
       {!expanded ? (
-        <aside className="w-[320px] shrink-0 overflow-auto rounded border border-[#e5e5e5] border-t-4 border-t-[#cfcfcf] bg-white shadow-md">
+        <aside className="w-[320px] shrink-0 overflow-auto rounded border border-[#e5e5e5] border-t-4 border-t-[#cfcfcf] bg-white shadow-md max-md:w-full">
           <div className="flex items-center justify-between border-b border-[#eee] px-2 py-2 text-[18px] text-[#888]">
-            <button type="button" aria-label="Close" className="px-1 text-[#666]" onClick={() => go(href.leadsReturn)}>✕</button>
+            <button type="button" aria-label="Back to leads" className="inline-flex h-10 items-center px-2 text-[#666]" onClick={() => go(href.leadsReturn)}><span className="text-[14px] font-semibold text-[#1c93b5] md:hidden">Back</span><span className="max-md:hidden">✕</span></button>
             <button type="button" onClick={onExpand} aria-label="Expand" className="px-1 text-[16px]">⤢</button>
             <button type="button" aria-label="Previous lead" className={prev ? "px-1 text-[20px] text-[#1c93b5]" : "px-1 text-[20px] opacity-30"} disabled={!prev} onClick={() => prev && go(href.lead(prev.id, tab))}>‹</button>
             <button type="button" aria-label="Next lead" className={next ? "px-1 text-[20px] text-[#1c93b5]" : "px-1 text-[20px] opacity-30"} disabled={!next} onClick={() => next && go(href.lead(next.id, tab))}>›</button>

@@ -20,6 +20,7 @@ import { ShareListing } from "@/components/share-listing";
 import { TrackView } from "@/components/track-view";
 import { ViewGate } from "@/components/view-gate";
 import { DdfDisclaimer, RealtorBadge } from "@/components/ddf-attribution";
+import { displayHomeType, heatingLabel, laundryLabel, listingNeighbourhood, spacedCommas } from "@/lib/home-type";
 import { listingKeyFacts, formatPrice, formatSqft, fullAddress, getSimilarProperties } from "@/lib/search";
 import { SITE } from "@/lib/site";
 import type { Property } from "@/lib/types";
@@ -128,10 +129,14 @@ export function PropertyDetail({ property }: { property: Property }) {
   }, []);
   const similar = property.feed === "ddf" ? [] : getSimilarProperties(property);
   const facts = listingKeyFacts(property);
-  const attached =
-    property.propertyType === "Condo" ||
-    property.propertyType === "Apartment" ||
-    property.propertyType === "Townhouse";
+  const homeType = displayHomeType({
+    propertyType: property.propertyType,
+    description: property.description,
+  });
+  const neighbourhood = listingNeighbourhood(property.city, property.neighborhood, property.description);
+  const heating = heatingLabel(property.description);
+  const laundry = laundryLabel(property.description);
+  const attached = homeType === "Condo" || homeType === "Apartment" || homeType === "Townhouse";
   const halfBaths = property.baths % 1 === 0.5 ? 1 : 0;
 
   const snapshot = [
@@ -144,13 +149,13 @@ export function PropertyDetail({ property }: { property: Property }) {
     { label: "Square Footage:", value: property.sqft.toLocaleString("en-CA") },
     { label: "Year Built:", value: String(property.yearBuilt) },
     { label: "Listing ID #:", value: property.mlsNumber },
-    { label: "Street Address:", value: property.address },
+    { label: "Street Address:", value: spacedCommas(property.address) },
     { label: "City:", value: property.city },
     { label: "Province:", value: property.province },
     { label: "Postal Code:", value: property.postalCode },
-    { label: "Neighbourhood:", value: property.neighborhood || property.city },
+    { label: "Neighbourhood:", value: neighbourhood || property.city },
     { label: "Listing Status:", value: property.status },
-    { label: "Listing Type:", value: property.propertyType },
+    { label: "Listing Type:", value: homeType },
   ];
 
   const building = [
@@ -217,7 +222,7 @@ export function PropertyDetail({ property }: { property: Property }) {
 
   const land = [
     { label: "Lot Features:", value: property.features.filter((feature) => /yard|garden|lot|view/i.test(feature)).join(", ") || "See listing" },
-    { label: "Neighbourhood:", value: property.neighborhood || property.city },
+    { label: "Neighbourhood:", value: neighbourhood || property.city },
     { label: "Zoning:", value: attached ? "Multi-family" : "Residential" },
   ];
 
@@ -237,12 +242,13 @@ export function PropertyDetail({ property }: { property: Property }) {
     {
       label: "Heating:",
       value:
-        property.features.find((f) => /heat|radiant|furnace/i.test(f)) ??
+        property.features.find((f) => /heat|radiant|furnace/i.test(f)) ||
+        heating ||
         "See listing",
     },
     {
       label: "Laundry:",
-      value: attached ? "In Unit" : "See listing",
+      value: laundry || (attached ? "In Unit" : "See listing"),
     },
     {
       label: "Cooling System:",
@@ -293,7 +299,7 @@ export function PropertyDetail({ property }: { property: Property }) {
                   {property.status}
                 </p>
                 <h1 className="mt-2 text-xl font-medium text-[#222] sm:text-2xl">
-                  {property.address},
+                  {spacedCommas(property.address)},
                   <br />
                   {property.neighborhood ? `${property.neighborhood}, ` : ""}
                   {property.city}, {property.province} {property.postalCode}
@@ -481,7 +487,7 @@ export function PropertyDetail({ property }: { property: Property }) {
       </div>
 
       {/* Mobile sticky CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e8eef3] bg-white/95 p-3 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 z-50 border-t border-[#e8eef3] bg-white/95 p-3 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur md:hidden" style={{ bottom: "var(--cookie-banner-offset, 0px)" }}>
         <div className="mx-auto flex max-w-[1200px] items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold text-[var(--cedar)]">

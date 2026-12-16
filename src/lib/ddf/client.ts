@@ -168,7 +168,7 @@ export async function fetchDdfPropertyPage(nextUrl?: string | null): Promise<Ddf
   const active = await session();
   if (active.mode === "rets") return fetchRetsPage(active, nextUrl);
   const filter = encodeURIComponent("StateOrProvince eq 'BC'");
-  const fields = encodeURIComponent("ListingKey,ListingKeyNumeric,ListingId,ListPrice,UnparsedAddress,StreetNumber,StreetName,StreetSuffix,StreetDirPrefix,StreetDirSuffix,City,StateOrProvince,PostalCode,BedroomsTotal,BathroomsTotalInteger,BathroomsTotalDecimal,LivingArea,BuildingAreaTotal,PropertyType,PropertySubType,PublicRemarks,ListOfficeName,ListOfficeKey,Latitude,Longitude,ListingContractDate,OriginalEntryTimestamp,OnMarketDate,ModificationTimestamp,CityRegion,SubdivisionName,MLSAreaMajor,MLSAreaMinor,ListingURL");
+  const fields = encodeURIComponent("ListingKey,ListingKeyNumeric,ListingId,ListPrice,UnparsedAddress,StreetNumber,StreetName,StreetSuffix,StreetDirPrefix,StreetDirSuffix,City,StateOrProvince,PostalCode,BedroomsTotal,BathroomsTotalInteger,BathroomsTotalDecimal,LivingArea,BuildingAreaTotal,PropertyType,PropertySubType,StructureType,OwnershipType,CommonInterest,PublicRemarks,ListOfficeName,ListOfficeKey,Latitude,Longitude,ListingContractDate,OriginalEntryTimestamp,OnMarketDate,ModificationTimestamp,CityRegion,SubdivisionName,MLSAreaMajor,MLSAreaMinor,ListingURL");
   const filtered = `${ODATA}/Property?$top=100&$orderby=ModificationTimestamp desc&$filter=${filter}&$select=${fields}&$expand=Media,ListOffice`;
   const plain = `${ODATA}/Property?$top=100&$orderby=ModificationTimestamp desc`;
   let payload: { value?: unknown; "@odata.nextLink"?: string };
