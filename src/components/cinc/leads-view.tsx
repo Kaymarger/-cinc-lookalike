@@ -750,7 +750,7 @@ export function LeadsView({
     link.click();
     URL.revokeObjectURL(url);
     chrome.toast(email ? `Export saved for ${email}.` : "Exported the current lead list.");
-    window.location.href = href.leads;
+    go(href.leads);
   }
 
   function clearFilters() {
@@ -982,7 +982,7 @@ export function LeadsView({
   const rowPad = view === "Compact" ? "[&>td]:py-1" : view === "Roomy" ? "[&>td]:py-6" : "[&>td]:py-[22px]";
 
   if (mode === "import") {
-    return <LeadImport onClose={() => { window.location.href = href.leads; }} />;
+    return <LeadImport onClose={() => { go(href.leads); }} />;
   }
 
   if (mode === "history") {
@@ -1010,9 +1010,9 @@ export function LeadsView({
     <div className="flex h-full min-h-0 flex-col">
       {!office.ready ? <p className="bg-white px-3 py-2 text-[13px] text-[#666]">Checking your access…</p> : null}
       {mode === "export" ? (
-        <ExportLeadsModal count={filtered.length} email={office.user?.email} onClose={() => { window.location.href = href.leads; }} onSave={downloadLeads} />
+        <ExportLeadsModal count={filtered.length} email={office.user?.email} onClose={() => { go(href.leads); }} onSave={downloadLeads} />
       ) : null}
-      {mode === "labels" ? <LabelManager onClose={() => { window.location.href = href.leads; }} onChange={() => undefined} /> : null}
+      {mode === "labels" ? <LabelManager onClose={() => { go(href.leads); }} onChange={() => undefined} /> : null}
       <div className="flex min-h-[41px] flex-wrap items-center gap-2 rounded border border-[#e5e5e5] border-t-4 border-t-[#cfcfcf] bg-white px-3 py-2 shadow-sm">
         <span className="inline-flex h-[22px] items-center rounded-[2px] border border-[#ccc] bg-white">
           <input
@@ -1399,7 +1399,6 @@ function LeadDetail({
   const [activityChecks, setActivityChecks] = useState<string[]>(["Assigned Agent", "Notes"]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [subsOpen, setSubsOpen] = useState(false);
-  const [openSteps, setOpenSteps] = useState(false);
   const [trackMenu, setTrackMenu] = useState<string | null>(null);
   function setTrackStatus(leadId: string, trackId: string, status: "active" | "paused" | "stopped") {
     update((current) => {
@@ -1579,6 +1578,13 @@ function LeadDetail({
         </div>
         {tab === "activity" ? (
           <div>
+            <article className="mb-3 border border-[#e5e5e5] bg-white p-4 shadow-sm">
+              <div className="mb-2 flex items-center justify-between">
+                <h3 className="text-[15px] font-semibold">Notes</h3>
+                <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => chrome.openModal(<NoteModal initial={notes[0]?.body || site?.notes || ""} onClose={chrome.closeModal} onSave={(body) => { onLog(row, "note", "Note added", body, "General", false); chrome.closeModal(); chrome.toast("Note updated."); }} />)}>Edit Note</button>
+              </div>
+              <p className="bg-[#f7f7f7] p-3 text-[13px] text-[#444]">{notes.map((note) => note.body).filter(Boolean).join("\n\n") || site?.notes?.trim() || "No note yet."}</p>
+            </article>
             <div className="relative mb-2 flex items-center gap-3">
               <button type="button" className="text-[12px] font-bold" onClick={() => setFiltersOpen((value) => !value)}>Filters</button>
               <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setSubsOpen((value) => !value)}>Subscriptions</button>
@@ -1681,7 +1687,7 @@ function LeadDetail({
               </article>
             )) : null}
             </div>
-            <p className="py-4 text-center text-[12px] text-[#999]">Thats Everything!</p>
+            <p className="py-4 text-center text-[12px] text-[#999]">That&apos;s Everything!</p>
           </div>
         ) : null}
         {tab === "info" ? <InfoTab row={row} assignChoices={assignChoices} onAssign={onAssign} onTrash={() => { update((current) => ({ ...current, trashed: [...new Set([...current.trashed, row.id])] })); go(href.leadsReturn); chrome.toast("Lead moved to trash."); }} /> : null}
@@ -1774,21 +1780,15 @@ function LeadDetail({
                 <p className="pr-16 font-bold">{track.name}</p>
                 <p className="text-[12px] text-[#888]">General | Assigned to this lead</p>
                 <p className="mt-2 text-[12px]">0 of 6 steps completed</p>
-                <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <div className="bg-[#e7f5f8] p-2"><p className="text-[12px] font-bold">Triggered by New Lead</p><p className="text-[11px] text-[#888]">Start Trigger(s)</p></div>
-                  <div className="bg-[#e7f5f8] p-2"><p className="text-[12px] font-bold">--</p><p className="text-[11px] text-[#888]">Stop Trigger(s)</p></div>
-                </div>
-                {openSteps ? (
-                  <ol className="mt-2 pl-1 text-[12px] text-[#444]">
-                    <li>Day 1 — Call Reminder 1 Day(s) Overdue</li>
-                    <li>Day 2 — Pending</li>
-                    <li>Day 3 — Not Started</li>
-                    <li>Day 4 — Not Started</li>
-                    <li>Day 5 — Not Started</li>
-                    <li>Day 6 — Not Started</li>
-                  </ol>
-                ) : null}
-                <div className="mt-2 text-right"><button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setOpenSteps((value) => !value)}>{openSteps ? "View Less" : "View More"}</button></div>
+                <div className="mt-2 flex justify-end"><button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => chrome.openModal(<ChoiceModal title="Edit AutoTrack" options={[...CINC_SAVED_TRACKS]} onClose={chrome.closeModal} onSave={(name) => { update((current) => ({ ...current, leadTracks: { ...current.leadTracks, [row.id]: (current.leadTracks[row.id] ?? []).map((item) => item.id === track.id ? { ...item, name } : item) } })); chrome.closeModal(); chrome.toast("AutoTrack updated."); }} />)}>Edit</button></div>
+                <ol className="mt-3 space-y-2 border-l border-[#d7eef3] pl-3 text-[12px] text-[#444]">
+                  <li><span className="font-semibold">Day 1</span> · Email — Welcome note</li>
+                  <li><span className="font-semibold">Day 2</span> · Call reminder — First call</li>
+                  <li><span className="font-semibold">Day 3</span> · Email — Listing ideas</li>
+                  <li><span className="font-semibold">Day 5</span> · Call reminder — Check in</li>
+                  <li><span className="font-semibold">Day 7</span> · Email — Next steps</li>
+                  <li><span className="font-semibold">Day 10</span> · Call reminder — Follow up</li>
+                </ol>
               </article>
               );
             })}

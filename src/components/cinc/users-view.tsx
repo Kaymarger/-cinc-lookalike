@@ -6,7 +6,7 @@ import { roleLabel, type OfficeRole } from "@/lib/office-access";
 import { PERMISSION_COLUMNS, defaultPermissions, type OfficePermissions } from "@/lib/permission-options";
 import { RoutingPanel } from "./routing-panel";
 import { useOfficeSession, type OfficeProfile } from "./office-session";
-import { href } from "./route";
+import { go, href } from "./route";
 import { Btn, Field, inputCls, ModalFrame } from "./ui";
 import { applyOfficeList, OFFICE_LISTS } from "@/lib/office-list";
 import { useOfficeList } from "./office-list-bar";
@@ -168,7 +168,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
 
   async function become(user: OfficeProfile, dest: "leads" | "profile") {
     if (user.id === office.user?.id) {
-      window.location.href = dest === "profile" ? href.profile : href.leads;
+      go(dest === "profile" ? href.profile : href.leads);
       return;
     }
     const response = await fetch("/api/office/become", {
@@ -181,7 +181,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
       setMessage(data?.message || "Could not switch to that user.");
       return;
     }
-    window.location.href = dest === "profile" ? href.profile : href.leads;
+    go(dest === "profile" ? href.profile : href.leads);
   }
 
   async function copyLink() {
