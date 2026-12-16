@@ -1,3 +1,4 @@
+import { agentPassword } from "@/lib/agent-auth";
 import { SITE } from "@/lib/site";
 import { officeDb } from "@/lib/leads-db";
 import {
@@ -217,6 +218,17 @@ export async function findUserByName(name: string): Promise<OfficeUser | null> {
 export async function ensureOfficePond(): Promise<void> {
   const sql = await officeDb();
   if (!sql) return;
+  await sql`
+    UPDATE office_users
+    SET active = true,
+        in_office = true,
+        routing_hidden = true,
+        pond_owner = CASE WHEN btrim(COALESCE(pond_owner, '')) = '' THEN 'Kayla Gerak' ELSE pond_owner END,
+        updated_at = now()
+    WHERE role = 'isa'
+      AND active = false
+      AND (id = 'pond-kayla' OR lower(email) = 'kaylas.pond@archibald.local' OR last_name = 'Pond')
+  `;
   const existing = await sql<{ id: string }[]>`
     SELECT id FROM office_users WHERE role = 'isa' AND active = true LIMIT 1
   `;
@@ -246,14 +258,33 @@ export async function ensureOfficePond(): Promise<void> {
       'Kayla Gerak',
       'Pond'
     )
-    ON CONFLICT (id) DO NOTHING
+    ON CONFLICT (id) DO UPDATE SET
+      active = true,
+      in_office = true,
+      routing_hidden = true,
+      pond_owner = 'Kayla Gerak',
+      updated_at = now()
   `;
+}
+
+/** Put the office owner and the shared pond back if a cleanup turned them off. Does not email anyone. */
+export async function ensureOfficeRoster(): Promise<void> {
+  const sql = await officeDb();
+  if (!sql) return;
+  await sql`
+    UPDATE office_users
+    SET active = true, in_office = true, updated_at = now()
+    WHERE bootstrap = true AND active = false
+  `;
+  const password = agentPassword();
+  if (password) await ensureBootstrapAdmin(password).catch(() => null);
+  await ensureOfficePond();
 }
 
 export async function listUsers(): Promise<OfficeUser[]> {
   const sql = await officeDb();
   if (!sql) return [];
-  await ensureOfficePond();
+  await ensureOfficeRoster();
   const rows = await sql<UserRow[]>`
     SELECT * FROM office_users ORDER BY first_name, last_name, email
   `;

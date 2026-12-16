@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { leadPlace } from "./lead-place";
 import { officeDb } from "./leads-db";
 import { channelMessage, publicOrigin, sendOfficeMail, sendOfficeSms, startOfficeCall } from "./office-mail";
 import { EMPTY_SETTINGS, rate, sanitizeSettings, type OfficeSettings } from "./office-settings";
@@ -271,19 +272,37 @@ export async function marketingReport(year: number, month: number): Promise<{
   if (!sql) {
     return { locations: [], totalLeads: 0, searchBudget: settings.searchBudget, listcastBudget: settings.listcastBudget };
   }
-  const rows = await sql<{ location: string; leads: number }[]>`
-    SELECT COALESCE(NULLIF(search_label, ''), NULLIF(source, ''), 'Unknown') AS location, count(*)::int AS leads
-    FROM captured_leads
-    WHERE created_at >= ${start} AND created_at < ${end}
-    GROUP BY 1
-    ORDER BY count(*) DESC
-  `;
-  const totalLeads = rows.reduce((sum, row) => sum + row.leads, 0);
-  const locations = rows.map((row) => ({
-    location: row.location,
-    leads: row.leads,
-    cost: settings.searchBudget > 0 && row.leads > 0 ? Math.round(settings.searchBudget / row.leads) : null,
-  }));
+  let rows: { notes: string; search_label: string | null; property_address: string | null; city: string | null }[] = [];
+  try {
+    rows = await sql<{ notes: string; search_label: string | null; property_address: string | null; city: string | null }[]>`
+    SELECT l.notes, l.search_label, l.property_address,
+      (SELECT s.city FROM lead_saved_searches s WHERE s.lead_id = l.id AND btrim(s.city) <> '' LIMIT 1) AS city
+    FROM captured_leads l
+    WHERE l.created_at >= ${start} AND l.created_at < ${end}
+      AND l.status IS DISTINCT FROM 'trashed'
+    `;
+  } catch (error) {
+    console.error("[marketing] report failed", error instanceof Error ? error.name : "error");
+    return { locations: [], totalLeads: 0, searchBudget: settings.searchBudget, listcastBudget: settings.listcastBudget };
+  }
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const place = row.city?.trim() || leadPlace({
+      notes: row.notes,
+      searchLabel: row.search_label || "",
+      propertyAddress: row.property_address || "",
+    });
+    if (!place) continue;
+    counts.set(place, (counts.get(place) || 0) + 1);
+  }
+  const totalLeads = rows.length;
+  const locations = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([location, leads]) => ({
+      location,
+      leads,
+      cost: settings.searchBudget > 0 && totalLeads > 0 ? Math.round(settings.searchBudget / totalLeads) : null,
+    }));
   return { locations, totalLeads, searchBudget: settings.searchBudget, listcastBudget: settings.listcastBudget };
 }
 
