@@ -13,7 +13,7 @@ import { OfficeGeneralSettings } from "./office-general";
 import { go, href } from "./route";
 import { INTEGRATIONS, NOTIFY_GROUPS, nowLabel, uid, useCinc, type Deal, type DealStage, type Mail, type Template } from "./store";
 import { templateAudience } from "@/lib/cinc-lists";
-import { assigneeName, leadPlace, leadSourceLabel } from "@/lib/lead-place";
+import { assigneeName, leadPlace, leadSourceLabel, listCity, registeredAt } from "@/lib/lead-place";
 import { BillingPlaceholder, CustomFieldsPanel, DialerSettingsPanel, PageEditor, SearchSettingsPanel, ThemeLayoutPicker } from "./office-panels";
 import { loadOfficePrefs, saveOfficePrefs } from "./office-prefs";
 import { Btn, checkCls, EmptyArt, Field, inputCls, Menu, ModalFrame, useComposer } from "./ui";
@@ -3161,17 +3161,20 @@ export function BrokerLaunchpad() {
     "Kayla's Pond",
     ...office.roster.map((user) => user.name).filter((name) => name && !/^qa\b/i.test(name)),
   ])];
-  const [range, setRange] = useState("All");
+  const [range, setRange] = useState("Last 30");
   const [customOpen, setCustomOpen] = useState(false);
   const [board, setBoard] = useState<"Pipeline" | "Activity" | "CINC Extras">("Pipeline");
   const open = state.reminders.filter((item) => !item.done).length;
   const ranged = leads.filter((lead) => !lead.trashed && inRange(lead.createdAt, range));
   const chartLeads = leads.filter((lead) => !lead.trashed);
+  const cityRows = [
+    ...chartLeads.map((lead) => ({ city: listCity(lead), at: new Date(lead.createdAt).getTime() })),
+    ...CRM_LEADS.map((lead) => ({ city: listCity(lead), at: registeredAt(lead.registeredAgo) })),
+  ].filter((row) => row.city && inRange(new Date(row.at).toISOString(), range));
   const cities = new Map<string, number>();
   const sources = new Map<string, number>();
+  for (const row of cityRows) cities.set(row.city, (cities.get(row.city) || 0) + 1);
   for (const lead of chartLeads) {
-    const city = leadPlace(lead);
-    if (city) cities.set(city, (cities.get(city) || 0) + 1);
     const source = leadSourceLabel(lead);
     sources.set(source, (sources.get(source) || 0) + 1);
   }
@@ -3195,7 +3198,7 @@ export function BrokerLaunchpad() {
       </div>
       <p className="mb-3 bg-[#fde7ec] px-4 py-3 text-[14px] text-[#8a2430]">Today your team has {open} reminder{open === 1 ? "" : "s"} due, and {state.appointments.length} task{state.appointments.length === 1 ? "" : "s"} due.</p>
       <div className="mb-3 flex gap-2">
-        {["Yesterday", "Last 7", "Last 30", "YTD", "All", "Custom Range"].map((label) => (
+        {["Yesterday", "Last 7", "Last 30", "YTD", "Custom Range"].map((label) => (
           <button key={label} type="button" className={`h-8 px-3 text-[13px] ${range === label ? "bg-[#1c93b5] text-white" : "bg-white text-[#333]"}`} onClick={() => { setRange(label); setCustomOpen(label === "Custom Range"); }}>{label}</button>
         ))}
       </div>
