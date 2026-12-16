@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { PropertyCard } from "@/components/property-card";
@@ -52,21 +52,43 @@ export function SearchResults({
     setVisible(window.matchMedia("(min-width: 1024px)").matches ? 24 : 8);
   }, [properties.length, properties[0]?.id]);
 
-  useEffect(() => {
-    const y = Number(sessionStorage.getItem("gvhs-search-scroll") || "");
-    const listY = Number(sessionStorage.getItem("gvhs-search-list-scroll") || "");
-    sessionStorage.removeItem("gvhs-search-scroll");
-    sessionStorage.removeItem("gvhs-search-list-scroll");
-    if (!Number.isFinite(y) && !Number.isFinite(listY)) return;
+  const savedScroll = useRef<{ y: number; listY: number; id: string } | null | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (savedScroll.current === undefined) {
+      try {
+        const rawWin = sessionStorage.getItem("gvhs-search-scroll");
+        const rawList = sessionStorage.getItem("gvhs-search-list-scroll");
+        const rawId = sessionStorage.getItem("gvhs-search-scroll-id");
+        sessionStorage.removeItem("gvhs-search-scroll");
+        sessionStorage.removeItem("gvhs-search-list-scroll");
+        sessionStorage.removeItem("gvhs-search-scroll-id");
+        savedScroll.current =
+          rawWin == null && rawList == null
+            ? null
+            : {
+                y: rawWin == null ? 0 : Number(rawWin),
+                listY: rawList == null ? 0 : Number(rawList),
+                id: rawId || "listing-results",
+              };
+      } catch {
+        savedScroll.current = null;
+      }
+    }
+    const pos = savedScroll.current;
+    if (!pos || (pos.y <= 0 && pos.listY <= 0)) return;
     const restore = () => {
-      if (Number.isFinite(y)) window.scrollTo(0, y);
-      const list = document.getElementById("listing-results");
-      if (list && Number.isFinite(listY)) list.scrollTop = listY;
+      if (pos.y > 0) window.scrollTo(0, pos.y);
+      const list = document.getElementById(pos.id) || document.getElementById("listing-results");
+      if (list && pos.listY > 0) list.scrollTop = pos.listY;
     };
     restore();
     const frame = window.requestAnimationFrame(restore);
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
+    const timers = [0, 50, 200, 500].map((ms) => window.setTimeout(restore, ms));
+    return () => {
+      window.cancelAnimationFrame(frame);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [view, visible]);
 
   useEffect(() => {
     if (!showMap) return;

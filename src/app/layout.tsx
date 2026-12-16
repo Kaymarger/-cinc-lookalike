@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Lato, Roboto, Work_Sans } from "next/font/google";
-import { AdPixels } from "@/components/ad-pixels";
+import { AdPixels, MetaPageViewBootstrap } from "@/components/ad-pixels";
 import { AppChrome } from "@/components/app-chrome";
 import { CompareProvider } from "@/lib/compare";
 import { OfficeSessionProvider } from "@/components/cinc/office-session";
@@ -16,6 +16,8 @@ const lato = Lato({
   subsets: ["latin"],
   weight: ["400", "700"],
   display: "swap",
+  adjustFontFallback: true,
+  fallback: ["Lato Fallback", "Arial", "sans-serif"],
   preload: true,
 });
 
@@ -24,6 +26,8 @@ const roboto = Roboto({
   subsets: ["latin"],
   weight: ["400", "700"],
   display: "swap",
+  adjustFontFallback: true,
+  fallback: ["Roboto Fallback", "Arial", "sans-serif"],
   preload: false,
 });
 
@@ -88,6 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </CompareProvider>
           </SavedSearchesProvider>
         </SavedHomesProvider>
+        <MetaPageViewBootstrap />
       </body>
     </html>
   );

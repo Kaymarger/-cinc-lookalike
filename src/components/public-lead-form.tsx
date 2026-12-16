@@ -259,14 +259,20 @@ export function ListingCount() {
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/ddf/status")
-      .then((response) => response.json())
-      .then((data: { count?: number }) => {
-        if (!cancelled && typeof data.count === "number" && data.count > 0) setCount(data.count);
-      })
-      .catch(() => undefined);
+    const load = () => {
+      fetch("/api/ddf/status")
+        .then((response) => response.json())
+        .then((data: { count?: number }) => {
+          if (!cancelled && typeof data.count === "number" && data.count > 0) setCount(data.count);
+        })
+        .catch(() => undefined);
+    };
+    const idle = window.requestIdleCallback?.(load, { timeout: 3000 });
+    const timer = idle == null ? window.setTimeout(load, 3000) : undefined;
     return () => {
       cancelled = true;
+      if (idle != null && window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      if (timer != null) window.clearTimeout(timer);
     };
   }, []);
   if (!count) return null;

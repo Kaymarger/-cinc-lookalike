@@ -1,9 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
-import Script from "next/script";
+import { Suspense, useEffect, useLayoutEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { loadMetaLibrary, scheduleAdsLibraries } from "@/lib/ads-load";
+import { loadMetaLibrary, pageViewKey, scheduleAdsLibraries, trackMetaPageView } from "@/lib/ads-load";
 import { isPublicLeadPath, pixelEventsForLead, safeSearchString } from "@/lib/meta-pixel-events";
 import { metaPixelId } from "@/lib/meta-pixel";
 import type { SearchFilters } from "@/lib/types";
@@ -30,17 +29,12 @@ export function trackStoredLead(source: string) {
 function PageViews() {
   const pathname = usePathname() || "/";
   const search = useSearchParams().toString();
-  const seen = useRef<string | null>(null);
+  const id = metaPixelId();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isPublicLeadPath(pathname)) return;
-    const key = `${pathname}?${search}`;
-    const first = seen.current === null;
-    if (seen.current === key) return;
-    seen.current = key;
-    if (first) return;
-    trackMeta("PageView");
-  }, [pathname, search]);
+    trackMetaPageView(id, pageViewKey(window.location.pathname, window.location.search));
+  }, [id, pathname, search]);
 
   return null;
 }
@@ -55,9 +49,6 @@ export function MetaPixel() {
   const id = metaPixelId();
   return (
     <>
-      <Script id="meta-pixel" strategy="lazyOnload">
-        {`if(!window.__gvhsAdsOptOut){if(!window.fbq){!function(f,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window);}if(!window.__gvhsMetaInited){fbq('init',${JSON.stringify(id)});var pv=window.__gvhsPageViewId;if(pv){fbq('track','PageView',{},{eventID:pv});}else{fbq('track','PageView');}window.__gvhsMetaInited=true;}}`}
-      </Script>
       <noscript>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

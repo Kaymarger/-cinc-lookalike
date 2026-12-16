@@ -36,6 +36,7 @@ export function PropertyCard({
     <div
       className={cn(
         "card--property2 group relative overflow-hidden rounded-[3px] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.1)]",
+        layout === "list" && "min-h-[472px]",
         selected && "ring-2 ring-[#1976d2]",
         className
       )}
@@ -45,11 +46,21 @@ export function PropertyCard({
         href={propertyHref(property)}
         className="absolute inset-0 z-[1]"
         aria-label={`${property.address} — ${formatPrice(property.price)}`}
-        onClick={() => {
+        onClick={(event) => {
           try {
-            sessionStorage.setItem("gvhs-search-scroll", String(window.scrollY));
-            const list = document.getElementById("listing-results");
-            if (list) sessionStorage.setItem("gvhs-search-list-scroll", String(list.scrollTop));
+            let best: HTMLElement | null = document.getElementById("listing-results");
+            let bestTop = best?.scrollTop ?? 0;
+            let node: HTMLElement | null = event.currentTarget;
+            while (node && node !== document.body) {
+              if (node.scrollHeight > node.clientHeight + 4 && node.scrollTop >= bestTop) {
+                best = node;
+                bestTop = node.scrollTop;
+              }
+              node = node.parentElement;
+            }
+            sessionStorage.setItem("gvhs-search-scroll", String(window.scrollY || 0));
+            sessionStorage.setItem("gvhs-search-list-scroll", String(bestTop));
+            sessionStorage.setItem("gvhs-search-scroll-id", best?.id || "listing-results");
           } catch {
             /* storage can be blocked */
           }
@@ -108,7 +119,7 @@ export function PropertyCard({
           </div>
 
           <div className="mt-2 grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-0.5">
-            <p className="property-address text-[13px] leading-snug text-[#444]">
+            <p className="property-address min-h-[2.6em] text-[13px] leading-snug text-[#444]">
               {property.address}, {property.city}, {property.province}{" "}
               {property.postalCode}
             </p>
@@ -120,7 +131,7 @@ export function PropertyCard({
             </div>
           </div>
 
-          <p className="mt-2 text-[12px] leading-snug text-[#3d5160]">
+          <p className="mt-2 min-h-[2.4em] text-[12px] leading-snug text-[#3d5160]">
             {property.mlsNumber}
             {property.neighborhood ? ` · ${property.neighborhood}` : ""}
             {property.propertyType ? ` · ${property.propertyType}` : ""}
@@ -130,7 +141,7 @@ export function PropertyCard({
               : ""}
           </p>
 
-          <div className="property-mls relative z-[2] mt-3 flex items-center gap-2 border-t border-[#eee] pt-2.5 text-[12px] text-[#3d5160]">
+          <div className="property-mls relative z-[2] mt-3 flex min-h-[4.75rem] items-center gap-2 border-t border-[#eee] pt-2.5 text-[12px] text-[#3d5160]">
             <img
               src="/brand/mls-vancouver.gif"
               alt="MLS®"
