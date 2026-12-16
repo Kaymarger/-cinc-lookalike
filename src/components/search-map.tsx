@@ -12,6 +12,7 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
+import { inGreaterVancouver } from "@/lib/geo";
 import type { Property } from "@/lib/types";
 import { propertyHref } from "@/lib/listing-url";
 import { formatPrice } from "@/lib/search";
@@ -87,13 +88,7 @@ function FitBounds({
       return;
     }
     fitted.current = "";
-    const withCoords = properties.filter(
-      (p) =>
-        Number.isFinite(p.lat) &&
-        Number.isFinite(p.lng) &&
-        Math.abs(p.lat) <= 90 &&
-        Math.abs(p.lng) <= 180
-    );
+    const withCoords = properties.filter((p) => inGreaterVancouver(p.lat, p.lng));
     if (withCoords.length === 0) return;
     if (selectedId) {
       const selected = withCoords.find((p) => p.id === selectedId);
@@ -112,7 +107,8 @@ function FitBounds({
       withCoords.map((p) => [p.lat, p.lng] as [number, number])
     );
     if (bounds.isValid()) {
-      map.fitBounds(bounds.pad(0.18), { animate: true, maxZoom: 13 });
+      const zoom = map.getBoundsZoom(bounds.pad(0.18), false, L.point(28, 28));
+      map.setView(bounds.getCenter(), Math.min(13, Math.max(7, zoom)), { animate: true });
     }
   }, [map, properties, selectedId, circle]);
 
@@ -138,11 +134,12 @@ export function SearchMap({
 }) {
   const center = useMemo<[number, number]>(() => {
     if (circle) return [circle.lat, circle.lng];
-    if (properties.length === 0) return [49.2827, -123.1207];
+    const local = properties.filter((p) => inGreaterVancouver(p.lat, p.lng));
+    if (local.length === 0) return [49.2827, -123.1207];
     const lat =
-      properties.reduce((s, p) => s + p.lat, 0) / properties.length;
+      local.reduce((s, p) => s + p.lat, 0) / local.length;
     const lng =
-      properties.reduce((s, p) => s + p.lng, 0) / properties.length;
+      local.reduce((s, p) => s + p.lng, 0) / local.length;
     return [lat, lng];
   }, [properties, circle]);
   const [drawing, setDrawing] = useState(false);
@@ -166,9 +163,7 @@ export function SearchMap({
       <CircleDraw drawing={false} circle={drawing ? null : circle ?? null} onCircle={(next) => { setDrawing(false); onCircle?.(next); }} />
       <ShapeDraw drawing={drawing} shape={shape ?? null} onCanClose={setCanClose} closeShape={closeShape} onShape={(next) => { setDrawing(false); setCanClose(false); onShape?.(next); if (next) onCircle?.(null); }} />
       {properties
-        .filter(
-          (p) => Number.isFinite(p.lat) && Number.isFinite(p.lng)
-        )
+        .filter((p) => inGreaterVancouver(p.lat, p.lng))
         .map((property) => (
         <Marker
           key={property.id}

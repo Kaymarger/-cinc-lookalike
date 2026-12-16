@@ -43,6 +43,7 @@ export const metadata: Metadata = {
   description:
     "Search British Columbia homes for sale with Casey Archibald at Archibald Real Estate Group. Listing data is supplied through REALTOR.ca DDF.",
   alternates: { canonical: "/" },
+  openGraph: { images: [{ url: "/brand/hero.jpg", alt: "Greater Vancouver skyline" }] },
 };
 
 export default async function HomePage() {

@@ -93,7 +93,7 @@ export function parseFilters(
   const virtualTour = get("virtualTour");
 
   return {
-    q: get("q") || undefined,
+    q: get("q") || get("area") || undefined,
     city: get("city") || undefined,
     page: num("page") && num("page")! > 0 ? Math.min(200, Math.floor(num("page")!)) : undefined,
     minPrice: num("minPrice"),
@@ -265,11 +265,14 @@ export function marketStats(list: Property[]) {
     return { count: 0, avgPrice: 0, avgSqft: 0, avgBeds: 0 };
   }
   const avg = (n: number) => Math.round(n / list.length);
+  const withBeds = list.filter((property) => property.beds > 0);
   return {
     count: list.length,
     avgPrice: avg(list.reduce((s, p) => s + p.price, 0)),
     avgSqft: avg(list.reduce((s, p) => s + p.sqft, 0)),
-    avgBeds: Math.round((list.reduce((s, p) => s + p.beds, 0) / list.length) * 10) / 10,
+    avgBeds: withBeds.length
+      ? Math.round((withBeds.reduce((s, p) => s + p.beds, 0) / withBeds.length) * 10) / 10
+      : 0,
   };
 }
 

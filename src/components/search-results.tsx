@@ -53,6 +53,22 @@ export function SearchResults({
   }, [properties.length, properties[0]?.id]);
 
   useEffect(() => {
+    const y = Number(sessionStorage.getItem("gvhs-search-scroll") || "");
+    const listY = Number(sessionStorage.getItem("gvhs-search-list-scroll") || "");
+    sessionStorage.removeItem("gvhs-search-scroll");
+    sessionStorage.removeItem("gvhs-search-list-scroll");
+    if (!Number.isFinite(y) && !Number.isFinite(listY)) return;
+    const restore = () => {
+      if (Number.isFinite(y)) window.scrollTo(0, y);
+      const list = document.getElementById("listing-results");
+      if (list && Number.isFinite(listY)) list.scrollTop = listY;
+    };
+    restore();
+    const frame = window.requestAnimationFrame(restore);
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
     if (!showMap) return;
     const start = () => setMapReady(true);
     const idle = window.requestIdleCallback?.(start, { timeout: 2000 });
@@ -125,7 +141,7 @@ export function SearchResults({
         id="searchListingHeader"
         className="mb-4 flex flex-wrap items-center justify-between gap-3"
       >
-        <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--ink-muted)]">
+        <div className="flex h-6 flex-nowrap items-center gap-x-6 overflow-hidden text-sm text-[var(--ink-muted)]">
           <span>
             Avg price{" "}
             <strong className="font-semibold text-[var(--ink)]">
@@ -138,12 +154,14 @@ export function SearchResults({
               {stats.avgSqft.toLocaleString()} SqFt
             </strong>
           </span>
-          <span>
-            Avg beds{" "}
-            <strong className="font-semibold text-[var(--ink)]">
-              {stats.avgBeds}
-            </strong>
-          </span>
+          {stats.avgBeds > 0 ? (
+            <span>
+              Avg beds{" "}
+              <strong className="font-semibold text-[var(--ink)]">
+                {stats.avgBeds}
+              </strong>
+            </span>
+          ) : null}
         </div>
 
       </div>

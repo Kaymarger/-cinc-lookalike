@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ListingPhoto } from "@/components/listing-photo";
 import { SaveHomeButton } from "@/components/save-home-button";
@@ -46,6 +45,15 @@ export function PropertyCard({
         href={propertyHref(property)}
         className="absolute inset-0 z-[1]"
         aria-label={`${property.address} — ${formatPrice(property.price)}`}
+        onClick={() => {
+          try {
+            sessionStorage.setItem("gvhs-search-scroll", String(window.scrollY));
+            const list = document.getElementById("listing-results");
+            if (list) sessionStorage.setItem("gvhs-search-list-scroll", String(list.scrollTop));
+          } catch {
+            /* storage can be blocked */
+          }
+        }}
       />
       <div className="property-content">
         <div
@@ -123,13 +131,14 @@ export function PropertyCard({
           </p>
 
           <div className="property-mls relative z-[2] mt-3 flex items-center gap-2 border-t border-[#eee] pt-2.5 text-[12px] text-[#3d5160]">
-            <Image
+            <img
               src="/brand/mls-vancouver.gif"
               alt="MLS®"
               width={32}
-              height={30}
-              unoptimized
-              className="h-[22px] w-auto"
+              height={22}
+              loading="eager"
+              decoding="async"
+              className="h-[22px] w-8 shrink-0 object-contain"
             />
             <span className="leading-tight">
               Listing brokerage: {property.brokerage || "See listing"}

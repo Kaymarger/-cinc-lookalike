@@ -55,7 +55,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
         <CookieBanner inline />
         <header className="border-b border-[#e6ebef] bg-white">
           <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4">
-            <Link href="/" className="truncate text-[15px] font-semibold text-[#04427d]">
+            <Link href="/" prefetch={false} className="truncate text-[15px] font-semibold text-[#04427d]">
               {SITE.company}
             </Link>
             <a href={`tel:${SITE.phoneTel}`} className="shrink-0 whitespace-nowrap text-[15px] font-semibold text-[#04427d]">

@@ -105,7 +105,7 @@ export function SiteHeader() {
           <span className="block h-0.5 w-5 bg-[#1f2930]" />
         </button>
 
-        <Link href="/" className="shrink-0" onClick={close}>
+        <Link href="/" prefetch={false} className="shrink-0" onClick={close}>
           <BrandPicture
             name="archibald-logo"
             fallback="png"

@@ -9,7 +9,10 @@ export function RealtorBadge({ href }: { href: string }) {
         width={125}
         height={28}
         alt="Powered by REALTOR.ca"
-        src="https://www.realtor.ca/images/en-ca/powered_by_realtor.svg"
+        src="/brand/powered-by-realtor.svg"
+        loading="lazy"
+        decoding="async"
+        className="h-7 w-[125px]"
       />
     </a>
   );
