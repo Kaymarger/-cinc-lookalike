@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChromeContext } from "./chrome-context";
 import { useOfficeSession } from "./office-session";
 import { useLeads } from "@/lib/leads";
-import { href, sectionOf, titleMenu, titleOf, type CincRoute, type NavSection } from "./route";
+import { go, href, sectionOf, titleMenu, titleOf, type CincRoute, type NavSection } from "./route";
 const NAV: {
   id: NavSection;
   label: string;
@@ -366,10 +366,26 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
   const [helpOpen, setHelpOpen] = useState(false);
   const [leadSearch, setLeadSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMiss, setSearchMiss] = useState(false);
   const [rail, setRail] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [feed, setFeed] = useState("All");
   const { leads } = useLeads();
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as HTMLElement | null)?.closest("a");
+      if (!anchor || anchor.target === "_blank") return;
+      const raw = anchor.getAttribute("href") || "";
+      if (!raw.startsWith("/") || !raw.includes("#")) return;
+      const url = new URL(raw, window.location.origin);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+      event.preventDefault();
+      go(`${url.pathname}${url.search}${url.hash}`);
+    }
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
   const activities = leads
     .flatMap((lead) => (lead.activity ?? []).map((item) => ({ ...item, leadId: lead.id, leadName: lead.name })))
     .filter((item) => {
@@ -393,6 +409,9 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
   }
   const [modal, setModal] = useState<ReactNode>(null);
   const [message, setMessage] = useState<string | null>(null);
+  useEffect(() => {
+    if (!searchOpen) setSearchMiss(false);
+  }, [searchOpen]);
 
   useEffect(() => {
     if (!message) return;
@@ -541,15 +560,24 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                 <button type="button" className="grid h-8 w-8 place-items-center text-[#329bb9]" aria-label="Search" onClick={() => setSearchOpen((value) => !value)}>
                   <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="7" cy="7" r="4.2" /><path d="M10.5 10.5 14 14" /></svg>
                 </button>
-                {searchOpen ? <input className="h-[30px] w-52 rounded border border-[#d5e8ee] px-2 text-[14px] shadow-sm" placeholder="Search" value={leadSearch} onChange={(event) => setLeadSearch(event.target.value)} onKeyDown={(event) => {
-                  if (event.key !== "Enter") return;
-                  const q = leadSearch.trim().toLowerCase();
-                  if (!q) return;
-                  const digits = q.replace(/\D/g, "");
-                  const match = leads.find((lead) => lead.email.toLowerCase() === q || lead.name.toLowerCase() === q || (digits.length >= 7 && lead.phone.replace(/\D/g, "").includes(digits)));
-                  if (!match) { setMessage("No lead matches that search."); return; }
-                  window.location.href = href.lead(match.id);
-                }} /> : null}
+                {searchOpen ? (
+                  <span className="relative">
+                    <input className="h-[30px] w-52 rounded border border-[#d5e8ee] px-2 text-[14px] shadow-sm" placeholder="Search" value={leadSearch} onChange={(event) => { setLeadSearch(event.target.value); if (!event.target.value.trim()) setSearchMiss(false); }} onKeyDown={(event) => {
+                      if (event.key !== "Enter") return;
+                      const q = leadSearch.trim().toLowerCase();
+                      if (!q) return;
+                      const digits = q.replace(/\D/g, "");
+                      const match = leads.find((lead) => lead.email.toLowerCase() === q || lead.name.toLowerCase() === q || (digits.length >= 7 && lead.phone.replace(/\D/g, "").includes(digits)));
+                      if (!match) {
+                        setSearchMiss(true);
+                        return;
+                      }
+                      setSearchMiss(false);
+                      go(href.lead(match.id));
+                    }} />
+                    {searchMiss ? <span className="absolute top-8 left-0 z-20 bg-white px-2 py-1 text-[12px] text-[#8a2430] shadow">No lead matches that search.</span> : null}
+                  </span>
+                ) : null}
               </div>
             ) : null}
             <div className="ml-auto flex items-center gap-3">
@@ -654,17 +682,19 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
               <h2 className="text-[16px] font-semibold">CINC Resource Center</h2>
               <button type="button" aria-label="Close" className="text-white" onClick={() => setHelpOpen(false)}>×</button>
             </div>
+            <a className="flex items-center justify-between border-b border-[#eee] px-4 py-3 hover:bg-[#f6f6f6]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">
+              <span><span className="block text-[14px]">CINC Help Center</span><span className="block text-[12px] text-[#888]">Search the help articles</span></span>
+              <span className="text-[#1c93b5]">›</span>
+            </a>
             {[
-              ["CINC Help Center", "Search the help articles", "https://support.cincpro.com"],
-              ["CINC Product Testing", "Try what the team is testing", href.faq],
-              ["CINC Live Team Events", "Office hours and training", href.faq],
-              ["CINC Success Playbook", "The steps that work", href.faq],
-              ["CINC Upcoming Webinars", "See the next session", href.faq],
-            ].map(([label, caption, dest]) => (
-              <a key={label} className="flex items-center justify-between border-b border-[#eee] px-4 py-3 hover:bg-[#f6f6f6]" href={dest} target={dest.startsWith("http") ? "_blank" : undefined} rel={dest.startsWith("http") ? "noreferrer" : undefined}>
-                <span><span className="block text-[14px]">{label}</span><span className="block text-[12px] text-[#888]">{caption}</span></span>
-                <span className="text-[#1c93b5]">›</span>
-              </a>
+              ["CINC Product Testing", "Not available for this office"],
+              ["CINC Live Team Events", "Not available for this office"],
+              ["CINC Success Playbook", "Not available for this office"],
+              ["CINC Upcoming Webinars", "Not available for this office"],
+            ].map(([label, caption]) => (
+              <button key={label} type="button" disabled className="flex w-full items-center justify-between border-b border-[#eee] px-4 py-3 text-left text-[#999]" title="Not available for this office">
+                <span><span className="block text-[14px]">{label}</span><span className="block text-[12px]">{caption}</span></span>
+              </button>
             ))}
           </aside>
         </div>

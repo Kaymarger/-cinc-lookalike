@@ -56,7 +56,7 @@ export function OfficeGeneralSettings() {
         </label>
         <label className="mb-3 grid grid-cols-[180px_1fr] items-center gap-3">
           <span>Auto-Saved Searches</span>
-          <button type="button" className={`h-7 w-12 rounded-full ${form.sellerSearches === "Enabled" ? "bg-[#2e9e5b]" : "bg-[#c5c5c5]"}`} onClick={() => set("sellerSearches", form.sellerSearches === "Enabled" ? "Disabled" : "Enabled")} aria-label="Auto-Saved Searches">{form.sellerSearches === "Enabled" ? "On" : "Off"}</button>
+          <Toggle on={form.sellerSearches === "Enabled"} label="Auto-Saved Searches" onClick={() => set("sellerSearches", form.sellerSearches === "Enabled" ? "Disabled" : "Enabled")} />
         </label>
       </Box>
       <Box title="CRM Connect" onUpdate={() => void save()}>
@@ -66,7 +66,7 @@ export function OfficeGeneralSettings() {
         </label>
         <label className="mb-3 grid grid-cols-[180px_1fr] items-center gap-3">
           <span>Welcome Email</span>
-          <select className={inputCls} value={form.crmWelcome} onChange={(event) => set("crmWelcome", event.target.value as OfficeSettings["crmWelcome"])}><option>Enabled</option><option>Disabled</option></select>
+          <Toggle on={form.crmWelcome === "Enabled"} label="Welcome Email" onClick={() => set("crmWelcome", form.crmWelcome === "Enabled" ? "Disabled" : "Enabled")} />
         </label>
       </Box>
       <Box title="Website" onUpdate={() => void save()}>
@@ -94,7 +94,10 @@ export function OfficeGeneralSettings() {
           <span />
           <div className="flex flex-col gap-2">
             {TABS.map(([label, key]) => (
-              <label key={key} className="flex items-center gap-2"><input type="checkbox" checked={Boolean(form[key])} onChange={(event) => set(key, event.target.checked as never)} /> {label}</label>
+              <label key={key} className="flex items-center gap-3">
+                <Toggle on={Boolean(form[key])} label={label} onClick={() => set(key, !form[key] as never)} />
+                <span>{label}</span>
+              </label>
             ))}
           </div>
         </div>
@@ -104,7 +107,6 @@ export function OfficeGeneralSettings() {
       <Box title="Social Media" onUpdate={() => void save()}>
         {([
           ["Facebook Page", "facebook"],
-          ["Google+ Page", "googlePage"],
           ["Pinterest Page", "pinterest"],
           ["Twitter Profile", "twitter"],
           ["Instagram Profile", "instagram"],
@@ -159,6 +161,13 @@ function Box({ title, onUpdate, children }: { title: string; onUpdate?: () => vo
       </header>
       <div className="p-4">{children}</div>
     </section>
+  );
+}
+function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onClick} className={`relative h-6 w-11 shrink-0 rounded-full ${on ? "bg-[#2e9e5b]" : "bg-[#c5c5c5]"}`}>
+      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow ${on ? "left-5" : "left-0.5"}`} />
+    </button>
   );
 }
 function Save({ onClick }: { onClick: () => void }) {

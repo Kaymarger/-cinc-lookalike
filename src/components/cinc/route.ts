@@ -10,7 +10,7 @@ export const href = {
   leadsReturn: `${SPA}#leads/overviewreturn`,
   exportLeads: `${SPA}#leads/export`,
   dialerHistory: `${SPA}#leads/dialer-history`,
-  lead: (id: string, tab = "activity") => `${SPA}#leads/details/${encodeURIComponent(id)}/${tab === "plips" ? "autotracks" : tab}`,
+  lead: (id: string, tab = "activity") => `${SPA}#leads/details/${encodeURIComponent(id)}/${tab === "plips" ? "autotracks" : tab === "plans" ? "reminders" : tab}`,
   leadSearch: (id: string, searchId?: string) => `${SPA}#leads/details/${encodeURIComponent(id)}/search${searchId ? `/${encodeURIComponent(searchId)}` : ""}`,
   dealsPurchases: `${SPA}/deals#/dashboard`,
   dealsListings: `${SPA}/deals#/dashboard/listings`,
@@ -96,6 +96,7 @@ const LEAD_TABS: LeadTab[] = ["activity", "info", "plans", "appointments", "conv
 
 function asLeadTab(value: string | undefined): LeadTab {
   if (value === "autotracks" || value === "plips") return "plips";
+  if (value === "reminders" || value === "plans") return "plans";
   return LEAD_TABS.includes(value as LeadTab) ? (value as LeadTab) : "activity";
 }
 

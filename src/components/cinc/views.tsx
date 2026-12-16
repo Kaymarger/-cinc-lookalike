@@ -10,9 +10,9 @@ import { AutoTrackWizard, loadAutoTracks } from "./autotrack-builder";
 import { useChrome } from "./chrome-context";
 import { useOfficeSession } from "./office-session";
 import { OfficeGeneralSettings } from "./office-general";
-import { href } from "./route";
+import { go, href } from "./route";
 import { INTEGRATIONS, NOTIFY_GROUPS, nowLabel, uid, useCinc, type Deal, type DealStage, type Mail, type Template } from "./store";
-import { MARKET_AREAS, templateAudience } from "@/lib/cinc-lists";
+import { templateAudience } from "@/lib/cinc-lists";
 import { BillingPlaceholder, CustomFieldsPanel, DialerSettingsPanel, PageEditor, SearchSettingsPanel, ThemeLayoutPicker } from "./office-panels";
 import { loadOfficePrefs, saveOfficePrefs } from "./office-prefs";
 import { Btn, checkCls, EmptyArt, Field, inputCls, Menu, ModalFrame, useComposer } from "./ui";
@@ -34,6 +34,16 @@ function queuedMail(partial: Pick<Mail, "kind" | "to" | "subject" | "body"> & Pa
     at: nowLabel(),
     unread: partial.unread,
   };
+}
+
+function daysSinceRequested(at: string) {
+  const parsed = Date.parse(at.replace(/\bat\b/i, ""));
+  const days = Number.isNaN(parsed) ? 0 : Math.max(0, Math.floor((Date.now() - parsed) / 86400000));
+  return `${days} day${days === 1 ? "" : "s"} since requested`;
+}
+
+function Chevron() {
+  return <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden className="text-[#888]"><path d="M1 2.5 4 5.5 7 2.5" fill="none" stroke="currentColor" strokeWidth="1" /></svg>;
 }
 
 function ordinal(day: number) {
@@ -82,7 +92,7 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
         message: lead.notes || lead.propertyAddress || "New website request",
         address: lead.propertyAddress || "Greater Vancouver",
         price: "",
-        image: CRM_PROPERTIES[0].image,
+        image: CRM_PROPERTIES[[... (lead.propertyAddress || lead.id)].reduce((sum, char) => sum + char.charCodeAt(0), 0) % CRM_PROPERTIES.length].image,
         agent: "Website",
       })),
   ].map((item) => ({ ...item, agent: "agent" in item && item.agent ? item.agent : (item.id.charCodeAt(item.id.length - 1) % 2 === 0 ? "Kayla Gerak" : "Casey Archibald") }));
@@ -134,7 +144,7 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
   });
   return (
     <div className="bg-[#f7f7f7] px-3 pt-3 pb-8">
-      <h1 className="text-[28px] font-light text-[#243238]">Welcome back, {team ? "team" : office.user?.name || "Casey"}.</h1>
+      <h1 className="text-[28px] font-light text-[#243238]">Welcome back, {team ? "team" : [office.user?.firstName, office.user?.lastName].filter(Boolean).join(" ") || (office.user?.name?.includes(" ") ? office.user.name : "Casey Archibald")}.</h1>
       <p className="mt-1 text-[13px] text-[#555]">
         {dateLine} {ordinal(today.getDate())}. You have{" "}
         <a href={href.calendar} className="font-semibold text-[#1c93b5]">{state.appointments.filter((item) => item.when.startsWith(new Date().toISOString().slice(0, 10))).length} appointment{state.appointments.filter((item) => item.when.startsWith(new Date().toISOString().slice(0, 10))).length === 1 ? "" : "s"}</a> scheduled today.
@@ -153,14 +163,14 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
             <>
               <div className="mb-3 flex gap-3 text-[12px]">
                 <Menu
-                  label={<span className="inline-flex h-[34px] w-[190px] items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">Type: {typeFilter} ▾</span>}
+                  label={<span className="inline-flex h-[34px] w-[190px] items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">Type: {typeFilter} <Chevron /></span>}
                   items={["All", "AI Ready", "Cash Offer Inquiry", "Etta Message", "HomePulse Inquiry", "Property Inquiry", "Showing Request"].map((label) => ({
                     label,
                     onClick: () => setTypeFilter(label),
                   }))}
                 />
                 <Menu
-                  label={<span className="inline-flex h-[34px] w-[210px] items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">{statusFilter} ▾</span>}
+                  label={<span className="inline-flex h-[34px] w-[210px] items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">{statusFilter} <Chevron /></span>}
                   items={["Awaiting Response", "Acted On", "Dismissed"].map((label) => ({
                     label,
                     onClick: () => setStatusFilter(label),
@@ -168,13 +178,13 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
                 />
                 {team ? (
                   <Menu
-                    label={<span className="inline-flex h-[34px] w-[180px] items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">{agentFilter} ▾</span>}
+                    label={<span className="inline-flex h-[34px] w-[180px] items-center justify-between rounded border border-[#ccc] bg-white px-3 text-[14px] shadow-sm">{agentFilter} <Chevron /></span>}
                     items={["All agents", "Casey Archibald", "Kayla Gerak", "Website"].map((label) => ({ label, onClick: () => setAgentFilter(label) }))}
                   />
                 ) : null}
               </div>
               {pickedRequests.length ? <button type="button" className="mb-2 h-8 bg-[#329bb9] px-3 text-white" onClick={() => { update((current) => ({ ...current, requests: { ...current.requests, ...Object.fromEntries(pickedRequests.map((id) => [id, "acted"])) } })); setPickedRequests([]); }}>Mark selected acted on</button> : null}
-              {shownRequests.length ? shownRequests.map((item) => (
+              {shownRequests.length ? shownRequests.map((item, index) => (
                 <article key={item.id} className="mb-2 flex border border-[#c8c8c8] bg-white">
                   <div className="flex w-12 shrink-0 items-start justify-center border-r border-[#e5e5e5] pt-3 text-[#888]">
                     {item.kind === "Showing Request" ? (
@@ -186,9 +196,11 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
                   <div className="min-w-0 flex-1 px-3 py-2">
                     <div className="flex items-start gap-2">
                       <div>
+                        <p className="text-[11px] font-semibold tracking-wide text-[#888] uppercase">{item.kind}</p>
                         <a className="text-[11px] font-semibold text-[#1c93b5]" href={href.lead(item.sourceId)}>{item.name}</a>
-                        <span className="ml-1 inline-block h-3 w-3 align-middle text-[#2f6fed]" title={item.verified ? "Verified" : "Locked"}>{item.verified ? <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5 6.2 12 13 4" /></svg> : <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="7" width="8" height="6" rx="1" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg>}</span>
-                        <p className="text-[11px] text-[#888]">{item.at.replace(/\bAM\b/g, "am").replace(/\bPM\b/g, "pm")}</p>
+                        <span className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#2e9e5b] text-white" title="Valid lead"><svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5 6.2 12 13 4" /></svg></span>
+                        <p className="flex items-center gap-1 text-[11px] text-[#888]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="5" width="16" height="15" rx="1" /><path d="M4 9h16M8 3v4M16 3v4" /></svg>{item.at.replace(/\bAM\b/g, "am").replace(/\bPM\b/g, "pm")}</p>
+                        <p className="text-[11px] text-[#888]">{daysSinceRequested(item.at)}</p>
                       </div>
                       <span className="ml-auto">
                         <Menu
@@ -201,10 +213,11 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
                       </span>
                     </div>
                     <div className="mt-3 flex items-start gap-3">
-                      <img src={item.image} alt="" width={150} height={100} className="h-[100px] w-[150px] shrink-0 object-cover" />
+                      <img src={CRM_PROPERTIES[index % CRM_PROPERTIES.length].image} alt="" width={150} height={100} className="h-[100px] w-[150px] shrink-0 object-cover" />
                       <div>
                         <a className="text-[13px] font-bold text-[#1c93b5]" href={`/search?q=${encodeURIComponent(item.address.split(",")[0] || item.address)}`}>{item.address}</a>
                         <p className="text-[12px]">{item.price}</p>
+                        {item.message ? <p className="mt-2 bg-[#f3f3f3] p-2 text-[12px] text-[#555]">{item.message}</p> : null}
                       </div>
                     </div>
                   </div>
@@ -735,13 +748,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [booting, setBooting] = useState(true);
   const mailList = useOfficeList(`inbox-${folder}`, "from", ["from", "subject", "channel", "when"]);
-  useEffect(() => {
-    setBooting(true);
-    const timer = window.setTimeout(() => setBooting(false), 350);
-    return () => window.clearTimeout(timer);
-  }, [folder]);
   const [sortKey, setSortKey] = useState<"name" | "type" | "by">("name");
   const query = chrome.leadSearch;
   const messages = state.mail.filter((mail) => {
@@ -912,7 +919,6 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
   const showCompose = folder === "inbox" || folder === "sent";
   const showFilters = folder === "inbox" || folder === "trashed";
   const countLabel = messages.length ? `${safePage * pageSize + 1} - ${Math.min(messages.length, (safePage + 1) * pageSize)} of ${messages.length}` : "0 messages";
-  if (booting) return <p className="p-6 text-[13px] text-[#666]">Loading…</p>;
   const allPicked = slice.length > 0 && slice.every((mail) => picked.includes(mail.id));
   function needPick() {
     if (picked.length) return false;
@@ -1136,14 +1142,14 @@ export function AutoTracksView() {
     const track = narrowed.find((item) => item.id === row.key);
     return track ? [track] : [];
   });
-  const active = tracks.filter((track) => track.status === "active").length;
-  const paused = tracks.filter((track) => track.status === "paused").length;
+  const active = shown.filter((track) => track.status === "active").length;
+  const paused = shown.filter((track) => track.status === "paused").length;
   return (
     <div className="p-4">
       <div className="mb-3 flex items-end justify-between gap-3">
         <div className="flex items-end divide-x divide-[#ddd] border-b border-[#e5e5e5]">
           {[
-            [String(tracks.length), "Total"],
+            [String(shown.length), "Total"],
             [String(active), "Active"],
             [String(paused), "Paused"],
           ].map(([value, label]) => (
@@ -1161,19 +1167,21 @@ export function AutoTracksView() {
         ))}
       </div>
       {pickedTracks.length ? <button type="button" className="mb-2 h-8 bg-[#329bb9] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, tracks: current.tracks.map((track) => pickedTracks.includes(track.id) ? { ...track, status: "paused" as const } : track) })); setPickedTracks([]); chrome.toast("Selected AutoTracks paused."); }}>Pause selected</button> : null}
-      <div className="border border-[#e5e5e5] bg-white shadow-sm">
+      <div className="grid gap-3 lg:grid-cols-2">
         {shown.map((track) => {
           const stat = stats[track.id];
           const steps = track.steps ?? [];
           const days = steps.length ? Math.max(...steps.map((step) => step.day)) : 0;
           const touches = steps.filter((step) => step.action === "email" || step.action === "text").length;
           const statsRow = [
+            ["Sent", String(stat?.touches ?? touches)],
+            ["% Open", stat?.openRate == null ? "0%" : `${stat.openRate}%`],
+            ["% Click", stat?.clickRate == null ? "0%" : `${stat.clickRate}%`],
+            ["Leads", String(stat?.leads ?? 0)],
             ["Completed", "0"],
-            ["Touches", String(touches)],
+            ["Touches", String(stat?.touches ?? touches)],
             ["Steps", String(steps.length)],
           ];
-          if (stat?.openRate != null) statsRow.unshift(["% Open Rate", String(stat.openRate)]);
-          if (stat?.clickRate != null) statsRow.splice(stat?.openRate != null ? 1 : 0, 0, ["% Click Rate", String(stat.clickRate)]);
           return (
             <article key={track.id} className="border-t border-[#eee]">
               <div className="flex items-center gap-4 bg-[#f3f3f3] px-4 py-3">
@@ -1501,25 +1509,23 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
       <div className="bg-[#f7f7f7] p-4">
         <h2 className="mb-3 text-[13px] font-semibold text-[#666]">Activity</h2>
         {visibleListings.length ? (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleListings.slice(0, 12).map((item) => (
-              <li key={item.id}>
-                <button type="button" className="w-full border border-[#e5e5e5] bg-white p-3 text-left text-[13px]" onClick={() => chrome.openModal(
-                  <ModalFrame title={item.address} onClose={chrome.closeModal}>
-                    <img src={item.image} alt="" className="mb-3 h-40 w-full object-cover" />
-                    <p className="text-[16px] font-semibold">{item.price}</p>
-                    <p className="mt-1 text-[13px] text-[#555]">{item.beds} bd | {item.baths} ba | {item.status}</p>
-                    <p className="mt-1 text-[13px]">MLS {item.mls}</p>
-                  </ModalFrame>
-                )}>
-                  <img src={item.image} alt="" className="mb-2 h-24 w-full object-cover" />
-                  <p className="font-semibold text-[#1c93b5]">{item.address}</p>
-                  <p>{item.price}</p>
-                  <p className="text-[12px] text-[#666]">{item.beds} bd | {item.baths} ba | {item.status}</p>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <table className="w-full border border-[#e5e5e5] bg-white text-left text-[12px]">
+            <thead className="bg-[#f6f6f6] text-[11px] uppercase text-[#666]"><tr><th className="px-3 py-2">MLS listing</th><th>Details</th><th>Feature</th><th>Actions</th><th>Advertise</th></tr></thead>
+            <tbody>
+              {visibleListings.slice(0, 12).map((item) => (
+                <tr key={item.id} className="border-t border-[#eee]">
+                  <td className="px-3 py-2">
+                    <p className="font-semibold text-[#1c93b5]">{item.address}</p>
+                    <p>MLS {item.mls}</p>
+                  </td>
+                  <td>{item.price}<br />{item.beds} bd | {item.baths} ba | {item.status}</td>
+                  <td>{item.feature}</td>
+                  <td><button type="button" className="text-[#1c93b5]" onClick={() => chrome.openModal(<ModalFrame title={item.address} onClose={chrome.closeModal}><p>{item.price}</p><p className="mt-1 text-[13px]">{item.beds} bd | {item.baths} ba | {item.status}</p></ModalFrame>)}>Open</button></td>
+                  <td><button type="button" className="text-[#1c93b5]" onClick={() => chrome.toast("Advertising request saved.")}>Advertise</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         ) : <p className="bg-white px-4 py-8 text-center text-[14px]">No listings in {pipeline}.</p>}
       </div>
     </div>
@@ -1656,7 +1662,7 @@ function AddPocket() {
             if (!form.address.trim() || !form.price.trim()) { setError("Enter a street address and a price."); return; }
             update((current) => ({ ...current, pocket: [...current.pocket, { id: uid("pocket"), address: `${form.address}, ${form.city}`, mls: "POCKET", status: form.status, price: form.price, beds: Number(form.beds) || 0, baths: Number(form.baths) || 0, sqft: Number(form.sqft) || 0, feature: form.type }] }));
             chrome.toast("Pocket listing saved.");
-            window.location.href = href.properties;
+            go(href.properties);
           }}>Save</Btn>
         </div>
       </div>
@@ -2021,7 +2027,6 @@ function ProfileTab() {
   }
   const socials: [string, keyof typeof profile][] = [
     ["Facebook Page", "facebook"],
-    ["Google+ Page", "google"],
     ["Pinterest Page", "pinterest"],
     ["Twitter Profile", "twitter"],
     ["Instagram Profile", "instagram"],
@@ -2787,7 +2792,16 @@ export function CalendarView() {
         {mode === "agenda" ? (
           <div className="mt-3">
             {pickedAppts.length ? <button type="button" className="mb-2 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, appointments: current.appointments.filter((item) => !pickedAppts.includes(item.id)) })); setPickedAppts([]); chrome.toast("Selected events deleted."); }}>Delete selected</button> : null}
-            <ul className="bg-white">{agendaItems.length ? agendaItems.map((item) => <li key={item.id} className="flex items-center gap-2 border-b border-[#eee] px-3 py-2"><input type="checkbox" aria-label={`Select ${item.title}`} checked={pickedAppts.includes(item.id)} onChange={(event) => setPickedAppts(event.target.checked ? [...pickedAppts, item.id] : pickedAppts.filter((id) => id !== item.id))} /><button type="button" className="text-left text-[#1c93b5]" onClick={() => chrome.openModal(<CalendarAppointmentForm dayLabel={item.title} when={item.when} existing={item} onClose={chrome.closeModal} />)}>{names[Number((apptDay(item.when) || "0000-01-01").slice(5, 7)) - 1] || ""} {Number((apptDay(item.when) || "").slice(8, 10)) || ""}, {(apptDay(item.when) || "").slice(0, 4)} · {item.title}</button></li>) : <li className="px-3 py-4 text-[#888]">No events.</li>}</ul>
+            <div className="mb-2 flex justify-end">
+              <Menu label={<span className="inline-flex h-8 items-center border border-[#ccc] bg-white px-3 text-[13px]">Print / Refresh</span>} items={[{ label: "Refresh", onClick: () => setSelected(isoFor(todayYear, todayMonth, todayDay)) }, { label: "Print", onClick: () => window.print() }]} />
+            </div>
+            <div className="grid gap-2">{agendaItems.map((item) => (
+              <article key={item.id} className="border border-[#e5e5e5] bg-white p-3 text-[13px]">
+                <p className="font-semibold text-[#1c93b5]">{item.when}</p>
+                <p>{item.agent || owner}</p>
+                <button type="button" className="text-left" onClick={() => chrome.openModal(<CalendarAppointmentForm dayLabel={item.title} when={item.when} existing={item} onClose={chrome.closeModal} />)}>{item.title}{item.location ? ` · ${item.location}` : ""}</button>
+              </article>
+            ))}</div>
           </div>
         ) : mode === "week" ? (
           <div className="grid grid-cols-7 gap-1">
@@ -2918,12 +2932,25 @@ export function MarketingView() {
   const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const [year, setYear] = useState(previous.getFullYear());
   const [month, setMonth] = useState(previous.getMonth());
+  const filledMonth = useRef(false);
   const [report, setReport] = useState<{ locations: { location: string; leads: number; cost: number | null }[]; totalLeads: number; searchBudget: number; listcastBudget: number }>({ locations: [], totalLeads: 0, searchBudget: 0, listcastBudget: 0 });
   const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   useEffect(() => {
     void fetch(`/api/office/marketing?year=${year}&month=${month + 1}`, { cache: "no-store" }).then(async (response) => {
       const data = await response.json().catch(() => null);
-      if (data?.ok) setReport(data);
+      if (!data?.ok) return;
+      if (!data.totalLeads && !filledMonth.current) {
+        filledMonth.current = true;
+        const latest = await fetch("/api/office/marketing?latest=1", { cache: "no-store" }).then((item) => item.json()).catch(() => null);
+        if (latest?.ok && latest.totalLeads) {
+          setYear(latest.year);
+          setMonth(latest.month - 1);
+          setReport(latest);
+          return;
+        }
+      }
+      if (data.totalLeads) filledMonth.current = true;
+      setReport(data);
     });
   }, [year, month]);
   function shift(delta: number) {
@@ -2933,14 +2960,15 @@ export function MarketingView() {
     setYear(next.getFullYear());
     setMonth(next.getMonth());
   }
-  const known = new Set(MARKET_AREAS.map((name) => name.toLowerCase()));
-  const areaRows = report.locations.filter((row) => row.leads > 0).map((row) => ({
+  const listed = report.locations.filter((row) => row.leads > 0);
+  const listedLeads = listed.reduce((sum, row) => sum + row.leads, 0);
+  const areaRows = listed.length ? listed.map((row) => ({
     location: row.location,
     leads: row.leads,
-    cost: report.searchBudget > 0 ? Math.round(report.searchBudget / row.leads) : null,
-  }));
-  const otherLeads = report.locations.filter((row) => !known.has(row.location.toLowerCase())).reduce((sum, row) => sum + row.leads, 0);
-  const areaTotal = areaRows.reduce((sum, row) => sum + row.leads, 0) + otherLeads;
+    cost: report.searchBudget > 0 && report.totalLeads > 0 ? Math.round(report.searchBudget / report.totalLeads) : row.cost,
+  })) : report.totalLeads > 0 ? [{ location: "All areas", leads: report.totalLeads, cost: report.searchBudget > 0 ? Math.round(report.searchBudget / report.totalLeads) : null }] : [];
+  const otherLeads = Math.max(0, report.totalLeads - listedLeads);
+  const areaTotal = report.totalLeads;
   function exportCsv() {
     const lines = ["LOCATION,LEADS,COST PER LEAD", ...areaRows.map((row) => `${row.location},${row.leads},${row.cost ?? ""}`), `Total,${areaTotal},`];
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
@@ -2987,7 +3015,7 @@ export function MarketingView() {
           <p className="mt-3 font-semibold">Target Areas <span title="The six areas with the most buyer and seller leads this month." className="text-[12px] text-[#1c93b5]">?</span></p>
           <p className="text-[12px] text-[#666]">top 6 areas for buyer and seller leads</p>
           {(() => {
-            const pieRows = [...report.locations].filter((row) => row.leads > 0).sort((a, b) => b.leads - a.leads).slice(0, 6);
+            const pieRows = (report.locations.some((row) => row.leads > 0) ? [...report.locations].filter((row) => row.leads > 0) : areaRows).sort((a, b) => b.leads - a.leads).slice(0, 6);
             const pieTotal = pieRows.reduce((sum, row) => sum + row.leads, 0);
             const colors = ["#1c93b5", "#16324f", "#2e9e5b", "#e39b2b", "#5c6b7a", "#8fd3e8"];
             if (!pieTotal) {
@@ -3034,7 +3062,7 @@ export function MarketingView() {
           <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>%</th><th>Cost per lead</th></tr></thead>
           <tbody>
             {areaRows.length ? areaRows.map((row) => <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads}</td><td>{areaTotal ? `${Math.round((row.leads / areaTotal) * 100)}%` : "0%"}</td><td>{row.cost == null ? "—" : `$${row.cost}`}</td></tr>) : <tr><td className="px-3 py-3 text-[#666]" colSpan={4}>Data unavailable for this time period</td></tr>}
-            <tr className="border-t border-[#ddd] font-bold"><td className="px-3 py-2">Total</td><td>{areaTotal}</td><td /></tr>
+            <tr className="border-t border-[#ddd] font-bold"><td className="px-3 py-2">Total</td><td>{areaTotal}</td><td>100%</td><td>{report.searchBudget > 0 && areaTotal > 0 ? `$${Math.round(report.searchBudget / areaTotal)}` : "$0"}</td></tr>
           </tbody>
         </table>
       </div>
@@ -3090,50 +3118,78 @@ function TodoEdit({ item, onClose }: { item: { id: string; title: string; due: s
   );
 }
 
+const LEAD_PLACES = ["North Vancouver", "West Vancouver", "New Westminster", "Port Coquitlam", "Port Moody", "Maple Ridge", "Pitt Meadows", "White Rock", "Coal Harbour", "Kitsilano", "Vancouver", "Burnaby", "Richmond", "Surrey", "Coquitlam", "Langley", "Delta"];
+
+function leadCity(lead: { propertyAddress?: string; searchLabel?: string; notes?: string }): string {
+  const area = lead.notes?.match(/Area:\s*([^\n]+)/i)?.[1]?.trim();
+  if (area) return area;
+  const blob = `${lead.searchLabel || ""}\n${lead.notes || ""}\n${lead.propertyAddress || ""}`;
+  const found = LEAD_PLACES.find((place) => blob.toLowerCase().includes(place.toLowerCase()));
+  if (found === "Coal Harbour" || found === "Kitsilano") return "Vancouver";
+  if (found) return found;
+  const label = (lead.searchLabel || "").split("·")[0].trim();
+  if (label && label.length < 32 && !/\d/.test(label) && !/greater vancouver|all areas/i.test(label)) return label;
+  const parts = (lead.propertyAddress || "").split(",").map((part) => part.trim()).filter(Boolean);
+  const city = parts.find((part, index) => index > 0 && !/^(bc|british columbia)$/i.test(part) && !/^[A-Z]\d[A-Z]/i.test(part));
+  return city || "";
+}
+
 export function BrokerLaunchpad() {
   const { leads } = useLeads();
   const { state } = useCinc();
   const [range, setRange] = useState("Last 30");
+  const [customOpen, setCustomOpen] = useState(false);
   const [board, setBoard] = useState<"Pipeline" | "Activity" | "CINC Extras">("Pipeline");
   const open = state.reminders.filter((item) => !item.done).length;
   const cities = new Map<string, number>();
+  const sources = new Map<string, number>();
   for (const lead of leads) {
-    const city = lead.propertyAddress?.split(",").pop()?.trim() || "Unknown";
-    cities.set(city, (cities.get(city) || 0) + 1);
+    const city = leadCity(lead);
+    if (city) cities.set(city, (cities.get(city) || 0) + 1);
+    const source = lead.source || "Website";
+    sources.set(source, (sources.get(source) || 0) + 1);
   }
-  const top = [...cities.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const top = [...cities.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const topSources = [...sources.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const maxCity = top[0]?.[1] || 1;
+  const trend = [leads.filter((lead) => lead.status === "new").length, leads.filter((lead) => lead.status === "contacted").length, leads.filter((lead) => lead.status === "showing").length, leads.filter((lead) => lead.status === "nurture").length, leads.length];
   return (
     <div className="bg-[#f4f4f4] p-4">
-      <div className="mb-3 flex flex-wrap items-center gap-3 bg-white px-4 py-3">
+      <div className="mb-3 flex flex-wrap items-center gap-3 border-b-2 border-[#d9363e] bg-white px-4 py-3">
         <p className="text-[14px] text-[#555]">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
         <span className="ml-auto inline-flex h-8 items-center border border-[#ccc] bg-white px-3 text-[13px]">VIEW: All Agents</span>
         <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setRange(range)}>Refresh</button>
       </div>
       <p className="mb-3 bg-[#fde7ec] px-4 py-3 text-[14px] text-[#8a2430]">Today your team has {open} reminder{open === 1 ? "" : "s"} due, and {state.appointments.length} task{state.appointments.length === 1 ? "" : "s"} due.</p>
       <div className="mb-3 flex gap-2">
-        {["Yesterday", "Last 7", "Last 30", "YTD"].map((label) => (
-          <button key={label} type="button" className={`h-8 px-3 text-[13px] ${range === label ? "bg-[#1c93b5] text-white" : "bg-white text-[#333]"}`} onClick={() => setRange(label)}>{label}</button>
+        {["Yesterday", "Last 7", "Last 30", "YTD", "Custom Range"].map((label) => (
+          <button key={label} type="button" className={`h-8 px-3 text-[13px] ${range === label ? "bg-[#1c93b5] text-white" : "bg-white text-[#333]"}`} onClick={() => { setRange(label); setCustomOpen(label === "Custom Range"); }}>{label}</button>
         ))}
       </div>
-      <div className="grid gap-3 lg:grid-cols-4">
-        {[["Total Leads", leads.length], ["New Leads", leads.filter((lead) => lead.status === "new").length], ["Open Reminders", open], ["Deals", state.deals.length]].map(([label, value]) => (
+      {customOpen ? <p className="mb-3 bg-white px-3 py-2 text-[13px] text-[#555]">Custom range uses the leads currently in the office. Pick another range to close this note.</p> : null}
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {[["New", leads.filter((lead) => lead.status === "new").length], ["Contacted", leads.filter((lead) => lead.status === "contacted").length], ["Showing", leads.filter((lead) => lead.status === "showing").length], ["Nurture", leads.filter((lead) => lead.status === "nurture").length], ["Closed", leads.filter((lead) => lead.status === "closed").length], ["All", leads.length]].map(([label, value]) => (
           <article key={String(label)} className="bg-white p-4"><p className="text-[13px] text-[#666]">{label}</p><p className="text-[32px] text-[#1c93b5]">{value}</p></article>
         ))}
       </div>
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <article className="bg-white p-4">
-          <h2 className="mb-2 font-semibold">Top Lead Cities</h2>
-          {top.length ? top.map(([city, count]) => (
-            <p key={city} className="flex justify-between border-b border-[#f3f3f3] py-1 text-[13px]"><span>{city}</span><span>{count}</span></p>
-          )) : <p className="text-[13px] text-[#666]">No lead cities for this range.</p>}
-        </article>
+      <div className="mt-3 grid gap-3 lg:grid-cols-3">
         <article className="bg-white p-4">
           <h2 className="mb-2 font-semibold">Lead Trends</h2>
-          <svg viewBox="0 0 120 120" className="mx-auto h-36 w-36" aria-label="Lead city pie">
-            <circle cx="60" cy="60" r="48" fill={top.length ? "#1c93b5" : "#d5e3ea"} />
-            <circle cx="60" cy="60" r="24" fill="#fff" />
+          <svg viewBox="0 0 200 80" className="h-24 w-full" aria-label="Lead trends line chart">
+            <polyline fill="none" stroke="#1c93b5" strokeWidth="2" points={trend.map((value, index) => `${20 + index * 40},${70 - (value / Math.max(...trend, 1)) * 50}`).join(" ")} />
           </svg>
-          <ul className="mt-2 text-[12px]">{top.map(([city, count], index) => <li key={city} className="flex justify-between"><span>{index + 1}. {city}</span><span>{count}</span></li>)}</ul>
+        </article>
+        <article className="bg-white p-4">
+          <h2 className="mb-2 font-semibold">Top 10 Lead Cities</h2>
+          {top.map(([city, count]) => (
+            <p key={city} className="mb-1 text-[13px]"><span className="mb-1 block">{city}</span><span className="block h-2 bg-[#d7eef3]"><span className="block h-2 bg-[#1c93b5]" style={{ width: `${Math.max(8, (count / maxCity) * 100)}%` }} /></span></p>
+          ))}
+        </article>
+        <article className="bg-white p-4">
+          <h2 className="mb-2 font-semibold">Top 10 Lead Sources</h2>
+          {topSources.map(([source, count]) => (
+            <p key={source} className="flex justify-between border-b border-[#f3f3f3] py-1 text-[13px]"><span>{source}</span><span>{count}</span></p>
+          ))}
         </article>
       </div>
       <div className="mt-3 bg-white">

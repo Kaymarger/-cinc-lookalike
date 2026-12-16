@@ -98,7 +98,7 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
       <input className="mb-3 h-8 w-full max-w-sm border border-[#ccc] bg-white px-2 text-[13px]" placeholder="Search" value={query} onChange={(event) => setQuery(event.target.value)} />
       <h2 className="mb-3 text-[16px] font-bold">ALL VENDORS • {shown.length}</h2>
       <div className="flex flex-wrap gap-3">
-        <button type="button" className="grid h-40 w-56 place-items-center border border-dashed border-[#bbb] text-center text-[16px] text-[#888]" onClick={() => setDraft(blank())}>+<br />ADD VENDOR</button>
+        <button type="button" className="grid h-28 w-full max-w-4xl place-items-center border-2 border-dashed border-[#bbb] text-center text-[16px] text-[#888]" onClick={() => setDraft(blank())}>+ Add Vendor</button>
         {shown.map((vendor) => (
           <article key={vendor.id} className="w-48 border border-[#e5e5e5] bg-white p-2 text-[13px]">
             <p className="font-semibold">{vendor.name}</p>
