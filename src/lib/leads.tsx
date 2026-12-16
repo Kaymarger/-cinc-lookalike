@@ -299,7 +299,10 @@ export const LEAD_SOURCES = Object.keys(
 
 export function LeadsProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "";
-  const officeScreen = pathname.startsWith("/agent") || pathname.startsWith("/dashboard");
+  const officeScreen = (pathname.startsWith("/agent") || pathname.startsWith("/dashboard"))
+    && !pathname.startsWith("/agent/login")
+    && !pathname.startsWith("/agent/forgot")
+    && !pathname.startsWith("/agent/reset");
   const [leads, setLeads] = useState<Lead[]>([]);
   const [ready, setReady] = useState(false);
   const [database, setDatabase] = useState<DatabaseNotice | null>(null);

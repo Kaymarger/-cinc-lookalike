@@ -218,9 +218,9 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
                       <div>
                         <a className="text-[13px] font-bold text-[#1c93b5]" href={`/search?q=${encodeURIComponent(item.address.split(",")[0] || item.address)}`}>{item.address}</a>
                         <p className="text-[12px]">{item.price}</p>
-                        {item.message ? <p className="mt-2 bg-[#f3f3f3] p-2 text-[12px] text-[#555]">{item.message}</p> : null}
                       </div>
                     </div>
+                    {item.message ? <p className="mt-2 w-full bg-[#f3f3f3] p-2 text-[12px] text-[#555]">{item.message}</p> : null}
                   </div>
                 </article>
               )) : <EmptyArt title="Congrats! All caught up on requests." body="Keep up the good work." />}

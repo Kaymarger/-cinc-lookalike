@@ -8,6 +8,11 @@ export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: numbe
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+/** Greater Vancouver, wide enough for White Rock through Maple Ridge and West Vancouver. */
+export function inGreaterVancouver(lat: number, lng: number): boolean {
+  return lat >= 48.95 && lat <= 49.6 && lng >= -123.55 && lng <= -122.15;
+}
+
 export type MapPoint = { lat: number; lng: number };
 
 /** `lat,lng;lat,lng;...` with at least three corners. */

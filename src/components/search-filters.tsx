@@ -924,7 +924,7 @@ export function SearchFiltersBar({
             </select>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:hidden">
             {onView && (
               <div className="inline-flex rounded-full border border-[#d7e0e8] bg-white p-0.5" role="group" aria-label="Results layout">
                 {(["list", "split", "map"] as const).map((mode) => (
@@ -985,7 +985,7 @@ export function SearchFiltersBar({
             aria-label="Close filters"
             onClick={() => setSheetOpen(false)}
           />
-          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl">
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(2.75rem,env(safe-area-inset-bottom))] shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-[#222]">Filters</h2>
               <button

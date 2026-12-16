@@ -110,7 +110,10 @@ export function OfficeSessionProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(() => setTick((value) => value + 1), []);
   const pathname = usePathname() || "";
-  const officeScreen = pathname.startsWith("/agent") || pathname.startsWith("/dashboard");
+  const officeScreen = (pathname.startsWith("/agent") || pathname.startsWith("/dashboard"))
+    && !pathname.startsWith("/agent/login")
+    && !pathname.startsWith("/agent/forgot")
+    && !pathname.startsWith("/agent/reset");
 
   const endImpersonation = useCallback(() => {
     void fetch("/api/office/become", { method: "DELETE" }).finally(() => {

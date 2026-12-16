@@ -56,11 +56,9 @@ export const metadata: Metadata = {
     siteName: "Greater Vancouver Area Home Search",
     locale: "en_CA",
     type: "website",
-    images: [{ url: "/brand/hero.jpg", alt: "Greater Vancouver skyline" }],
   },
   twitter: {
-    card: "summary_large_image",
-    images: ["/brand/hero.jpg"],
+    card: "summary",
   },
 };
 

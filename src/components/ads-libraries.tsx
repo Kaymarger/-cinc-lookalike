@@ -12,13 +12,15 @@ export function AdsLibraries({ tagId }: { tagId: string }) {
       if ((window as Window & { __gvhsAdsOptOut?: boolean }).__gvhsAdsOptOut) return;
       queueMicrotask(() => setLoad(true));
     };
-    const idle = window.requestIdleCallback?.(start, { timeout: 2500 });
-    const timer = idle == null ? window.setTimeout(start, 1200) : undefined;
+    const timer = window.setTimeout(start, 20000);
+    window.addEventListener("pointerdown", start, { once: true, passive: true });
+    window.addEventListener("keydown", start, { once: true });
     window.addEventListener("gvhs-consent", start);
     window.addEventListener("gvhs-load-ads", start);
     return () => {
-      if (idle != null && window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      if (timer != null) window.clearTimeout(timer);
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
       window.removeEventListener("gvhs-consent", start);
       window.removeEventListener("gvhs-load-ads", start);
     };

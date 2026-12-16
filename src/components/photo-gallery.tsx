@@ -250,7 +250,7 @@ export function PhotoGallery({
           role="dialog"
           aria-modal="true"
           aria-label="Photo gallery"
-          className="fixed inset-0 z-[100] flex flex-col bg-black/92"
+          className="fixed inset-0 z-[100] flex flex-col bg-black"
           onClick={(e) => {
             if (gate) return;
             if (e.target === e.currentTarget) setOpen(false);

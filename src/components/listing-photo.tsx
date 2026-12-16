@@ -26,8 +26,26 @@ export function ListingPhoto({
   if (!src || src.includes("/_next/image")) return null;
   const full = creaPhotoUrl(src, "high");
   const med = creaPhotoUrl(src, "med");
+  const low = creaPhotoUrl(src, "low");
   const loading = priority || eager ? "eager" : "lazy";
   const fetchPriority = priority ? "high" : "auto";
+  if (variant === "card" && low !== med) {
+    return (
+      <picture>
+        <source media="(max-width: 767px)" srcSet={low} />
+        <img
+          src={med}
+          alt={alt}
+          width={width}
+          height={height}
+          loading={loading}
+          fetchPriority={fetchPriority}
+          decoding="async"
+          className={className}
+        />
+      </picture>
+    );
+  }
   if (variant === "responsive" && med !== full) {
     return (
       <picture>

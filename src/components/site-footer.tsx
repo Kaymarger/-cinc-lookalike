@@ -60,7 +60,7 @@ export function SiteFooter() {
               alt="Archibald Real Estate Group"
               width={420}
               height={98}
-              className="h-auto w-[180px] object-contain"
+              className="h-[42px] w-[180px] object-contain"
             />
           </Link>
           <p className="mt-4 text-sm leading-6">
@@ -82,7 +82,7 @@ export function SiteFooter() {
             alt="RE/MAX"
             width={351}
             height={64}
-            className="mt-4 h-8 w-auto"
+            className="mt-4 h-8 w-[175px] object-contain"
           />
           <div className="mt-4">
             <Social href={SITE.facebook} label="Go to Facebook">
@@ -141,7 +141,7 @@ export function SiteFooter() {
           alt="Fair Housing/Equal Opportunity"
           width={91}
           height={64}
-          className="h-8 w-auto"
+          className="h-8 w-[46px] object-contain"
         />
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-[12px] font-bold tracking-[1px] uppercase">
           {LEGAL.map((item) => (
@@ -154,7 +154,7 @@ export function SiteFooter() {
 
       <div className="bg-white px-4 py-4 text-[12px] leading-relaxed text-[#7b97aa] sm:px-6">
         <div className="mx-auto max-w-[1350px] space-y-3">
-          <img src="/brand/mls-vancouver.gif" alt="MIMLS" width={80} height={28} className="h-7 w-auto" />
+          <img src="/brand/mls-vancouver.gif" alt="MIMLS" width={80} height={28} className="h-7 w-20 object-contain" />
           <p>{DDF_DISCLAIMER}</p>
           <p>
             Each listing shows the listing brokerage. The Powered by REALTOR.ca mark links to that listing on REALTOR.ca.

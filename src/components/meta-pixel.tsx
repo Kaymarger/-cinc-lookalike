@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
+import { loadMetaLibrary } from "@/lib/ads-load";
 import { isPublicLeadPath, pixelEventsForLead, safeSearchString } from "@/lib/meta-pixel-events";
 import { metaPixelId } from "@/lib/meta-pixel";
 import type { SearchFilters } from "@/lib/types";
@@ -46,12 +47,26 @@ function PageViews() {
 
 export function MetaPixel() {
   const pathname = usePathname() || "/";
+  useEffect(() => {
+    if (!isPublicLeadPath(pathname)) return;
+    const start = () => loadMetaLibrary();
+    const timer = window.setTimeout(start, 20000);
+    window.addEventListener("pointerdown", start, { once: true, passive: true });
+    window.addEventListener("keydown", start, { once: true });
+    window.addEventListener("gvhs-load-ads", start);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      window.removeEventListener("gvhs-load-ads", start);
+    };
+  }, [pathname]);
   if (!isPublicLeadPath(pathname)) return null;
   const id = metaPixelId();
   return (
     <>
       <Script id="meta-pixel" strategy="lazyOnload">
-        {`if(!window.__gvhsAdsOptOut){if(!window.fbq){!function(f,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window);}if(!window.__gvhsMetaInited){fbq('init',${JSON.stringify(id)});var pv=window.__gvhsPageViewId;if(pv){fbq('track','PageView',{},{eventID:pv});}else{fbq('track','PageView');}window.__gvhsMetaInited=true;}if(!window.__gvhsMetaLoading&&!document.querySelector('script[src*="connect.facebook.net/en_US/fbevents.js"]')){window.__gvhsMetaLoading=true;var t=document.createElement('script');t.async=true;t.src='https://connect.facebook.net/en_US/fbevents.js';document.head.appendChild(t);}}`}
+        {`if(!window.__gvhsAdsOptOut){if(!window.fbq){!function(f,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window);}if(!window.__gvhsMetaInited){fbq('init',${JSON.stringify(id)});var pv=window.__gvhsPageViewId;if(pv){fbq('track','PageView',{},{eventID:pv});}else{fbq('track','PageView');}window.__gvhsMetaInited=true;}}`}
       </Script>
       <noscript>
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -41,7 +41,12 @@ export default async function SearchPage({
   const lcp = results[0]?.images?.[0];
   return (
     <>
-      {lcp ? <link rel="preload" as="image" href={creaPhotoUrl(lcp, "med")} fetchPriority="high" /> : null}
+      {lcp ? (
+        <>
+          <link rel="preload" as="image" href={creaPhotoUrl(lcp, "low")} media="(max-width: 767px)" fetchPriority="high" />
+          <link rel="preload" as="image" href={creaPhotoUrl(lcp, "med")} media="(min-width: 768px)" fetchPriority="high" />
+        </>
+      ) : null}
       <SearchExperience
         filters={filters}
         properties={results}

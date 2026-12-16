@@ -60,6 +60,9 @@ export default async function HomeDetailsPage({
   }
 
   const photo = property.images?.[0];
-  if (photo) preload(creaPhotoUrl(photo, "med"), { as: "image", fetchPriority: "high" });
+  if (photo) {
+    preload(creaPhotoUrl(photo, "low"), { as: "image", fetchPriority: "high", media: "(max-width: 767px)" });
+    preload(creaPhotoUrl(photo, "med"), { as: "image", fetchPriority: "high", media: "(min-width: 768px)" });
+  }
   return <PropertyDetail property={property} />;
 }

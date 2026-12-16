@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     agentUpgrade: "security",
     // Keep Leaflet and other route-only stylesheets off the landing pages.
     cssChunking: { type: "graph", requestCost: 4000, weightDistribution: 0.5 },
+    inlineCss: true,
   },
   allowedDevOrigins: [
     "127.0.0.1",
