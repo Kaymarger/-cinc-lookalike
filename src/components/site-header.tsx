@@ -206,14 +206,14 @@ export function SiteHeader() {
             <div className="flex items-center">
               <button
                 type="button"
-                onClick={openSignup}
+                onClick={() => openSignup()}
                 className="px-3 py-3 text-[12px] font-bold tracking-[1px] text-[#1f2930] uppercase hover:text-[#3498d8]"
               >
                 Log In
               </button>
               <button
                 type="button"
-                onClick={openSignup}
+                onClick={() => openSignup()}
                 className="border-2 border-[#3498d8] px-3 py-1.5 text-[12px] font-bold tracking-[1px] text-[#1f2930] uppercase hover:border-[#04427d]"
               >
                 Sign up
