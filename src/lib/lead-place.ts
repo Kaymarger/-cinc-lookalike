@@ -91,6 +91,24 @@ export function leadSourceLabel(lead: PlaceLead): string {
   return kind;
 }
 
+/** The city column on the leads list: the CRM city, otherwise the saved search label. */
+export function listCity(lead: { city?: string; searchLabel?: string }): string {
+  const city = (lead.city || "").trim();
+  if (city && city !== "—" && city !== "n/a" && city !== "Inquiry") return city;
+  const label = (lead.searchLabel || "").trim();
+  if (!label || label === "—" || label === "n/a" || label === "Inquiry") return "";
+  return label;
+}
+
+/** Turn a leads-list "registered ago" phrase into a timestamp. */
+export function registeredAt(ago: string, now = Date.now()): number {
+  const hours = /(\d+)\s*hour/i.exec(ago);
+  if (hours) return now - Number(hours[1]) * 3600000;
+  const days = /(\d+)\s*day/i.exec(ago);
+  if (days) return now - Number(days[1]) * 86400000;
+  return now;
+}
+
 /** Unassigned and QA-audit rows belong to the office owner. */
 export function assigneeName(assignedTo?: string | null): string {
   const who = (assignedTo || "").trim();
