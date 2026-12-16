@@ -53,7 +53,7 @@ export function SiteFooter() {
     <footer id="footer" className="mt-auto border-t-4 border-[#04427d] bg-[#ebeff2] text-[#1f2930]">
       <div className="mx-auto grid max-w-[1350px] gap-8 px-4 py-10 md:grid-cols-3">
         <div>
-          <Link href="/" className="inline-block">
+          <Link href="/" prefetch={false} className="inline-block">
             <BrandPicture
               name="archibald-logo"
               fallback="png"
@@ -113,7 +113,7 @@ export function SiteFooter() {
           <ul className="mt-3 columns-2 text-sm">
             {MENU.map((item) => (
               <li key={item.href} className="mb-2 break-inside-avoid">
-                <Link href={item.href} className="uppercase hover:underline">
+                <Link href={item.href} prefetch={item.href === "/" ? false : undefined} className="uppercase hover:underline">
                   {item.label}
                 </Link>
               </li>
