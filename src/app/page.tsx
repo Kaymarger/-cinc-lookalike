@@ -36,7 +36,7 @@ const HOME_QUICK = QUICK_SEARCHES.filter((q) =>
 );
 
 export const maxDuration = 60;
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "Greater Vancouver Area Home Search" },
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const featured = await catalogFeatured(8);
+  const featured = await catalogFeatured(24).catch(() => []);
   const latest = await catalogSearch({ sort: "newest" }).then((result) => result.properties.slice(0, 6)).catch(() => []);
 
   return (

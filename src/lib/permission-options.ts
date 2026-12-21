@@ -42,7 +42,7 @@ export const PERMISSION_COLUMNS: {
   {
     name: "User",
     items: [
-      ["featuredAgent", "Featured Agent", "Designate this agent as a dedicated Fish Pond account."],
+      ["featuredAgent", "Featured Agent", "Show this agent as a featured agent on the public site."],
       ["listingAgent", "Listing Agent", "Gives this user listing agent capabilities including assignment."],
       ["teamLeader", "Team Leader", "Elevated agent privileges, allows the user to see all leads and access telecom registration."],
     ],

@@ -100,6 +100,17 @@ export function listCity(lead: { city?: string; searchLabel?: string }): string 
   return label;
 }
 
+/** A city name safe to chart. Lead titles and test notes are not cities. */
+export function chartCity(value: string): string {
+  const city = value.trim();
+  if (!city || city.length > 28) return "";
+  if (/please|ignore|test lead|@|\d{2,}|,/.test(city.toLowerCase())) return "";
+  if (city.split(/\s+/).length > 3) return "";
+  const known = PLACES.find((place) => place.toLowerCase() === city.toLowerCase());
+  if (known === "Coal Harbour" || known === "Kitsilano") return "Vancouver";
+  return known || city;
+}
+
 /** Turn a leads-list "registered ago" phrase into a timestamp. */
 export function registeredAt(ago: string, now = Date.now()): number {
   const hours = /(\d+)\s*hour/i.exec(ago);

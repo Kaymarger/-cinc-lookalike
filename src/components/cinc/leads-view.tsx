@@ -1594,7 +1594,6 @@ function LeadDetail({
             <article className="mb-3 border border-[#e5e5e5] bg-white p-4 shadow-sm">
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="text-[15px] font-semibold">Notes</h3>
-                <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => chrome.openModal(<NoteModal initial={notes[0]?.body || site?.notes || ""} onClose={chrome.closeModal} onSave={(body) => { onLog(row, "note", "Note added", body, "General", false); chrome.closeModal(); chrome.toast("Note updated."); }} />)}>Edit Note</button>
               </div>
               <p className="bg-[#f7f7f7] p-3 text-[13px] text-[#444]">{notes.map((note) => note.body).filter(Boolean).join("\n\n") || site?.notes?.trim() || "No note yet."}</p>
             </article>
@@ -1945,7 +1944,7 @@ function InfoTab({
   const fields: [string, keyof typeof form][] = [
     ["First Name", "first"], ["Last Name", "last"], ["Email", "email"], ["Secondary Contact Email", "email2"],
     ["Cell Phone", "cell"], ["Home Phone", "home"], ["Work Phone", "work"], ["Address", "address"],
-    ["City", "city"], ["State", "state"], ["Zip", "zip"], ["Timezone", "timezone"],
+    ["City", "city"], ["State", "state"], ["ZIP", "zip"], ["Timezone", "timezone"],
     ["Recruit Lead", "recruit"], ["Sold Price", "sold"],
   ];
   return (
@@ -1973,20 +1972,22 @@ function InfoTab({
           {fields.map(([label, key]) => (
             <div key={key} className="mb-2">
               <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
-              {edit ? <input className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /> : <p className="text-[13px]">{form[key] || "—"}</p>}
+              {edit ? <input className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /> : <p className="text-[13px]">{key === "timezone" ? (form.timezone === "America/Vancouver" ? "PST" : form.timezone === "America/Edmonton" ? "MST" : form.timezone || "—") : (form[key] || "—")}</p>}
             </div>
           ))}
           <button type="button" className="mt-2 inline-flex items-center gap-1 bg-[#eee] px-2 py-1 text-[12px] text-[#555]" onClick={onTrash}>🗑 Trash</button>
           <CustomFieldValues leadId={row.id} editing={edit} />
-          <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Social Info</p>
-          <p className="mt-1 text-[12px] text-[#888]">No social info found.</p>
+          <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Secondary Contact</p>
+          <p className="mt-1 text-[12px]">{form.email2 || "No secondary contact."}</p>
+          <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Custom Fields</p>
+          <LeadCustomFields leadId={row.id} />
         </div>
         <div className="text-[12px]">
           <p className="mb-2 border-b border-[#ddd] pb-1 font-semibold">Assignment</p>
           {(["agent", "partner", "listing"] as const).map((slot) => (
             <p key={slot}>
               <Menu
-                label={<span className="text-[#1c93b5]">{slot === "agent" ? "Agent Assigned" : slot === "partner" ? "Partner Assigned" : "Listing Agent Assigned"} ▾</span>}
+                label={<span className="inline-flex h-7 items-center rounded border border-[#ccc] bg-white px-2 text-[12px] text-[#1c93b5]">{slot === "agent" ? "Agent Assigned" : slot === "partner" ? "Partner Assigned" : "Listing Agent Assigned"}</span>}
                 items={(slot === "listing" ? assignChoices.listing : slot === "partner" ? assignChoices.partners : assignChoices.agents).map((name) => ({
                   label: name,
                   onClick: () => onAssign(row.id, { ...row.assigned, [slot]: name }),
@@ -2010,7 +2011,6 @@ function InfoTab({
               ) : <p>{form[key] || "—"}</p>}
             </div>
           ))}
-          <LeadCustomFields leadId={row.id} />
           {[
             ["Registered", row.registered],
             ["Inquiry Count", String(row.inq)],

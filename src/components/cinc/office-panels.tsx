@@ -102,17 +102,18 @@ export function SearchSettingsPanel() {
   const origin = typeof window === "undefined" ? "https://vancouverpropertysearch.ca" : window.location.origin;
   return (
     <div className="space-y-4">
-      <h1 className="text-[18px] font-semibold">Search Settings</h1>
+      <h1 className="text-[18px] font-semibold">PDQ Search Settings</h1>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
         <h2 className="mb-2 font-bold">Search Widget</h2>
         <textarea readOnly className="h-20 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/search" title="Search homes" style="width:100%;height:640px;border:0"></iframe>`} />
+        <p className="mt-2 text-[12px] text-[#666]">Copy this embed code and paste it into the page where the search widget should appear.</p>
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
         <h2 className="mb-2 font-bold">Home Value Widget</h2>
         <textarea readOnly className="h-20 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/seller/homeestimate/homevaluation" title="Home value" style="width:100%;height:720px;border:0"></iframe>`} />
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
-        <div className="mb-3 flex items-center justify-between"><h2 className="font-bold">Default Settings</h2><Btn kind="blue" onClick={() => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || "Default search settings saved.")); }}>Update</Btn></div>
+        <h2 className="mb-3 font-bold">Default Settings</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           {([
             ["Keyword", "keyword"],
@@ -125,12 +126,13 @@ export function SearchSettingsPanel() {
           ] as const).map(([label, key]) => (
             <label key={key}>{label}<input className={inputCls} value={form[key]} onChange={(event) => set(key, event.target.value)} /></label>
           ))}
-          <label>Sort By
+          <label>PDQ Sort Default
             <select className={inputCls} value={form.sortBy} onChange={(event) => set("sortBy", event.target.value)}>
-              {["None", "Highest Price", "Lowest Price", "Latest Listings", "Baths", "Beds", "Year Built"].map((option) => <option key={option}>{option}</option>)}
+              {[["none", "None"], ["highestprice", "Highest Price"], ["lowestprice", "Lowest Price"], ["latest", "Latest Listings"], ["baths", "Baths"], ["beds", "Beds"], ["newest", "Year Built"]].map(([code, label]) => <option key={code} value={label}>{label} ({code})</option>)}
             </select>
           </label>
         </div>
+        <div className="mt-3 text-right"><Btn kind="blue" onClick={() => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || "Default search settings saved.")); }}>Update</Btn></div>
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
         <div className="mb-3 flex items-center justify-between"><h2 className="font-bold">Quick Search Settings</h2><Btn kind="blue" onClick={() => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || "Quick search settings saved.")); }}>Update</Btn></div>
@@ -159,12 +161,13 @@ export function DialerSettingsPanel() {
   const [lines, setLines] = useState<{ id: string; agent: string; number: string }[]>([{ id: "office", agent: "Casey Archibald", number: "778-200-5837" }]);
   const [note, setNote] = useState("");
   useEffect(() => {
+    const timer = window.setTimeout(() => setStatus((current) => current.startsWith("Checking") ? "The dialer account is not connected." : current), 4000);
     void fetch("/api/office/send", { cache: "no-store" }).then(async (response) => {
       const data = (await response.json().catch(() => null)) as { channels?: { voice?: boolean; sms?: boolean }; fromNumber?: string | null } | null;
       const line = data?.fromNumber || "";
       setNumber(line);
       setStatus(data?.channels?.voice || data?.channels?.sms ? `Connected. Calls and texts use ${line || "the office line"}.` : "The dialer account is not connected.");
-    }).catch(() => setStatus("The dialer account is not connected."));
+    }).catch(() => setStatus("The dialer account is not connected.")).finally(() => window.clearTimeout(timer));
     void loadOfficePrefs().then((prefs) => {
       const saved = prefs.dialerSettings as { agent?: string; summary?: boolean } | undefined;
       if (saved?.agent) setAgent(saved.agent);
@@ -182,22 +185,19 @@ export function DialerSettingsPanel() {
         <p className="text-[13px] text-[#555]">{lines.length} dialer{lines.length === 1 ? "" : "s"} in use</p>
       </div>
       <p className="mt-2">{status}</p>
-      <p className="mt-2 text-[13px]">Dialer Account Status: {status.startsWith("Connected") ? "ACTIVE" : "NOT CONNECTED"}</p>
+      <p className="mt-2 text-[13px]">Dialer Account Status: {status.startsWith("Connected") || number ? "ACTIVE" : "NOT CONNECTED"}</p>
       <button type="button" className="mt-2 border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setNote("A number request was saved for the office.")}>Request a number</button>
-      <h2 className="mt-4 font-bold">Dialer Recording Settings</h2>
-      <label className="mt-2 block"><input type="checkbox" defaultChecked /> Site-wide call recording</label>
-      <label className="mt-1 block"><input type="checkbox" defaultChecked /> Play “Call is being recorded”</label>
-      <h2 className="mt-4 font-bold">Phone number assignment</h2>
-      <p className="mt-1">Twilio number: {number || "not connected"}</p>
       <h2 className="mt-4 font-bold">Agent dialer lines</h2>
       <table className="mt-2 w-full text-left text-[13px]">
-        <thead><tr><th className="py-1">Agent</th><th>Phone number</th><th /></tr></thead>
+        <thead><tr><th className="py-1">Agent</th><th>Twilio #</th><th>Agent Status</th><th>Remove Phone Number</th><th>Add/Remove Dialer</th></tr></thead>
         <tbody>
           {lines.map((line) => (
             <tr key={line.id} className="border-t border-[#eee]">
               <td className="py-1">{line.agent}</td>
-              <td>{line.number}</td>
-              <td><button type="button" className="text-[#d9363e]" onClick={() => setLines((current) => current.filter((item) => item.id !== line.id))}>Remove</button></td>
+              <td>{line.number || number || "not connected"}</td>
+              <td>{status.startsWith("Connected") ? "Active" : "Not connected"}</td>
+              <td><button type="button" className="text-[#d9363e]" onClick={() => setLines((current) => current.map((item) => item.id === line.id ? { ...item, number: "" } : item))}>Remove Phone Number</button></td>
+              <td><button type="button" className="text-[#d9363e]" onClick={() => setLines((current) => current.filter((item) => item.id !== line.id))}>Remove Dialer</button></td>
             </tr>
           ))}
         </tbody>
@@ -206,9 +206,8 @@ export function DialerSettingsPanel() {
         <select className={inputCls + " max-w-[180px]"} value={agent} onChange={(event) => setAgent(event.target.value)}>
           {["Kayla Gerak", "Casey Archibald", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => <option key={name}>{name}</option>)}
         </select>
-        <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => setLines((current) => [...current, { id: `line-${Date.now()}`, agent, number: number || "778-200-5837" }])}>Add</button>
+        <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => setLines((current) => [...current, { id: `line-${Date.now()}`, agent, number: number || "778-200-5837" }])}>Add Dialer</button>
       </div>
-      <label className="mt-3 block"><input type="checkbox" checked={summary} onChange={(event) => setSummary(event.target.checked)} /> Email the daily call summary</label>
       <div className="mt-3 text-right"><Btn kind="blue" onClick={() => { void saveOfficePrefs({ dialerSettings: { agent, summary, number, lines } }).then((error) => setNote(error || "Dialer settings saved.")); }}>Update</Btn></div>
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>
@@ -247,7 +246,8 @@ export function CustomFieldsPanel() {
   return (
     <div className="border border-[#ddd] bg-white p-4 text-[13px]">
       <h1 className="text-[18px] font-semibold">Custom Fields</h1>
-      <p className="mt-2 max-w-2xl text-[#444]">This site is not designed or intended to collect sensitive confidential customer information. Edits to these fields happen on the lead details page.</p>
+      <p className="mt-2 max-w-2xl text-[#444]">Custom fields appear on each lead. Add the fields your office wants to track, then fill them in from the lead record.</p>
+      <p className="mt-2 max-w-2xl text-[12px] text-[#666]">This site is not designed or intended to collect sensitive confidential customer information. You agree not to use custom fields to collect, store, or transmit social security numbers, government-issued identification numbers, financial account numbers, payment card numbers, health or medical information, or any other sensitive personal information. CINC and this office are not responsible for sensitive information entered into these fields.</p>
       <h2 className="mt-4 text-[16px] font-semibold">Add a New Field</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         <input className={`${inputCls} max-w-xs`} placeholder="New Field Name" value={name} onChange={(event) => setName(event.target.value)} />
@@ -389,13 +389,20 @@ export function PageEditor({ page }: { page: string }) {
   }
   return (
     <div className="p-4 text-[13px]">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[18px] font-semibold">{title}</h1>
-        <Btn kind="blue" onClick={savePage}>Save Page</Btn>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[18px] font-semibold">{title}</h1>
+          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a></p>
+        </div>
+        <div className="flex gap-2">
+          <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => {
+            const name = sectionName.trim() || "New section";
+            setSections((current) => [...current, { id: `sec-${Date.now()}`, name, show: true, body: "", agents: [] }]);
+            setSectionName("");
+          }}>Add Section</button>
+          <Btn kind="blue" onClick={savePage}>Save Page</Btn>
+        </div>
       </div>
-      <label className="mt-4 block max-w-lg text-[13px]">Permalink
-        <input className="mt-1 h-8 w-full border border-[#d5e8ee] px-2 font-semibold text-[#1c93b5]" value={permalink} onChange={(event) => setPermalink(event.target.value)} />
-      </label>
       <button type="button" className="mt-3 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}>Custom Meta Values</button>
       {metaOpen ? (
         <div className="mt-2 max-w-lg space-y-2 border border-[#e5e5e5] p-3">
@@ -408,9 +415,13 @@ export function PageEditor({ page }: { page: string }) {
           <section key={section.id} className="border border-[#e5e5e5] bg-white p-3">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">{section.name}</h2>
-              <button type="button" className="text-[#d9363e]" onClick={() => setSections((current) => current.filter((item) => item.id !== section.id))}>Remove</button>
+              <span className="flex items-center gap-2 text-[#666]">
+                <button type="button" aria-label="Drag section" className="cursor-grab">⋮⋮</button>
+                <button type="button" aria-label="Edit section" onClick={() => { const name = window.prompt("Section name", section.name); if (name) setSections((current) => current.map((item) => item.id === section.id ? { ...item, name } : item)); }}>✎</button>
+                <button type="button" aria-label="Delete section" className="text-[#d9363e]" onClick={() => setSections((current) => current.filter((item) => item.id !== section.id))}>✕</button>
+              </span>
             </div>
-            <label className="mt-2 block"><input type="checkbox" checked={section.show} onChange={(event) => setSections((current) => current.map((item) => item.id === section.id ? { ...item, show: event.target.checked } : item))} /> Show this section on the public page</label>
+            <label className="mt-2 block"><input type="checkbox" checked={section.show} onChange={(event) => setSections((current) => current.map((item) => item.id === section.id ? { ...item, show: event.target.checked } : item))} /> Show Section</label>
             {section.name === "Featured Listings" ? (
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 {liveCards.map((card) => (
@@ -452,9 +463,6 @@ export function PageEditor({ page }: { page: string }) {
                 )}
               </div>
             ) : null}
-            <label className="mt-2 block">Section copy
-              <textarea className="mt-1 h-16 w-full border border-[#ccc] p-2" value={section.body} onChange={(event) => setSections((current) => current.map((item) => item.id === section.id ? { ...item, body: event.target.value } : item))} />
-            </label>
           </section>
         ))}
       </div>

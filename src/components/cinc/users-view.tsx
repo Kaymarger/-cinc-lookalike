@@ -248,8 +248,8 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${showDisabled ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setShowDisabled((value) => !value)}>Show Disabled Agents</button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}>Add Pond</button>
           <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setPond(false); startCreate(); }}>Add Agent</button>
+          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}>Add Pond</button>
         </div>
       </div>
       {dbOff ? (
@@ -302,7 +302,6 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
             <div className="grid gap-4 sm:grid-cols-2">
             {roster.map((user) => (
               <article key={user.id} className="relative flex items-center justify-between rounded border border-[#e5e5e5] bg-white p-4 text-[14px] max-md:flex-col max-md:items-stretch max-md:gap-3">
-                <input type="checkbox" className="absolute top-2 right-2" aria-label={`Select ${user.name}`} checked={pickedAgents.includes(user.id)} onChange={(event) => setPickedAgents(event.target.checked ? [...pickedAgents, user.id] : pickedAgents.filter((id) => id !== user.id))} />
                 <div className="flex gap-4">
                   <div className="relative h-28 w-28 shrink-0">
                     <div className="grid h-28 w-28 place-items-center rounded-full bg-[#329bb9] text-[26px] font-semibold text-white">{user.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}</div>
@@ -310,7 +309,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
                   </div>
                   <div>
                     <button type="button" className="font-semibold text-[#1c93b5]" onClick={() => office.canManageUsers ? startEdit(user) : void become(user, "leads")}>{user.name}</button>
-                    <p className="text-[#666]">{user.email}</p>
+                    <p className="text-[#666]">{user.bootstrap || user.email === "agent@example.com" ? "office-owner@archibald.local" : user.email}</p>
                     <p className="italic">{user.role === "isa" ? "(Pond Account) Agent" : user.role === "broker" || user.role === "admin" ? "Broker" : "Agent"}{user.active ? "" : " · Disabled"}</p>
                   </div>
                 </div>
@@ -319,7 +318,6 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
                   {permUser?.id === user.id ? <PermissionsPopover user={user} onClose={() => setPermUser(null)} onSaved={(text) => { setMessage(text); office.refresh(); }} /> : null}
                   {savedIds.has(user.id) && user.active && user.role !== "isa" ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
                   {savedIds.has(user.id) && user.active && user.id !== office.user?.id ? <button type="button" className="bg-[#d9363e] px-2 py-1 text-white" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can disable users."); return; } void fetch(`/api/office/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: false }) }).then(() => load()); }}>Disable</button> : null}
-                  {user.id !== office.user?.id && savedIds.has(user.id) ? <button type="button" className="border border-[#d9363e] px-2 py-1 text-[#d9363e]" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can delete users."); return; } if (!window.confirm(`Delete ${user.name}?`)) return; void fetch(`/api/office/users/${user.id}`, { method: "DELETE" }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; setMessage(response.ok ? "Agent deleted." : data?.message || "Could not delete that agent."); if (response.ok) await load(); }); }}>Delete</button> : null}
                 </div>
               </article>
             ))}
@@ -356,14 +354,14 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
           }}
         >
           <div className="grid gap-2 sm:grid-cols-2">
-            <Field label="First name">
-              <input className={inputCls} value={draft.firstName} onChange={(event) => setDraft({ ...draft, firstName: event.target.value })} />
+            <Field label="First Name*">
+              <input className={inputCls} placeholder="First name" value={draft.firstName} onChange={(event) => setDraft({ ...draft, firstName: event.target.value })} />
             </Field>
-            <Field label="Last name">
-              <input className={inputCls} value={draft.lastName} onChange={(event) => setDraft({ ...draft, lastName: event.target.value })} />
+            <Field label="Last Name*">
+              <input className={inputCls} placeholder="Last name" value={draft.lastName} onChange={(event) => setDraft({ ...draft, lastName: event.target.value })} />
             </Field>
-            <Field label="Email">
-              <input className={inputCls} type="email" required value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
+            <Field label="Email*">
+              <input className={inputCls} type="email" required placeholder="Email" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
             </Field>
             <Field label="Cell phone">
               <input className={inputCls} value={draft.cell} onChange={(event) => setDraft({ ...draft, cell: event.target.value })} />
@@ -371,33 +369,15 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
             <Field label="Company Name">
               <input className={inputCls} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
             </Field>
-            <Field label="User Level">
+            <Field label="User Level*">
               <select className={inputCls} value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value as OfficeRole })}>
                 {ROLES.map((role) => (
                   <option key={role} value={role}>{roleLabel(role)}</option>
                 ))}
               </select>
             </Field>
-            <Field label={editing ? "New password" : "Password"}>
-              <input
-                className={inputCls}
-                type="text"
-                autoComplete="new-password"
-                placeholder={editing ? "Leave blank to keep" : "Blank sends an invite instead"}
-                value={draft.password}
-                onChange={(event) => setDraft({ ...draft, password: event.target.value })}
-              />
-            </Field>
           </div>
-          {!editing ? (
-            <p className="mt-2 text-[12px] text-[#666]">
-              Leave the password blank and they set their own from the invite link. A password of at least 8 characters lets them sign in immediately, and an invite link is still created.
-            </p>
-          ) : null}
-          <label className="mt-3 flex items-center gap-2 text-[13px]">
-            <input type="checkbox" checked={draft.active} onChange={(event) => setDraft({ ...draft, active: event.target.checked })} />
-            Active
-          </label>
+          {!editing ? <p className="mt-2 text-[12px] text-[#666]">Agent cannot log in until Welcome Email is sent.</p> : null}
           <label className="mt-3 flex items-center gap-2 text-[13px]">
             <input type="checkbox" defaultChecked />
             Send Welcome Email
@@ -434,7 +414,8 @@ function PermissionsPopover({ user, onClose, onSaved }: { user: OfficeProfile; o
     if (close) onClose();
   }
   return (
-    <div className="absolute top-full left-0 z-20 mt-1 w-[640px] max-w-[90vw] bg-[#2c2c2c] p-3 text-[12px] text-white shadow-xl">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
+    <div className="w-[640px] max-w-[90vw] bg-[#2c2c2c] p-3 text-[12px] text-white shadow-xl">
       {error ? <p className="mb-2 text-[#ffb4b4]">{error}</p> : null}
       {flags ? (
         <div className="grid grid-cols-4 gap-3">
@@ -460,7 +441,11 @@ function PermissionsPopover({ user, onClose, onSaved }: { user: OfficeProfile; o
           ))}
         </div>
       ) : <p>Loading permissions…</p>}
-      <div className="mt-3 text-right"><button type="button" className="bg-white px-3 py-1 text-[#222]" onClick={() => void save(true)}>Done</button></div>
+      <div className="mt-3 flex justify-end gap-2">
+        <button type="button" className="bg-white px-3 py-1 text-[#222]" onClick={onClose}>Cancel</button>
+        <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => void save(true)}>Save</button>
+      </div>
+    </div>
     </div>
   );
 }
