@@ -1,24 +1,21 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { AUTO_LABELS, CLOCK_HOURS, REASSIGN_DAYS, REASSIGN_HOURS, REASSIGN_MINUTES } from "@/lib/cinc-lists";
+import { AUTO_LABELS, CLOCK_HOURS } from "@/lib/cinc-lists";
 import { EMPTY_SETTINGS, type OfficeSettings } from "@/lib/office-settings";
 import { useChrome } from "./chrome-context";
 import { Btn, Field, inputCls } from "./ui";
 
-const TABS: [string, keyof OfficeSettings][] = [
+const TABS: [string, keyof OfficeSettings, boolean?][] = [
   ["Show Home tab", "showHome"],
-  ["Search tab", "showSearch"],
-  ["Map Search tab", "showMap"],
-  ["Featured tab", "showFeatured"],
-  ["About tab", "showAbout"],
-  ["Contact tab", "showContact"],
-  ["Blog tab", "showBlog"],
-  ["Seller tab", "showSeller"],
-  ["Home Value tab", "showHomeValue"],
-  ["Logo in header", "logoHeader"],
-  ["Logo in footer", "logoFooter"],
-  ["Co-brand", "cobrand"],
+  ["Show Search tab", "showSearch"],
+  ["Show Map Search tab", "showMap", true],
+  ["Show Featured tab", "showFeatured"],
+  ["Show About tab", "showAbout"],
+  ["Show Contact tab", "showContact"],
+  ["Show Blog tab", "showBlog", true],
+  ["Show Seller tab", "showSeller"],
+  ["Show Home Value tab", "showHomeValue"],
 ];
 
 export function OfficeGeneralSettings() {
@@ -46,7 +43,6 @@ export function OfficeGeneralSettings() {
     chrome.toast(response.ok ? "Settings updated." : data?.message || "Could not save settings.");
   }
   if (!ready) return <p className="p-4 text-[13px] text-[#666]">Loading office settings…</p>;
-  const amounts = form.reassignUnit === "minute(s)" ? REASSIGN_MINUTES : form.reassignUnit === "day(s)" ? REASSIGN_DAYS : REASSIGN_HOURS;
   return (
         <div className="mx-auto max-w-[1335px] space-y-4 pt-2 pr-8">
       <Box title="Seller" onUpdate={() => void save()}>
@@ -89,22 +85,22 @@ export function OfficeGeneralSettings() {
           <div>
             <div className="mb-2 h-16 w-[220px] bg-[#d9d9d9]" />
             <button type="button" className="h-7 rounded bg-[#329bb9] px-2 text-[12px] text-white" onClick={() => chrome.toast("Home cover video can be linked from the site host. Nothing was uploaded.")}>Edit Video</button>
-            <p className="mt-2 text-[12px] text-[#329bb9]">Click here for our recommended best practices for using the video theme</p>
+            <p className="mt-2 text-[12px] text-[#666]">No video uploaded</p>
+            <a className="mt-2 block text-[12px] text-[#329bb9]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">Click here for our recommended best practices for using the video theme</a>
           </div>
           <span />
           <div className="flex flex-col gap-2">
-            {TABS.map(([label, key]) => (
-              <label key={key} className="flex items-center gap-3">
-                <Toggle on={Boolean(form[key])} label={label} onClick={() => set(key, !form[key] as never)} />
-                <span>{label}</span>
+            {TABS.map(([label, key, disabled]) => (
+              <label key={key} className={`flex items-center gap-3 ${disabled ? "opacity-50" : ""}`}>
+                <Toggle on={Boolean(form[key])} label={label} onClick={() => { if (!disabled) set(key, !form[key] as never); }} />
+                <span>{label}{disabled ? " (not available)" : ""}</span>
               </label>
             ))}
           </div>
         </div>
-        <Field label="HomeValueTagLine"><input className={inputCls} value={form.homeValueTagLine} onChange={(event) => set("homeValueTagLine", event.target.value)} /></Field>
-        <Field label="HomeSearch_URL"><input className={inputCls} value={form.homeSearchUrl} onChange={(event) => set("homeSearchUrl", event.target.value)} /></Field>
       </Box>
       <Box title="Social Media" onUpdate={() => void save()}>
+        <div className="grid gap-2 md:grid-cols-2">
         {([
           ["Facebook Page", "facebook"],
           ["Pinterest Page", "pinterest"],
@@ -114,39 +110,39 @@ export function OfficeGeneralSettings() {
           ["LinkedIn Profile", "linkedin"],
           ["Google Place", "googlePlace"],
         ] as const).map(([label, key]) => (
-          <Field key={key} label={label}><input className={inputCls} value={form[key]} onChange={(event) => set(key, event.target.value)} /></Field>
+          <Field key={key} label={label}><span className="flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded bg-[#e7f4f8] text-[11px] text-[#1c93b5]" aria-hidden>{label.slice(0, 1)}</span><input className={inputCls} value={form[key]} onChange={(event) => set(key, event.target.value)} /></span></Field>
         ))}
+        </div>
       </Box>
       <Box title="Property Alerts" onUpdate={() => void save()}>
         <Field label="Custom Body Text"><textarea className="h-20 w-full border border-[#ccc] p-2" value={form.propertyAlertBody} onChange={(event) => set("propertyAlertBody", event.target.value)} /></Field>
-        <Save onClick={() => void save()} />
       </Box>
-      <Box title="Mailer Campaigns">
-        <label className="mb-2 block"><input type="checkbox" checked={form.mailerCampaigns} onChange={(event) => set("mailerCampaigns", event.target.checked)} /> Enable mailer campaigns - Corefact</label>
-        <Save onClick={() => void save()} />
+      <Box title="Enable mailer campaigns" onUpdate={() => void save()}>
+        <label className="mb-2 block"><input type="checkbox" checked={form.mailerCampaigns} onChange={(event) => set("mailerCampaigns", event.target.checked)} /> Turn on Corefact for your site. This will just enable access to CINC Mailer Store campaigns.</label>
       </Box>
-      <Box title="Routing Settings">
-        <Field label="Auto-Reassign Leads">
-          <select className={inputCls} value={form.reassignEnabled} onChange={(event) => set("reassignEnabled", event.target.value as OfficeSettings["reassignEnabled"])}><option>Enabled</option><option>Disabled</option></select>
+      <Box title="Routing Settings" onUpdate={() => void save()}>
+        <label className="mb-3 flex items-center gap-3">
+          <span>Auto-Reassign Leads</span>
+          <Toggle on={form.reassignEnabled === "Enabled"} label="Auto-Reassign Leads" onClick={() => set("reassignEnabled", form.reassignEnabled === "Enabled" ? "Disabled" : "Enabled")} />
+        </label>
+        <Field label="Auto-Reassign leads after">
+          <select className={inputCls} value={`${form.reassignAmount || "6"} ${form.reassignUnit || "minute(s)"}`} onChange={(event) => { const [amount, unit] = event.target.value.split(" "); set("reassignAmount", amount); set("reassignUnit", (unit || "minute(s)") as OfficeSettings["reassignUnit"]); }}>
+            {["6 minute(s)", "15 minute(s)", "30 minute(s)", "1 hour(s)"].map((item) => <option key={item}>{item}</option>)}
+          </select>
         </Field>
-        <div className="mb-2 flex gap-2">
-          <select className={inputCls} value={form.reassignAmount} onChange={(event) => set("reassignAmount", event.target.value)}>{amounts.map((item) => <option key={item}>{item}</option>)}</select>
-          <select className={inputCls} value={form.reassignUnit} onChange={(event) => set("reassignUnit", event.target.value as OfficeSettings["reassignUnit"])}><option>minute(s)</option><option>hour(s)</option><option>day(s)</option></select>
-        </div>
-        <Field label="Auto-Reassign Timeframe start">
-          <select className={inputCls} value={form.reassignFrom} onChange={(event) => set("reassignFrom", event.target.value)}>{CLOCK_HOURS.map((item) => <option key={item}>{item}</option>)}</select>
+        <Field label="Auto-Reassign Timeframe">
+          <select className={inputCls} value={form.reassignFrom} onChange={(event) => set("reassignFrom", event.target.value)}>{CLOCK_HOURS.map((item) => <option key={item} value={item}>{item === "12:00 PM" ? "12:00 PM (Noon)" : item}</option>)}</select>
         </Field>
         <Field label="To">
-          <select className={inputCls} value={form.reassignTo} onChange={(event) => set("reassignTo", event.target.value)}>{CLOCK_HOURS.filter((item) => item !== "12:00 AM (Midnight)").map((item) => <option key={item}>{item}</option>)}</select>
+          <select className={inputCls} value={form.reassignTo} onChange={(event) => set("reassignTo", event.target.value)}>{CLOCK_HOURS.filter((item) => item !== "12:00 AM (Midnight)").map((item) => <option key={item} value={item}>{item === "12:00 PM" ? "12:00 PM (Noon)" : item}</option>)}</select>
         </Field>
-        <Save onClick={() => void save()} />
       </Box>
       <Box title="AI & SEO">
-        <button type="button" className="bg-[#1c93b5] px-3 py-1 text-[12px] text-white" onClick={() => setSeo((value) => !value)}>Open AI & SEO Settings</button>
+        <p className="mb-2 text-[13px] text-[#555]">Manage AI discoverability and SEO settings for your consumer site.</p>
+        <a className="text-[#1c93b5] underline" href="https://support.cincpro.com" target="_blank" rel="noreferrer" onClick={() => setSeo(true)}>Open AI & SEO Settings</a>
         {seo ? (
           <textarea className="mt-2 h-20 w-full border border-[#ccc] p-2" placeholder="AI and SEO notes" value={form.aiSeoNotes} onChange={(event) => set("aiSeoNotes", event.target.value)} />
         ) : null}
-        <Save onClick={() => void save()} />
       </Box>
     </div>
   );

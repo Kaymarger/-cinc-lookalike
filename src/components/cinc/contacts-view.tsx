@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useChrome } from "./chrome-context";
-import { Menu } from "./ui";
 
 type Vendor = {
   id: string;
@@ -44,7 +43,10 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
   if (mode === "people") {
     return (
       <div className="p-6">
-        <p className="border-b border-[#333] text-[16px] font-bold">ALL CONTACTS • 0</p>
+        <div className="mb-3 flex items-center gap-2 border-b border-[#333] pb-2">
+          <p className="text-[16px] font-bold">Contact List • 0</p>
+          <span className="ml-auto grid h-8 w-8 place-items-center border border-[#ccc]" aria-hidden>⌕</span>
+        </div>
         <p className="mt-4 text-[16px] text-[#333]">No contacts found. Contacts are created via the Listings Dashboard.</p>
       </div>
     );
@@ -70,9 +72,11 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
       chrome.toast(message);
       return;
     }
-    const saved = data.vendor;
-    setVendors((current) => current.some((item) => item.id === saved.id) ? current.map((item) => item.id === saved.id ? saved : item) : [...current, saved]);
+    const saved = { ...data.vendor, name: data.vendor.name || `${vendor.firstName} ${vendor.lastName}`.trim() };
+    setVendors((current) => current.some((item) => item.id === saved.id) ? current.map((item) => item.id === saved.id ? saved : item) : [saved, ...current]);
     setDraft(null);
+    const fresh = await fetch("/api/office/vendors", { cache: "no-store" }).then(async (list) => ((await list.json().catch(() => null)) as { vendors?: Vendor[] } | null)?.vendors);
+    if (fresh) setVendors(fresh);
     chrome.toast("Vendor saved.");
     } catch {
       setFormError("Could not save that vendor.");
@@ -89,16 +93,24 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
   }
   return (
     <div className="p-4">
-      <div className="mb-3 flex flex-wrap gap-2 text-[12px]">
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-[12px]">
+        <h2 className="mr-2 flex items-center gap-2 text-[16px] font-bold">Vendor List <button type="button" aria-label="Vendor settings" className="text-[14px]" onClick={() => chrome.toast("Vendor settings are on this page.")}>⚙</button></h2>
+        <span className="grid h-8 w-8 place-items-center border border-[#ccc]" aria-hidden>⌕</span>
         {["Show All", "Preferred"].map((item) => (
           <button key={item} type="button" className={`border px-2 py-1 ${filter === item ? "border-[#1c93b5] text-[#1c93b5]" : "border-[#ccc] bg-white"}`} onClick={() => setFilter(item)}>{item}{item === "Preferred" ? " ★" : ""}</button>
         ))}
-        <Menu label={<span className="inline-flex h-8 items-center rounded border border-[#ccc] bg-white px-3 text-[13px]">Vendor Type{type ? `: ${type}` : ""} ▾</span>} items={[{ label: "All", onClick: () => setType("") }, ...types.map((item) => ({ label: item, onClick: () => setType(item) }))]} />
+        <select className="h-8 border border-[#ccc] bg-white px-2 text-[13px]" aria-label="Vendor Type" value={type} onChange={(event) => setType(event.target.value)}>
+          <option value="">Vendor Type</option>
+          {types.map((item) => <option key={item}>{item}</option>)}
+        </select>
+        <input className="ml-auto h-8 w-full max-w-sm border border-[#ccc] bg-white px-2 text-[13px]" placeholder="Search" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
-      <input className="mb-3 h-8 w-full max-w-sm border border-[#ccc] bg-white px-2 text-[13px]" placeholder="Search" value={query} onChange={(event) => setQuery(event.target.value)} />
-      <h2 className="mb-3 text-[16px] font-bold">ALL VENDORS • {shown.length}</h2>
+      <p className="mb-3 text-[13px] text-[#666]">ALL VENDORS • {shown.length}</p>
       <div className="flex flex-wrap gap-3">
-        <button type="button" className="grid h-28 w-full max-w-4xl place-items-center border-2 border-dashed border-[#bbb] text-center text-[16px] text-[#888]" onClick={() => setDraft(blank())}>+ Add Vendor</button>
+        <button type="button" className="grid h-36 w-full max-w-4xl place-items-center border-2 border-dashed border-[#bbb] text-center text-[#888]" onClick={() => setDraft(blank())}>
+          <span className="block text-[13px] font-semibold tracking-wide">ADD VENDOR</span>
+          <span className="mt-2 grid h-10 w-10 place-items-center rounded-full border border-[#bbb] text-[22px]">+</span>
+        </button>
         {shown.map((vendor) => (
           <article key={vendor.id} className="w-48 border border-[#e5e5e5] bg-white p-2 text-[13px]">
             <p className="font-semibold">{vendor.name}</p>
@@ -116,8 +128,13 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
       {draft ? (
         <form className="mt-4 max-w-lg border border-[#1c93b5] bg-white p-3 text-[13px]" onSubmit={(event) => { event.preventDefault(); void save(draft); }}>
           <p className="mb-2 font-semibold">{draft.id ? "Edit vendor" : "New Vendor"}</p>
+          <label className="mb-2 block">Vendor Type*
+            <select className="mt-1 h-8 w-full border border-[#ccc] px-2" value={draft.type} onChange={(event) => setDraft({ ...draft, type: event.target.value })}>
+              <option value="">Choose a type</option>
+              {["Inspector", "Lender", "Title", "Attorney", "Contractor", "Other", ...types].filter((item, index, list) => item && list.indexOf(item) === index).map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
           {([
-            ["Vendor Type*", "type"],
             ["First Name*", "firstName"],
             ["Last Name*", "lastName"],
             ["Company", "company"],
@@ -127,7 +144,7 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
             ["Secondary Email Address", "email2"],
           ] as const).map(([label, key]) => (
             <label key={key} className="mb-2 block">{label}
-              <input name={key === "type" ? "type" : key} className="mt-1 h-8 w-full border border-[#ccc] px-2" value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} />
+              <input name={key} className="mt-1 h-8 w-full border border-[#ccc] px-2" value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} />
             </label>
           ))}
           <label className="mb-2 block">Description
