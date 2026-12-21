@@ -3340,7 +3340,8 @@ export function BrokerLaunchpad() {
         {board === "Activity" ? <p className="px-4 pb-4 text-[13px] text-[#555]">{state.calls.length} calls logged. {open} reminders still open.</p> : null}
         {board === "CINC Extras" ? <p className="px-4 pb-4 text-[13px] text-[#555]">Saved searches and listing alerts stay on each lead. This office does not buy extra CINC lead products from this screen.</p> : null}
       </div>
-      <table className="mt-3 w-full bg-white text-left text-[13px]">
+      <h2 className="mt-3 bg-white px-3 pt-3 text-[15px] font-semibold">Top 10 Agents</h2>
+      <table className="w-full bg-white text-left text-[13px]">
         <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Agent</th><th>Total Leads</th><th>New Leads</th><th>Appt Set</th><th>Showing</th><th>Under Contract</th><th>Sold</th></tr></thead>
         <tbody>
           {agentTable.map((row) => (
