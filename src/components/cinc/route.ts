@@ -238,7 +238,7 @@ export function titleOf(route: CincRoute): string {
     case "gmail":
       return "Gmail Inbox";
     case "contacts":
-      return route.mode === "people" ? "Contacts" : "Vendors";
+      return route.mode === "people" ? "Contact List" : "Vendor List";
     case "callsummary":
       return "Call Summary";
     case "leads":

@@ -275,7 +275,6 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
       ) : null}
       {(() => {
         const base = agentRoster(users, { showDisabled, pondOnly });
-        const savedIds = new Set(users.map((user) => user.id));
         const arranged = applyOfficeList(base.map((user) => ({
           name: user.name,
           email: user.email,
@@ -316,8 +315,8 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
                 <div className="flex w-[150px] shrink-0 flex-col items-stretch gap-2 max-md:w-full">
                   <button type="button" className="border border-[#ccc] bg-white px-2 py-1" onClick={() => office.canManageUsers ? setPermUser(permUser?.id === user.id ? null : user) : setMessage("Only an admin or broker can edit permissions.")}>Edit Permissions</button>
                   {permUser?.id === user.id ? <PermissionsPopover user={user} onClose={() => setPermUser(null)} onSaved={(text) => { setMessage(text); office.refresh(); }} /> : null}
-                  {savedIds.has(user.id) && user.active && user.role !== "isa" ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
-                  {savedIds.has(user.id) && user.active && user.id !== office.user?.id ? <button type="button" className="bg-[#d9363e] px-2 py-1 text-white" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can disable users."); return; } void fetch(`/api/office/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: false }) }).then(() => load()); }}>Disable</button> : null}
+                  {user.active && user.role !== "isa" ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
+                  {user.active && user.id !== office.user?.id ? <button type="button" className="bg-[#d9363e] px-2 py-1 text-white" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can disable users."); return; } void fetch(`/api/office/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: false }) }).then(() => load()); }}>Disable</button> : null}
                 </div>
               </article>
             ))}
@@ -355,19 +354,19 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
         >
           <div className="grid gap-2 sm:grid-cols-2">
             <Field label="First Name*">
-              <input className={inputCls} placeholder="First name" value={draft.firstName} onChange={(event) => setDraft({ ...draft, firstName: event.target.value })} />
+              <input className={inputCls} placeholder="Enter the agent's name…" value={draft.firstName} onChange={(event) => setDraft({ ...draft, firstName: event.target.value })} />
             </Field>
             <Field label="Last Name*">
               <input className={inputCls} placeholder="Last name" value={draft.lastName} onChange={(event) => setDraft({ ...draft, lastName: event.target.value })} />
             </Field>
             <Field label="Email*">
-              <input className={inputCls} type="email" required placeholder="Email" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
+              <input className={inputCls} type="email" required placeholder="Enter the agent's email…" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
             </Field>
             <Field label="Cell phone">
-              <input className={inputCls} value={draft.cell} onChange={(event) => setDraft({ ...draft, cell: event.target.value })} />
+              <input className={inputCls} placeholder="Enter the agent's cell phone…" value={draft.cell} onChange={(event) => setDraft({ ...draft, cell: event.target.value })} />
             </Field>
             <Field label="Company Name">
-              <input className={inputCls} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
+              <input className={inputCls} placeholder="Enter the agent's company…" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
             </Field>
             <Field label="User Level*">
               <select className={inputCls} value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value as OfficeRole })}>
@@ -377,10 +376,10 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
               </select>
             </Field>
           </div>
-          {!editing ? <p className="mt-2 text-[12px] text-[#666]">Agent cannot log in until Welcome Email is sent.</p> : null}
           <label className="mt-3 flex items-center gap-2 text-[13px]">
             <input type="checkbox" defaultChecked />
             Send Welcome Email
+            {!editing ? <span className="text-[12px] text-[#666]">Agent cannot log in until Welcome Email is sent.</span> : null}
           </label>
           <div className="mt-3 flex justify-end gap-2">
             <Btn onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Btn>

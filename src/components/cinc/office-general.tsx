@@ -92,8 +92,8 @@ export function OfficeGeneralSettings() {
           <div className="flex flex-col gap-2">
             {TABS.map(([label, key, disabled]) => (
               <label key={key} className={`flex items-center gap-3 ${disabled ? "opacity-50" : ""}`}>
-                <Toggle on={Boolean(form[key])} label={label} onClick={() => { if (!disabled) set(key, !form[key] as never); }} />
-                <span>{label}{disabled ? " (not available)" : ""}</span>
+                <Toggle on={Boolean(form[key])} label={label} disabled={disabled} onClick={() => { if (!disabled) set(key, !form[key] as never); }} />
+                <span>{label}</span>
               </label>
             ))}
           </div>
@@ -103,11 +103,11 @@ export function OfficeGeneralSettings() {
         <div className="grid gap-2 md:grid-cols-2">
         {([
           ["Facebook Page", "facebook"],
-          ["Pinterest Page", "pinterest"],
           ["Twitter Profile", "twitter"],
           ["Instagram Profile", "instagram"],
           ["Youtube Profile", "youtube"],
           ["LinkedIn Profile", "linkedin"],
+          ["Pinterest Page", "pinterest"],
           ["Google Place", "googlePlace"],
         ] as const).map(([label, key]) => (
           <Field key={key} label={label}><span className="flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded bg-[#e7f4f8] text-[11px] text-[#1c93b5]" aria-hidden>{label.slice(0, 1)}</span><input className={inputCls} value={form[key]} onChange={(event) => set(key, event.target.value)} /></span></Field>
@@ -117,8 +117,12 @@ export function OfficeGeneralSettings() {
       <Box title="Property Alerts" onUpdate={() => void save()}>
         <Field label="Custom Body Text"><textarea className="h-20 w-full border border-[#ccc] p-2" value={form.propertyAlertBody} onChange={(event) => set("propertyAlertBody", event.target.value)} /></Field>
       </Box>
-      <Box title="Enable mailer campaigns" onUpdate={() => void save()}>
-        <label className="mb-2 block"><input type="checkbox" checked={form.mailerCampaigns} onChange={(event) => set("mailerCampaigns", event.target.checked)} /> Turn on Corefact for your site. This will just enable access to CINC Mailer Store campaigns.</label>
+      <Box title="Mailer Campaigns" onUpdate={() => void save()}>
+        <p className="mb-2 font-semibold">Enable mailer campaigns</p>
+        <label className="mb-2 flex items-center gap-3">
+          <Toggle on={form.mailerCampaigns} label="Enable mailer campaigns" onClick={() => set("mailerCampaigns", !form.mailerCampaigns)} />
+          <span>Turn on Corefact for your site. This will just enable access to CINC Mailer Store campaigns.</span>
+        </label>
       </Box>
       <Box title="Routing Settings" onUpdate={() => void save()}>
         <label className="mb-3 flex items-center gap-3">
@@ -139,7 +143,7 @@ export function OfficeGeneralSettings() {
       </Box>
       <Box title="AI & SEO">
         <p className="mb-2 text-[13px] text-[#555]">Manage AI discoverability and SEO settings for your consumer site.</p>
-        <a className="text-[#1c93b5] underline" href="https://support.cincpro.com" target="_blank" rel="noreferrer" onClick={() => setSeo(true)}>Open AI & SEO Settings</a>
+        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setSeo(true)}>Open AI & SEO Settings</button>
         {seo ? (
           <textarea className="mt-2 h-20 w-full border border-[#ccc] p-2" placeholder="AI and SEO notes" value={form.aiSeoNotes} onChange={(event) => set("aiSeoNotes", event.target.value)} />
         ) : null}
@@ -159,9 +163,9 @@ function Box({ title, onUpdate, children }: { title: string; onUpdate?: () => vo
     </section>
   );
 }
-function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+function Toggle({ on, label, onClick, disabled }: { on: boolean; label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onClick} className={`relative h-6 w-11 shrink-0 rounded-full ${on ? "bg-[#2e9e5b]" : "bg-[#c5c5c5]"}`}>
+    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className={`relative h-6 w-11 shrink-0 rounded-full disabled:cursor-not-allowed ${on ? "bg-[#2e9e5b]" : "bg-[#c5c5c5]"}`}>
       <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow ${on ? "left-5" : "left-0.5"}`} />
     </button>
   );
