@@ -127,11 +127,11 @@ export function RoutingPanel({ users }: { users: (OfficeProfile & { routingHidde
             <table className="mt-1 w-full text-left text-[12px]">
               <thead><tr>{["AGENT", "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE"].map((column) => <th key={column} className="border-b border-[#eee] py-2">{column}</th>)}</tr></thead>
               <tbody>
-                {roster.filter((user) => user.role === "agent" || user.role === "broker").map((user) => {
+                {roster.filter((user) => user.role === "agent" || user.role === "broker" || user.role === "admin").map((user) => {
                   const row = weights[user.id] || { weight: "17", min: "0", max: "999999999" };
                   return (
                     <tr key={user.id} className="border-b border-[#f3f3f3]">
-                      <td className="py-2"><div>{user.name}</div><div className="text-[11px] text-[#888]">{user.role === "broker" ? "Broker" : "Agent"}</div></td>
+                      <td className="py-2"><div>{user.name}</div><div className="text-[11px] text-[#888]">{user.role === "broker" || user.role === "admin" ? "Broker" : "Agent"}</div></td>
                       <td>{user.active ? "YES" : "NO"}</td>
                       <td>{row.weight}</td>
                       <td>$0</td>
@@ -141,7 +141,7 @@ export function RoutingPanel({ users }: { users: (OfficeProfile & { routingHidde
                 })}
               </tbody>
             </table>
-            {!roster.some((user) => user.role === "agent" || user.role === "broker") ? <p className="text-[12px] text-[#888]">No listing agents on this office.</p> : null}
+            {!roster.some((user) => user.role === "agent" || user.role === "broker" || user.role === "admin") ? <p className="text-[12px] text-[#888]">No listing agents on this office.</p> : null}
           </div>
         </div>
       ) : null}
