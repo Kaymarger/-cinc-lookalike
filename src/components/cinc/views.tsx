@@ -2990,8 +2990,17 @@ export function MarketingView() {
     void fetch("/api/office/marketing?latest=1", { cache: "no-store" }).then(async (response) => {
       const data = await response.json().catch(() => null);
       if (data?.ok && data.month) {
-        setYear(data.year);
-        setMonth(data.month - 1);
+        let yearValue = data.year;
+        let monthValue = data.month;
+        if (!(data.searchBudget > 0) && monthValue === 12) {
+          const previous = await fetch(`/api/office/marketing?year=${yearValue}&month=11`, { cache: "no-store" }).then((response) => response.json()).catch(() => null);
+          if (previous?.ok) {
+            yearValue = previous.year || yearValue;
+            monthValue = 11;
+          }
+        }
+        setYear(yearValue);
+        setMonth(monthValue - 1);
       }
       setMonthReady(true);
     }).catch(() => setMonthReady(true));
@@ -3048,7 +3057,8 @@ export function MarketingView() {
   })();
   const listedLeads = (areaRows.length ? areaRows : officeAreas).reduce((sum, row) => sum + row.leads, 0);
   const otherLeads = Math.max(0, (listed.length ? report.totalLeads : monthLeads.length) - listedLeads);
-  const areaTotal = listed.length ? report.totalLeads : monthLeads.length;
+  const shownAreas = areaRows.length ? areaRows : officeAreas;
+  const areaTotal = Math.max(listed.length ? report.totalLeads : monthLeads.length, shownAreas.reduce((sum, row) => sum + row.leads, 0));
   function exportCsv() {
     const lines = ["LOCATION,LEADS,COST PER LEAD", ...areaRows.map((row) => `${row.location},${row.leads},${row.cost ?? ""}`), `Total,${areaTotal},`];
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
@@ -3113,7 +3123,7 @@ export function MarketingView() {
         <table className="w-full min-w-0 border border-[#e5e5e5] bg-white text-left text-[13px]">
           <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>Cost per lead</th></tr></thead>
           <tbody>
-            {(areaRows.length ? areaRows : officeAreas).length ? (areaRows.length ? areaRows : officeAreas).map((row) => {
+            {shownAreas.length ? shownAreas.map((row) => {
               const cost = areaTotal > 0 && displaySearch > 0 ? Math.round(displaySearch / areaTotal) : 0;
               const pct = areaTotal ? Math.round((row.leads / areaTotal) * 100) : 0;
               return <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads} ({pct}%)</td><td>${cost.toLocaleString("en-CA")}</td></tr>;
