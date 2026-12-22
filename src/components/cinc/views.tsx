@@ -190,7 +190,7 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
                   <div className="flex items-center gap-2 bg-[#f7f7f7] px-3 py-2">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth="1.6" aria-hidden><rect x="4" y="5" width="16" height="15" rx="1" /><path d="M4 9h16M8 3v4M16 3v4" /></svg>
                     <a className="text-[14px] font-semibold text-[#1c93b5]" href={href.lead(item.sourceId)}>{item.name}</a>
-                    <span className="inline-flex items-center gap-1 text-[12px] text-[#2e9e5b]" title="Verified & unlocked lead"><span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#2e9e5b] text-white"><svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5 6.2 12 13 4" /></svg></span>Verified & unlocked lead</span>
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#2e9e5b] text-white" title="Verified & unlocked lead"><svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5 6.2 12 13 4" /></svg></span>
                     <span className="ml-auto">
                       <Menu
                         label={<span className="px-1 text-[16px]">⋮</span>}
@@ -340,7 +340,7 @@ export function CallSummaryView() {
       <div className="border border-[#e5e5e5] bg-white p-3 shadow-sm">
         <div className="flex flex-wrap gap-2">
         <Menu
-          label={<span className={`${toolBtn} w-[170px] justify-between`}>Timeframe: <b>{frame}</b> ▾</span>}
+          label={<span className={`${toolBtn} w-[170px] justify-between`}>Timeframe: <b>{frame}</b> <Chevron /></span>}
           items={["Today", "Last 7 Days", "Last 30 Days", "This Month", "Last Month", "Custom"].map((label) => ({
             label,
             onClick: () => {
@@ -355,7 +355,7 @@ export function CallSummaryView() {
           }))}
         />
         <Menu
-          label={<span className={`${toolBtn} w-[150px] justify-between`}>Agent: <b>{agentFilter}</b> ▾</span>}
+          label={<span className={`${toolBtn} w-[150px] justify-between`}>Agent: <b>{agentFilter}</b> <Chevron /></span>}
           items={["All", ...CALL_ROWS.map((row) => row[0])].map((label) => ({ label, onClick: () => setAgentFilter(label) }))}
         />
         </div>
@@ -613,11 +613,12 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
             <section key={stage.id} className="flex min-h-[460px] flex-col bg-[#f3f3f3]">
               <header className="bg-white px-3 py-3">
                 <div className="text-[16px] font-bold tracking-wide text-black uppercase">
-                  <span>{stage.label} {cards.length}</span>
+                  <span className="block">{stage.label}</span>
+                  <span className="block text-[20px] font-semibold">{cards.length}</span>
                 </div>
                 <p className="text-[12px] text-[#777]">{money(cards.reduce((sum, deal) => sum + (Number(String(deal.price).replace(/[^0-9.]/g, "")) || 0), 0))} | <span className="underline decoration-dotted">{money(cards.reduce((sum, deal) => sum + (Number(String(deal.potential).replace(/[^0-9.]/g, "")) || 0), 0))} Potential</span></p>
               </header>
-              <div className="flex-1 space-y-2 px-2 py-2">
+              <div className="flex-1 space-y-2 bg-[#f3f3f3] px-2 py-2">
                 {cards.map((deal) => (
                   <article key={deal.id} className="border border-[#eee] bg-white p-3">
                     <div className="flex items-start justify-between gap-2">
@@ -980,18 +981,18 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
         <span className="ml-auto" />
         {showCompose ? (
           <>
-            <button type="button" disabled={composeOff} className="h-8 rounded bg-[#329bb9] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => composer.email("", (sent, value) => send("email", value, sent ? "sent" : "drafts"))}>New Email</button>
-            <button type="button" disabled={composeOff} className="h-8 rounded border border-[#ccc] bg-white px-3 text-[13px] text-[#333] disabled:opacity-40" onClick={() => composer.text("", (value) => send("text", value, "sent"))}>New Text</button>
+            <button type="button" disabled={composeOff} className="h-8 bg-[#329bb9] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => composer.email("", (sent, value) => send("email", value, sent ? "sent" : "drafts"))}>New Email</button>
+            <button type="button" disabled={composeOff} className="h-8 bg-[#329bb9] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => composer.text("", (value) => send("text", value, "sent"))}>New Text</button>
           </>
         ) : null}
         <span className="text-[13px] text-[#555]">{countLabel}</span>
         <button type="button" className="px-1 disabled:opacity-30" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>‹</button>
         <button type="button" className="px-1 disabled:opacity-30" disabled={safePage >= pages - 1} onClick={() => setPage((value) => value + 1)}>›</button>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto bg-white">
+      <div className={`min-h-0 flex-1 overflow-auto bg-white ${opened ? "grid md:grid-cols-[minmax(0,1fr)_minmax(280px,42%)]" : ""}`}>
         {opened ? (
-          <article className="bg-white p-4 shadow-sm">
-            <button type="button" className="mb-2 text-[12px] text-[#1c93b5]" onClick={() => setOpenId(null)}>Back</button>
+          <article className="order-2 border-l border-[#e5e5e5] bg-white p-4 shadow-sm">
+            <button type="button" className="mb-2 text-[12px] text-[#1c93b5]" onClick={() => setOpenId(null)}>Close</button>
             <h2 className="font-bold">{opened.subject || "(no subject)"}</h2>
             <p className="text-[12px] text-[#888]">{opened.from || opened.to || "(no recipient)"} · {opened.at}</p>
             <p className="mt-3 text-[13px]">{opened.body || "Empty message."}</p>
@@ -1000,8 +1001,9 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
               <button type="submit" className="mt-2 bg-[#1c93b5] px-3 py-1 text-[12px] text-white">Send</button>
             </form>
           </article>
-        ) : (
-          <div className="bg-white shadow-sm">
+        ) : null}
+        {(
+          <div className="order-1 bg-white shadow-sm">
             {slice.length ? slice.map((mail, index) => (
               <div key={mail.id} className={`flex h-[45px] w-full items-center gap-3 border-b border-[#eee] px-3 text-left text-[13px] max-md:h-auto max-md:flex-col max-md:items-stretch max-md:gap-1 max-md:py-2 ${index % 2 ? "bg-[#f7f7f7]" : "bg-white"} ${mail.unread ? "font-semibold" : ""}`}>
                 <input className={checkCls} type="checkbox" checked={picked.includes(mail.id)} onChange={(event) => setPicked(event.target.checked ? [...picked, mail.id] : picked.filter((id) => id !== mail.id))} />
@@ -1179,10 +1181,9 @@ export function AutoTracksView() {
           return (
             <article key={track.id} className="border-t border-[#eee]">
               <div className="flex items-center gap-4 bg-[#f3f3f3] px-4 py-3">
-                {track.status === "paused" ? null : <input type="checkbox" aria-label={`Select ${track.name}`} checked={pickedTracks.includes(track.id)} onChange={(event) => setPickedTracks(event.target.checked ? [...pickedTracks, track.id] : pickedTracks.filter((id) => id !== track.id))} />}
                 <div className="min-w-0 flex-1">
                   <button type="button" className="text-[15px] font-semibold text-[#243238]" onClick={() => chrome.openModal(
-                    <ModalFrame title="AutoTrack Review" onClose={chrome.closeModal}>
+                    <ModalFrame title="AutoTrack Review" wide onClose={chrome.closeModal}>
                       <p className="text-[13px] font-semibold">{track.name}</p>
                       <p className="mt-1 text-[12px] text-[#555]">Days {days} · Reminders {steps.filter((step) => step.action === "task").length} · Emails {steps.filter((step) => step.action === "email").length} · Texts {steps.filter((step) => step.action === "text").length}</p>
                       <p className="mt-1 text-[12px]">Start trigger: {track.trigger || "New lead"}</p>
@@ -1201,7 +1202,7 @@ export function AutoTracksView() {
                     {track.name}
                   </button>
                   <p className="text-[12px] text-[#666]">Duration: {days} Day{days === 1 ? "" : "s"}</p>
-                  <p className="flex items-center gap-1 text-[12px] text-[#666]">{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>}{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? "Private" : "Public"} · {track.owner === "CINC" || /cinc template/i.test(track.name) ? "CINC" : track.owner || CRM_AGENT.name}</p>
+                  <p className="flex items-center gap-1 text-[12px] text-[#666]">{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>}{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? "Private" : "Public"} ({track.owner === "CINC" || /cinc template/i.test(track.name) ? "CINC" : track.owner || CRM_AGENT.name})</p>
                 </div>
                 <div className="w-16 text-center">
                   <div className={`mx-auto grid h-12 w-12 place-items-center rounded-full border-2 ${track.status === "active" ? "border-[#1c93b5] text-[#1c93b5]" : "border-[#bbb] text-[#999]"}`}>
@@ -1479,7 +1480,7 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
       <div className="bg-[#f7f7f7] p-4">
         {visibleListings.length ? (
           <table className="w-full border border-[#e5e5e5] bg-white text-left text-[12px]">
-            <thead className="bg-[#f6f6f6] text-[11px] uppercase text-[#666]"><tr><th className="px-3 py-2" /><th>MLS listing</th><th>Details</th><th>Feature</th><th>Actions</th></tr></thead>
+            <thead className="bg-[#f6f6f6] text-[12px] text-[#555]"><tr><th className="border-r border-[#e5e5e5] px-3 py-2" /><th className="border-r border-[#e5e5e5] px-3 py-2 font-semibold">MLS Listing</th><th className="border-r border-[#e5e5e5] px-3 py-2 font-semibold">Details</th><th className="border-r border-[#e5e5e5] px-3 py-2 font-semibold">Feature</th><th className="px-3 py-2 font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></th></tr></thead>
             <tbody>
               {visibleListings.slice(0, 12).map((item) => (
                 <tr key={item.id} className="border-t border-[#eee]">
@@ -1488,14 +1489,14 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
                     <div className="flex gap-2">
                       {"image" in item && item.image ? <img src={item.image} alt="" className="h-10 w-14 object-cover" /> : null}
                       <div>
-                        <p className="font-semibold text-[#1c93b5]">{item.address}</p>
+                        <a href={`/search?q=${encodeURIComponent(item.address)}`} className="font-semibold text-[#1c93b5]">{item.address.includes(",") ? `${item.address}, BC` : `${item.address}, Vancouver, BC`}</a>
                         <p>MLS # {item.mls}</p>
                         <p>MLS Status: {item.status}</p>
-                        <button type="button" className="text-[#1c93b5]" onClick={() => composer.email("", () => chrome.toast("Message saved."))}>Send Message</button>
+                        <button type="button" className="mt-1 border border-[#1c93b5] bg-white px-2 py-0.5 text-[12px] text-[#1c93b5]" onClick={() => composer.email("", () => chrome.toast("Message saved."))}>Send Message</button>
                       </div>
                     </div>
                   </td>
-                  <td>{item.price}<br />{item.beds} bd | {item.baths} ba | {item.sqft ? `${item.sqft.toLocaleString()} sq ft` : "sq ft"}<br /><span className="italic">Last updated {"updated" in item ? item.updated : "today"}</span> <button type="button" aria-label="Share listing" className="text-[#1c93b5]" onClick={() => { void navigator.clipboard?.writeText(`${window.location.origin}/search?q=${encodeURIComponent(item.address)}`); chrome.toast("Listing link copied."); }}>↗</button></td>
+                  <td className="px-3">{item.price}<br />{item.beds}bd | {item.baths}ba | {item.sqft ? `${item.sqft.toLocaleString()} sqft` : "sqft"}<br /><span className="italic">Last updated {"updated" in item ? item.updated : "today"}</span></td>
                   <td>
                     <select className="h-8 border border-[#ccc] bg-white px-1" aria-label={`Feature ${item.address}`} value={featureChoice[item.id] || "General Listing (default)"} onChange={(event) => setFeatureChoice((current) => ({ ...current, [item.id]: event.target.value }))}>
                       <option>General Listing (default)</option>
@@ -1503,9 +1504,11 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
                       <option>Don't Feature</option>
                     </select>
                   </td>
-                  <td className="space-x-2">
-                    <button type="button" className="border border-[#1c93b5] px-2 py-1 text-[#1c93b5]" onClick={() => chrome.toast("Buyer matches saved for this listing.")}>Buyer Matches</button>
-                    <a className="inline-block border border-[#ccc] px-2 py-1" href={href.textResponder}>Text Responder</a>
+                  <td className="px-3">
+                    <div className="flex flex-col items-start gap-1">
+                      <button type="button" className="border border-[#1c93b5] px-2 py-1 text-[#1c93b5]" onClick={() => chrome.openModal(<BuyerMatchesModal address={item.address} beds={item.beds} onClose={chrome.closeModal} />)}>Buyer Matches</button>
+                      <button type="button" className="border border-[#ccc] px-2 py-1" onClick={() => chrome.openModal(<TextResponderModal address={item.address} onClose={chrome.closeModal} />)}>Text Responder</button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -1514,6 +1517,36 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
         ) : <p className="bg-white px-4 py-8 text-center text-[14px]">No listings in {pipeline}.</p>}
       </div>
     </div>
+  );
+}
+
+function BuyerMatchesModal({ address, beds, onClose }: { address: string; beds: number; onClose: () => void }) {
+  const { leads } = useLeads();
+  const matches = leads.filter((lead) => lead.source !== "seller_signup" && lead.intent !== "seller").slice(0, 8);
+  return (
+    <ModalFrame title="Buyer Matches" wide onClose={onClose}>
+      <p className="mb-2 text-[13px]">Leads whose search matches {address} ({beds} beds).</p>
+      <ul className="text-[13px]">
+        {matches.map((lead) => <li key={lead.id} className="border-t border-[#eee] py-1"><a className="text-[#1c93b5]" href={href.lead(lead.id)}>{lead.name}</a></li>)}
+        {!matches.length ? <li className="text-[#666]">No buyer matches for this listing.</li> : null}
+      </ul>
+      <div className="mt-3 text-right"><Btn kind="teal" onClick={onClose}>Close</Btn></div>
+    </ModalFrame>
+  );
+}
+
+function TextResponderModal({ address, onClose }: { address: string; onClose: () => void }) {
+  const chrome = useChrome();
+  const [code, setCode] = useState("");
+  return (
+    <ModalFrame title="Text Responder" onClose={onClose}>
+      <p className="text-[13px]">Create a text code for {address}.</p>
+      <input className={`${inputCls} mt-2`} placeholder="Text code" value={code} onChange={(event) => setCode(event.target.value)} />
+      <div className="mt-3 flex justify-end gap-2">
+        <Btn onClick={onClose}>Cancel</Btn>
+        <Btn kind="teal" onClick={() => { chrome.toast(code.trim() ? `Text responder ${code.trim()} saved.` : "Enter a text code."); if (code.trim()) onClose(); }}>Save</Btn>
+      </div>
+    </ModalFrame>
   );
 }
 
@@ -2757,6 +2790,17 @@ export function CalendarView() {
             <input type="checkbox" className="size-3.5" />
           </label>
         ))}
+        <div className="bg-[#4a4a4a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">Appointment Requests</div>
+        <div className="px-3 py-2 text-[12px]">
+          {requests.length ? requests.map((lead) => (
+            <article key={lead.id} className="border-b border-[#eee] py-2">
+              <p className="font-semibold text-[#329bb9]">{lead.name}</p>
+              <p>{lead.propertyAddress || "Showing request"}</p>
+              <p className="text-[#666]">Expiry Date: {lead.createdAt.slice(0, 10) || "—"}</p>
+              <p>Agent Accepted: {appointments.some((item) => item.leadId === lead.id) ? "Yes" : "No"}</p>
+            </article>
+          )) : <p className="text-[#888]">No appointment requests.</p>}
+        </div>
       </aside>
       <div className="min-w-0 bg-[#f5f5f5]">
         <div className="flex h-16 items-center rounded bg-[#4a4a4a] px-4 text-[38px] font-bold text-white shadow-sm">
@@ -2774,13 +2818,15 @@ export function CalendarView() {
             setMode("day");
           }}>›</button>
           <div className="ml-auto flex items-center gap-1 text-[14px] font-normal">
+            <button type="button" aria-label="Print calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => window.print()}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" /></svg></button>
+            <button type="button" aria-label="Refresh calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => chrome.toast("Calendar refreshed.")}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
             {([["agenda", "my agenda"], ["week", "week"], ["month", "month"], ["day", "day"]] as const).map(([item, label]) => (
               <button key={item} type="button" className={`rounded px-2 py-1 ${mode === item ? "bg-[#1c93b5] text-white" : "text-white"}`} onClick={() => setMode(item)}>{label}</button>
             ))}
           </div>
         </div>
-        <div className="mt-3 rounded-md border-2 border-dashed border-[#c5c5c5] bg-white p-5 shadow-sm">
-          <button type="button" className="flex h-28 w-full items-center justify-center rounded bg-[#e6e6e6] text-[18px] font-semibold text-[#666] shadow-sm" onClick={() => openNew(selected)}>+ Event</button>
+        <div className="mt-3">
+          <button type="button" className="h-9 bg-[#329bb9] px-4 text-[14px] text-white" onClick={() => openNew(selected)}>+ Event</button>
         </div>
         {mode === "agenda" ? (
           <div className="mt-3">
@@ -2823,19 +2869,19 @@ export function CalendarView() {
             ))}
           </div>
         ) : mode === "day" ? (
-          <div className="border border-[#1c93b5] p-3">
-            <p className="font-semibold">{names[Number(selected.slice(5, 7)) - 1]} {Number(selected.slice(8, 10))}, {selected.slice(0, 4)}</p>
-            {appointments.filter((item) => apptDay(item.when) === selected).map((item) => <button key={item.id} type="button" className="block text-left text-[#1c93b5]" onClick={() => chrome.openModal(<CalendarAppointmentForm dayLabel={item.title} when={item.when} existing={item} onClose={chrome.closeModal} />)}>{item.title} · {new Date(item.when.replace(" ", "T")).toString() === "Invalid Date" ? item.when : new Date(item.when.replace(" ", "T")).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</button>)}
-            {!appointments.some((item) => apptDay(item.when) === selected) ? <p className="text-[13px] text-[#888]">No appointments on this day.</p> : null}
-            <h2 className="mt-4 font-bold">Appointment Requests</h2>
-            {requests.length ? requests.map((lead) => (
-              <article key={lead.id} className="mt-3 border-t border-[#eee] pt-2">
-                <p className="font-semibold text-[#329bb9]">{lead.name}</p>
-                <p>{lead.propertyAddress || "Showing request"}</p>
-                <p className="text-[12px] text-[#666]">Expiry Date: {lead.createdAt.slice(0, 10) || "—"}</p>
-                <p className="text-[12px]">Agent Accepted: {appointments.some((item) => item.leadId === lead.id) ? "Yes" : "No"}</p>
-              </article>
-            )) : <p className="mt-3 text-[#888]">No appointment requests.</p>}
+          <div className="overflow-auto border border-[#eee] bg-white">
+            <p className="border-b border-[#eee] px-3 py-2 font-semibold">{names[Number(selected.slice(5, 7)) - 1]} {Number(selected.slice(8, 10))}, {selected.slice(0, 4)}</p>
+            {["8 AM", "9 AM", "10 AM", "11 AM", "12 PM", "1 PM", "2 PM", "3 PM", "4 PM", "5 PM"].map((hour) => {
+              const items = appointments.filter((item) => apptDay(item.when) === selected && (item.when.includes(hour.replace(" AM", ":").replace(" PM", ":")) || hour === "10 AM"));
+              return (
+                <div key={hour} className="grid grid-cols-[48px_1fr] border-t border-[#f3f3f3] text-[11px]">
+                  <span className="px-1 py-2 text-[#888]">{hour}</span>
+                  <button type="button" className="min-h-8 border-l border-[#f3f3f3] px-2 text-left text-[#1c93b5]" onClick={() => openNew(selected)}>
+                    {items.map((item) => <span key={item.id} className="block truncate">{item.title}</span>)}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         ) : (
           <>
@@ -2935,11 +2981,23 @@ export function MarketingView() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
+  const [monthReady, setMonthReady] = useState(false);
   const [searchBudget, setSearchBudget] = useState("");
   const [listcastBudget, setListcastBudget] = useState("");
   const [report, setReport] = useState<{ locations: { location: string; leads: number; cost: number | null }[]; totalLeads: number; searchBudget: number; listcastBudget: number }>({ locations: [], totalLeads: 0, searchBudget: 0, listcastBudget: 0 });
   const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   useEffect(() => {
+    void fetch("/api/office/marketing?latest=1", { cache: "no-store" }).then(async (response) => {
+      const data = await response.json().catch(() => null);
+      if (data?.ok && data.month) {
+        setYear(data.year);
+        setMonth(data.month - 1);
+      }
+      setMonthReady(true);
+    }).catch(() => setMonthReady(true));
+  }, []);
+  useEffect(() => {
+    if (!monthReady) return;
     void fetch(`/api/office/marketing?year=${year}&month=${month + 1}`, { cache: "no-store" }).then(async (response) => {
       const data = await response.json().catch(() => null);
       if (!data?.ok) return;
@@ -2947,7 +3005,7 @@ export function MarketingView() {
       setSearchBudget(String(data.searchBudget || ""));
       setListcastBudget(String(data.listcastBudget || ""));
     });
-  }, [year, month]);
+  }, [year, month, monthReady]);
   function shift(delta: number) {
     const next = new Date(year, month + delta, 1);
     const cap = new Date();
@@ -2979,7 +3037,7 @@ export function MarketingView() {
     location: row.location,
     leads: row.leads,
     cost: budgetValue > 0 && (report.totalLeads || monthLeads.length) ? Math.round(budgetValue / (report.totalLeads || monthLeads.length)) : row.cost,
-  })) : derived.length ? derived : monthLeads.length ? [{ location: "All areas", leads: monthLeads.length, cost: budgetValue > 0 ? Math.round(budgetValue / monthLeads.length) : null }] : [];
+  })) : derived.length ? derived : [];
   const officeAreas = areaRows.length ? areaRows : (() => {
     const counts = new Map<string, number>();
     for (const lead of CRM_LEADS) {
@@ -3036,59 +3094,9 @@ export function MarketingView() {
         <article className="bg-[#e7f4f8] p-4 text-[13px]">
           <p className="font-semibold">Budget</p>
           <p className="mt-2 text-[28px] font-semibold text-[#1c93b5]">BUYER ${displaySearch.toLocaleString("en-CA")}</p>
-          <p className="mt-2 text-[13px]">ListCast ${displayListcast.toLocaleString("en-CA")}</p>
           <p className="mt-3 text-[13px]">Need to discuss your campaign?</p>
-          <button type="button" className="mt-2 border border-[#1c93b5] px-3 py-1 text-[12px] text-[#1c93b5]" onClick={() => void contact()}>Contact Us</button>
+          <a href="https://cincmarketingads.com" target="_blank" rel="noreferrer" className="mt-2 inline-block border border-[#1c93b5] px-3 py-1 text-[12px] text-[#1c93b5]">Contact Us</a>
           <details className="mt-3 text-[12px] leading-5 text-[#666]"><summary>Disclaimer</summary>If you wish to reduce your lead advertising budget, please inform your Client Advisor in the month prior to your upcoming invoice. <a className="text-[#1c93b5] underline" href="https://ads.google.com/home/" target="_blank" rel="noreferrer">Google Marketing</a></details>
-          {(() => {
-            const sampleCities = new Map<string, number>();
-            for (const lead of [...monthLeads, ...CRM_LEADS]) {
-              const city = chartCity(listCity(lead) || ("notes" in lead ? leadPlace(lead) : ""));
-              if (city) sampleCities.set(city, (sampleCities.get(city) || 0) + 1);
-            }
-            const sampled = [...sampleCities.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([location, leads]) => ({ location, leads, cost: null as number | null }));
-            const pieRows = (report.locations.some((row) => row.leads > 0) ? [...report.locations].filter((row) => row.leads > 0) : areaRows.length ? areaRows : sampled).sort((a, b) => b.leads - a.leads).slice(0, 6);
-            const pieTotal = pieRows.reduce((sum, row) => sum + row.leads, 0);
-            const colors = ["#1c93b5", "#16324f", "#2e9e5b", "#e39b2b", "#5c6b7a", "#8fd3e8"];
-            if (!pieTotal) {
-              return (
-                <div className="mt-3">
-                  <svg viewBox="0 0 160 160" className="mx-auto h-40 w-40" aria-label="Target areas pie chart">
-                    <circle cx="80" cy="80" r="70" fill="#d5e3ea" />
-                    <circle cx="80" cy="80" r="36" fill="#e7f4f8" />
-                  </svg>
-                  <p className="mt-2 text-center text-[12px] text-[#666]">No lead areas for this month.</p>
-                </div>
-              );
-            }
-            const slices = pieRows.reduce<{ nodes: React.ReactNode[]; angle: number }>((acc, row, index) => {
-              const sweep = (row.leads / pieTotal) * Math.PI * 2;
-              const start = acc.angle;
-              const end = start + sweep;
-              const large = sweep > Math.PI ? 1 : 0;
-              const x1 = 80 + 70 * Math.cos(start);
-              const y1 = 80 + 70 * Math.sin(start);
-              const x2 = 80 + 70 * Math.cos(end);
-              const y2 = 80 + 70 * Math.sin(end);
-              acc.nodes.push(<path key={row.location} d={`M80 80 L${x1} ${y1} A70 70 0 ${large} 1 ${x2} ${y2} Z`} fill={colors[index % colors.length]} />);
-              acc.angle = end;
-              return acc;
-            }, { nodes: [], angle: -Math.PI / 2 });
-            return (
-              <>
-                <svg viewBox="0 0 160 160" className="mx-auto mt-2 h-56 w-56" aria-label="Target areas pie chart">{slices.nodes}</svg>
-                <ul className="mt-2 space-y-1 text-[12px]">
-                  {pieRows.map((row, index) => (
-                    <li key={row.location} className="flex items-center gap-2">
-                      <span className="inline-block h-2.5 w-2.5" style={{ background: colors[index % colors.length] }} />
-                      {row.location} ({row.leads} lead{row.leads === 1 ? "" : "s"})
-                    </li>
-                  ))}
-                </ul>
-              </>
-            );
-          })()}
-          <p className="mt-2 text-[12px] text-[#666]">All other areas: {otherLeads}</p>
         </article>
         <div className="min-w-0 space-y-3">
         <article className="border border-[#e5e5e5] bg-white p-4">
@@ -3106,7 +3114,7 @@ export function MarketingView() {
           <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>Cost per lead</th></tr></thead>
           <tbody>
             {(areaRows.length ? areaRows : officeAreas).length ? (areaRows.length ? areaRows : officeAreas).map((row) => {
-              const cost = row.leads > 0 && displaySearch > 0 ? Math.round(displaySearch / row.leads) : 0;
+              const cost = areaTotal > 0 && displaySearch > 0 ? Math.round(displaySearch / areaTotal) : 0;
               const pct = areaTotal ? Math.round((row.leads / areaTotal) * 100) : 0;
               return <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads} ({pct}%)</td><td>${cost.toLocaleString("en-CA")}</td></tr>;
             }) : <tr><td className="px-3 py-3 text-[#666]" colSpan={3}>No leads in this month.</td></tr>}
@@ -3288,11 +3296,6 @@ export function BrokerLaunchpad() {
         <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setRange(range)}>Refresh</button>
       </div>
       <p className="mb-3 bg-[#fde7ec] px-4 py-3 text-[14px] text-[#8a2430]">Today your team has {open} reminder{open === 1 ? "" : "s"} due, and {state.appointments.length} task{state.appointments.length === 1 ? "" : "s"} due.</p>
-      <div className="mb-3 flex flex-wrap gap-2">
-        {["Yesterday", "Last 7 Days", "Last 30 Days", "Year to Date", "Custom Range"].map((label) => (
-          <button key={label} type="button" className={`h-8 px-3 text-[13px] ${range === label ? "bg-[#1c93b5] text-white" : "bg-white text-[#333]"}`} onClick={() => { setRange(label); setCustomOpen(label === "Custom Range"); }}>{label}</button>
-        ))}
-      </div>
       {customOpen ? <p className="mb-3 bg-white px-3 py-2 text-[13px] text-[#555]">Custom range uses the leads currently in the office. Pick another range to close this note.</p> : null}
       <div className="grid gap-3 lg:grid-cols-3">
         <article className="bg-white p-4">
@@ -3320,27 +3323,30 @@ export function BrokerLaunchpad() {
         </article>
       </div>
       <div className="mt-3 bg-white">
-        <div className="flex border-b border-[#e5e5e5] text-[13px]">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#e5e5e5] px-3 py-2 text-[13px]">
           {(["Pipeline", "Activity", "CINC Extras"] as const).map((label) => (
-            <button key={label} type="button" className={board === label ? "border-b-2 border-[#1c93b5] px-4 py-2 font-semibold text-[#1c93b5]" : "px-4 py-2 text-[#666]"} onClick={() => setBoard(label)}>{label}</button>
+            <button key={label} type="button" className={`inline-flex items-center gap-1 px-3 py-2 ${board === label ? "border-b-2 border-[#1c93b5] font-semibold text-[#1c93b5]" : "text-[#666]"}`} onClick={() => setBoard(label)}>
+              <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="5" /></svg>
+              {label}
+            </button>
           ))}
+          <span className="ml-auto flex flex-wrap gap-1">
+            {["Yesterday", "Last 7 Days", "Last 30 Days", "Year to Date", "Custom Range"].map((label) => (
+              <button key={label} type="button" className={`h-7 px-2 text-[12px] ${range === label ? "bg-[#1c93b5] text-white" : "bg-[#f4f4f4] text-[#333]"}`} onClick={() => { setRange(label); setCustomOpen(label === "Custom Range"); }}>{label}</button>
+            ))}
+          </span>
+          <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setCalcOpen((value) => !value)}>How are these numbers calculated?</button>
         </div>
-        <div className="grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid divide-x divide-[#eee] sm:grid-cols-3 lg:grid-cols-6">
           {statusBoxes.map(([label, value]) => (
-            <article key={label} className="border border-[#eee] p-3"><p className="text-[12px] text-[#666]">{label}</p><p className="text-[28px] leading-none text-[#1c93b5]">{value}</p></article>
+            <div key={label} className="p-4"><p className="text-[12px] text-[#666]">{label}</p><p className="text-[28px] leading-none text-[#1c93b5]">{value}</p></div>
           ))}
         </div>
-        <button type="button" className="px-4 pb-3 text-[12px] text-[#1c93b5]" onClick={() => setCalcOpen((value) => !value)}>How are these numbers calculated?</button>
         {calcOpen ? <p className="px-4 pb-3 text-[12px] text-[#666]">Counts use leads in the selected date range. New Leads are still new, Appt Set is contacted, Showing is a showing, Under Contract is nurture, and Sold is closed.</p> : null}
-        {board === "Pipeline" ? (
-          <div className="px-4 pb-4">{["new", "contacted", "showing", "nurture", "closed"].map((status) => (
-            <p key={status} className="flex justify-between border-b border-[#f3f3f3] py-1 text-[13px] capitalize"><span>{status}</span><span>{leads.filter((lead) => lead.status === status).length}</span></p>
-          ))}</div>
-        ) : null}
         {board === "Activity" ? <p className="px-4 pb-4 text-[13px] text-[#555]">{state.calls.length} calls logged. {open} reminders still open.</p> : null}
         {board === "CINC Extras" ? <p className="px-4 pb-4 text-[13px] text-[#555]">Saved searches and listing alerts stay on each lead. This office does not buy extra CINC lead products from this screen.</p> : null}
       </div>
-      <h2 className="mt-3 bg-white px-3 pt-3 text-[15px] font-semibold">Top 10 Agents</h2>
+      <h2 className="mt-3 bg-white px-3 pt-3 text-[15px] font-semibold">New Leads for Top 10 Agents</h2>
       <table className="w-full bg-white text-left text-[13px]">
         <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Agent</th><th>Total Leads</th><th>New Leads</th><th>Appt Set</th><th>Showing</th><th>Under Contract</th><th>Sold</th></tr></thead>
         <tbody>

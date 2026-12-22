@@ -105,48 +105,33 @@ export function SearchSettingsPanel() {
       <h1 className="text-[18px] font-semibold">PDQ Search Settings</h1>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
         <h2 className="mb-2 font-bold">Search Widget</h2>
+        <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide an interactive search widget for your users:</p>
         <textarea readOnly className="h-20 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/search" title="Search homes" style="width:100%;height:640px;border:0"></iframe>`} />
-        <p className="mt-2 text-[12px] text-[#666]">Copy this embed code and paste it into the page where the search widget should appear.</p>
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
         <h2 className="mb-2 font-bold">Home Value Widget</h2>
+        <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide an interactive home value widget for your users:</p>
         <textarea readOnly className="h-20 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/seller/homeestimate/homevaluation" title="Home value" style="width:100%;height:720px;border:0"></iframe>`} />
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
-        <h2 className="mb-3 font-bold">Default Settings</h2>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {([
-            ["Keyword", "keyword"],
-            ["City", "city"],
-            ["Postal Code", "postal"],
-            ["Beds", "beds"],
-            ["Baths", "baths"],
-            ["Min Price", "minPrice"],
-            ["Max Price", "maxPrice"],
-          ] as const).map(([label, key]) => (
-            <label key={key}>{label}<input className={inputCls} value={form[key]} onChange={(event) => set(key, event.target.value)} /></label>
-          ))}
-          <label>PDQ Sort Default
-            <select className={inputCls} value={form.sortBy} onChange={(event) => set("sortBy", event.target.value)}>
-              {[["none", "None"], ["highestprice", "Highest Price"], ["lowestprice", "Lowest Price"], ["latest", "Latest Listings"], ["baths", "Baths"], ["beds", "Beds"], ["newest", "Year Built"]].map(([code, label]) => <option key={code} value={label}>{label} ({code})</option>)}
-            </select>
-          </label>
-        </div>
-        <div className="mt-3 text-right"><Btn kind="blue" onClick={() => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || "Default search settings saved.")); }}>Update</Btn></div>
-      </section>
-      <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
-        <div className="mb-3 flex items-center justify-between"><h2 className="font-bold">Quick Search Settings</h2><Btn kind="blue" onClick={() => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || "Quick search settings saved.")); }}>Update</Btn></div>
+        <h2 className="mb-3 font-bold">PDQ Search Settings</h2>
         <label className="mb-2 block">Default Layout
           <select className={inputCls} value={form.layout} onChange={(event) => set("layout", event.target.value)}>
             <option>List</option>
             <option>Grid</option>
           </select>
         </label>
-        <label className="block">Sort Order Override
+        <label className="mb-2 block">PDQ Sort Default
+          <select className={inputCls} value={form.sortBy} onChange={(event) => set("sortBy", event.target.value)}>
+            {[["none", "None"], ["highestprice", "Highest Price"], ["lowestprice", "Lowest Price"], ["latest", "Latest Listings"], ["baths", "Baths"], ["beds", "Beds"], ["newest", "Year Built"]].map(([code, label]) => <option key={code} value={label}>{label} ({code})</option>)}
+          </select>
+        </label>
+        <label className="block">Sort By
           <select className={inputCls} value={form.sortOverride} onChange={(event) => set("sortOverride", event.target.value)}>
             {["None", "Highest Price", "Lowest Price", "Latest Listings", "Baths", "Beds", "Year Built"].map((option) => <option key={option}>{option}</option>)}
           </select>
         </label>
+        <div className="mt-3 text-right"><Btn kind="blue" onClick={() => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || "Search settings saved.")); }}>Update</Btn></div>
       </section>
       {note ? <p className="text-[13px] text-[#1c93b5]">{note}</p> : null}
     </div>
@@ -187,9 +172,10 @@ export function DialerSettingsPanel() {
       <p className="mt-2">{status}</p>
       <p className="mt-2 text-[13px]">Dialer Account Status: {status.startsWith("Connected") || number ? "ACTIVE" : "NOT CONNECTED"}</p>
       <button type="button" className="mt-2 border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setNote("A number request was saved for the office.")}>Request a number</button>
-      <h2 className="mt-4 font-bold">Agent dialer lines</h2>
+      <h2 className="mt-4 font-bold">Dialer Agent Settings</h2>
+      <p className="mt-1 text-[13px] text-[#555]">Add or remove a dialer for each agent. Agents without a dialer cannot place calls from the office.</p>
       <table className="mt-2 w-full text-left text-[13px]">
-        <thead><tr><th className="py-1">Agent</th><th>Twilio #</th><th>Agent Status</th><th>Remove Phone Number</th><th>Add/Remove Dialer</th></tr></thead>
+        <thead><tr><th className="py-1">Agent Name</th><th>Twilio #</th><th>Agent Status</th><th>Remove Phone Number</th><th>Add or Remove Dialer</th></tr></thead>
         <tbody>
           {lines.map((line) => (
             <tr key={line.id} className="border-t border-[#eee]">
@@ -208,6 +194,8 @@ export function DialerSettingsPanel() {
         </select>
         <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => setLines((current) => [...current, { id: `line-${Date.now()}`, agent, number: number || "778-200-5837" }])}>Add Dialer</button>
       </div>
+      <h2 className="mt-4 font-bold">Dialer Recording Settings</h2>
+      <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={summary} onChange={(event) => setSummary(event.target.checked)} /> Record calls and keep a call summary</label>
       <div className="mt-3 text-right"><Btn kind="blue" onClick={() => { void saveOfficePrefs({ dialerSettings: { agent, summary, number, lines } }).then((error) => setNote(error || "Dialer settings saved.")); }}>Update</Btn></div>
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>
@@ -246,8 +234,8 @@ export function CustomFieldsPanel() {
   return (
     <div className="border border-[#ddd] bg-white p-4 text-[13px]">
       <h1 className="text-[18px] font-semibold">Custom Fields</h1>
-      <p className="mt-2 max-w-2xl text-[#444]">Custom fields appear on each lead. Add the fields your office wants to track, then fill them in from the lead record.</p>
-      <p className="mt-2 max-w-2xl text-[12px] text-[#666]">This site is not designed or intended to collect sensitive confidential customer information. You agree not to use custom fields to collect, store, or transmit social security numbers, government-issued identification numbers, financial account numbers, payment card numbers, health or medical information, or any other sensitive personal information. CINC and this office are not responsible for sensitive information entered into these fields.</p>
+      <p className="mt-2 max-w-2xl text-[#444]">Manage custom fields that are not available by default. Custom fields appear on each lead so your office can track the details that matter to you.</p>
+      <p className="mt-2 max-w-2xl text-[12px] text-[#666]">*This site is not designed or intended to collect sensitive confidential customer information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential customer information or non-public personal information into custom fields.</p>
       <h2 className="mt-4 text-[16px] font-semibold">Add a New Field</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         <input className={`${inputCls} max-w-xs`} placeholder="New Field Name" value={name} onChange={(event) => setName(event.target.value)} />
@@ -392,7 +380,7 @@ export function PageEditor({ page }: { page: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[18px] font-semibold">{title}</h1>
-          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a></p>
+          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a> <button type="button" className="ml-2 inline-flex items-center gap-1 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M3 8.5 6.2 12 13 4" /></svg> Custom Meta Values</button></p>
         </div>
         <div className="flex gap-2">
           <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => {
@@ -403,7 +391,6 @@ export function PageEditor({ page }: { page: string }) {
           <Btn kind="blue" onClick={savePage}>Save Page</Btn>
         </div>
       </div>
-      <button type="button" className="mt-3 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}>Custom Meta Values</button>
       {metaOpen ? (
         <div className="mt-2 max-w-lg space-y-2 border border-[#e5e5e5] p-3">
           <label className="block">Title<input className="mt-1 h-8 w-full border border-[#ccc] px-2" value={metaTitle} onChange={(event) => setMetaTitle(event.target.value)} /></label>
@@ -423,12 +410,12 @@ export function PageEditor({ page }: { page: string }) {
             </div>
             <label className="mt-2 block"><input type="checkbox" checked={section.show} onChange={(event) => setSections((current) => current.map((item) => item.id === section.id ? { ...item, show: event.target.checked } : item))} /> Show Section</label>
             {section.name === "Featured Listings" ? (
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {liveCards.map((card) => (
                   <div key={card.id} className="border border-[#e5e5e5] bg-white">
                     {card.image ? <img src={card.image} alt="" className="h-28 w-full object-cover" /> : <div className="grid h-28 place-items-center bg-[#f4f7f8] text-[12px] text-[#888]">No photo</div>}
                     <div className="p-2">
-                      <p className="font-semibold text-[#243238]">{card.address}</p>
+                      <p className="font-semibold text-[#7ec8de]">{card.address}</p>
                       <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"} | {card.beds} bd | {card.baths} ba</p>
                     </div>
                   </div>
@@ -459,24 +446,12 @@ export function PageEditor({ page }: { page: string }) {
                     }}>Add</button>
                   </div>
                 ) : (
-                  <button type="button" className="mt-2 grid h-16 w-full place-items-center border border-dashed border-[#c8c8c8] text-[13px] text-[#1c93b5]" onClick={() => setAddingArea(true)}>+ Add Neighborhood</button>
+                  <button type="button" className="mt-2 grid h-16 w-full place-items-center border border-dashed border-[#c8c8c8] text-[13px] text-[#1c93b5]" onClick={() => setAddingArea(true)}>Add Neighborhood</button>
                 )}
               </div>
             ) : null}
           </section>
         ))}
-      </div>
-      <div className="mt-4 flex gap-2">
-        <div className="flex items-center gap-2">
-          <input className="h-8 w-48 border border-[#ccc] px-2" value={sectionName} onChange={(event) => setSectionName(event.target.value)} placeholder="New section" />
-          <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => {
-            const name = sectionName.trim();
-            if (!name) return;
-            setSections((current) => [...current, { id: `sec-${Date.now()}`, name, show: true, body: "", agents: [] }]);
-            setSectionName("");
-          }}>+ Add Section</button>
-        </div>
-        <Btn kind="blue" onClick={savePage}>Save Page</Btn>
       </div>
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>

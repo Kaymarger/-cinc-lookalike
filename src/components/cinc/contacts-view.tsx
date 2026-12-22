@@ -45,14 +45,14 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
       <div className="p-6">
         <div className="mb-3 flex items-center gap-2 border-b border-[#333] pb-2">
           <p className="text-[16px] font-bold">Contact List • 0</p>
-          <span className="ml-auto grid h-8 w-8 place-items-center border border-[#ccc]" aria-hidden>⌕</span>
         </div>
         <p className="mt-4 text-[16px] text-[#333]">No contacts found. Contacts are created via the Listings Dashboard.</p>
       </div>
     );
   }
-  const types = [...new Set(vendors.map((vendor) => vendor.type).filter(Boolean))];
-  const shown = vendors.filter((vendor) => (filter !== "Preferred" || vendor.preferred) && (!type || vendor.type === type) && (!query || `${vendor.name} ${vendor.email} ${vendor.company} ${vendor.type}`.toLowerCase().includes(query.toLowerCase())));
+  const types = [...new Set(["Inspector", "Lender", "Title", "Attorney", "Contractor", "Other", ...vendors.map((vendor) => vendor.type).filter(Boolean)])];
+  const needle = (chrome.leadSearch || query).trim().toLowerCase();
+  const shown = vendors.filter((vendor) => (filter !== "Preferred" || vendor.preferred) && (!type || vendor.type === type) && (!needle || `${vendor.name} ${vendor.email} ${vendor.company} ${vendor.type}`.toLowerCase().includes(needle)));
   async function save(vendor: Vendor) {
     setFormError("");
     if (!vendor.type.trim() || !vendor.firstName.trim() || !vendor.lastName.trim() || !vendor.email.trim()) {
@@ -95,15 +95,13 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
     <div className="p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[12px]">
         <h2 className="mr-2 flex items-center gap-2 text-[16px] font-bold">Vendor List <button type="button" aria-label="Vendor settings" className="text-[14px]" onClick={() => chrome.toast("Vendor settings are on this page.")}>⚙</button></h2>
-        <span className="grid h-8 w-8 place-items-center border border-[#ccc]" aria-hidden>⌕</span>
         {["Show All", "Preferred"].map((item) => (
-          <button key={item} type="button" className={`border px-2 py-1 ${filter === item ? "border-[#1c93b5] text-[#1c93b5]" : "border-[#ccc] bg-white"}`} onClick={() => setFilter(item)}>{item}{item === "Preferred" ? " ★" : ""}</button>
+          <button key={item} type="button" className={`border px-2 py-1 ${filter === item ? "border-[#1c93b5] text-[#1c93b5]" : "border-[#ccc] bg-white"}`} onClick={() => setFilter(item)}>{item === "Preferred" ? "★ Preferred" : item}</button>
         ))}
         <select className="h-8 border border-[#ccc] bg-white px-2 text-[13px]" aria-label="Vendor Type" value={type} onChange={(event) => setType(event.target.value)}>
           <option value="">Vendor Type</option>
           {types.map((item) => <option key={item}>{item}</option>)}
         </select>
-        <input className="ml-auto h-8 w-full max-w-sm border border-[#ccc] bg-white px-2 text-[13px]" placeholder="Search" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
       <p className="mb-3 text-[13px] text-[#666]">ALL VENDORS • {shown.length}</p>
       <div className="flex flex-wrap gap-3">

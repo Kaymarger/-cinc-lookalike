@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { isQaTestAgent } from "@/lib/lead-routing-pick";
-import { roleLabel, type OfficeRole } from "@/lib/office-access";
+import { type OfficeRole } from "@/lib/office-access";
 import { useOfficeSession, type OfficeProfile } from "./office-session";
 import { loadOfficePrefs, saveOfficePrefs } from "./office-prefs";
 import { Btn, inputCls } from "./ui";
@@ -75,14 +75,11 @@ export function RoutingPanel({ users }: { users: (OfficeProfile & { routingHidde
   return (
     <section className="mb-4 border border-[#e5e5e5] bg-white p-4">
       <div className="mb-2 flex justify-end"><Btn kind="teal" onClick={() => void updateTable()}>Update</Btn></div>
-      <div className="mb-3 flex gap-4 border-b border-[#e5e5e5] text-[14px]">
-        {(["Basic", "Advanced"] as const).map((label) => (
-          <button key={label} type="button" className={tab === label ? "border-b-2 border-[#1c93b5] pb-2 font-semibold text-[#1c93b5]" : "pb-2 text-[#666]"} onClick={() => setTab(label)}>{label}</button>
-        ))}
-        <button type="button" className="ml-auto pb-2 text-[#1c93b5] underline" onClick={() => setTab("Routing Overview")}>Routing Overview</button>
+      <div className="mb-3 flex justify-end border-b border-[#e5e5e5] text-[14px]">
+        <button type="button" className="pb-2 text-[#1c93b5] underline" onClick={() => setTab(tab === "Routing Overview" ? "Basic" : "Routing Overview")}>Routing Overview</button>
       </div>
-      {tab === "Basic" || tab === "Routing Overview" ? (
-        <div className="grid gap-4 lg:grid-cols-[1fr_220px]">
+      {tab === "Basic" || tab === "Routing Overview" || tab === "Advanced" ? (
+        <div className="space-y-4">
           <table className="w-full text-left text-[12px]">
             <thead><tr>{["AGENT", "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE"].map((column) => <th key={column} className="border-b border-[#eee] py-2">{column}</th>)}</tr></thead>
             <tbody>
@@ -91,7 +88,7 @@ export function RoutingPanel({ users }: { users: (OfficeProfile & { routingHidde
                 const setRow = (key: "weight" | "min" | "max", value: string) => setWeights((current) => ({ ...current, [user.id]: { ...row, [key]: value } }));
                 return (
                   <tr key={user.id} className="border-b border-[#f3f3f3]">
-                    <td className="py-2"><div>{user.name}</div><div className="text-[11px] text-[#888]">{roleLabel(user.role)} · {row.weight}%</div></td>
+                    <td className="py-2"><div>{user.name}</div><div className="text-[11px] text-[#888]">{user.role === "broker" || user.role === "admin" ? "Broker" : "Agent"}</div></td>
                     <td>
                       <select className={inputCls} defaultValue={user.active ? "YES" : "NO"} aria-label={`${user.name} status`}>
                         <option>YES</option>
@@ -108,21 +105,47 @@ export function RoutingPanel({ users }: { users: (OfficeProfile & { routingHidde
           </table>
           <div>
             <h3 className="text-[13px] font-semibold">Loan Officers</h3>
-            <p className="text-[12px] text-[#888]">{roster.filter((user) => user.role === "lender").map((user) => user.name).join(", ") || "No loan officers on this office."}</p>
+            <table className="mt-1 w-full text-left text-[12px]">
+              <thead><tr>{["AGENT", "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE"].map((column) => <th key={column} className="border-b border-[#eee] py-2">{column}</th>)}</tr></thead>
+              <tbody>
+                {roster.filter((user) => user.role === "lender").map((user) => {
+                  const row = weights[user.id] || { weight: "0", min: "0", max: "999999999" };
+                  return (
+                    <tr key={user.id} className="border-b border-[#f3f3f3]">
+                      <td className="py-2"><div>{user.name}</div><div className="text-[11px] text-[#888]">Agent</div></td>
+                      <td>{user.active ? "YES" : "NO"}</td>
+                      <td>{row.weight}</td>
+                      <td>$0</td>
+                      <td>$999,999,999</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {!roster.some((user) => user.role === "lender") ? <p className="text-[12px] text-[#888]">No loan officers on this office.</p> : null}
             <h3 className="mt-3 text-[13px] font-semibold">Listing Agents</h3>
             <table className="mt-1 w-full text-left text-[12px]">
-              <thead><tr><th className="py-1">Agent</th><th>Role</th></tr></thead>
+              <thead><tr>{["AGENT", "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE"].map((column) => <th key={column} className="border-b border-[#eee] py-2">{column}</th>)}</tr></thead>
               <tbody>
-                {roster.filter((user) => user.role === "agent" || user.role === "broker").map((user) => (
-                  <tr key={user.id} className="border-t border-[#eee]"><td className="py-1">{user.name}</td><td>{roleLabel(user.role)}</td></tr>
-                ))}
+                {roster.filter((user) => user.role === "agent" || user.role === "broker").map((user) => {
+                  const row = weights[user.id] || { weight: "17", min: "0", max: "999999999" };
+                  return (
+                    <tr key={user.id} className="border-b border-[#f3f3f3]">
+                      <td className="py-2"><div>{user.name}</div><div className="text-[11px] text-[#888]">{user.role === "broker" ? "Broker" : "Agent"}</div></td>
+                      <td>{user.active ? "YES" : "NO"}</td>
+                      <td>{row.weight}</td>
+                      <td>$0</td>
+                      <td>$999,999,999</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             {!roster.some((user) => user.role === "agent" || user.role === "broker") ? <p className="text-[12px] text-[#888]">No listing agents on this office.</p> : null}
           </div>
         </div>
       ) : null}
-      {tab === "Advanced" ? <div className="mt-3 space-y-2 text-[13px]">
+      {false ? <div className="mt-3 space-y-2 text-[13px]">
         <div className="mb-3 flex flex-wrap gap-3 text-[13px]">
           <label>Routing Overflow <select className={inputCls} defaultValue="Office default"><option>Office default</option><option>Hold</option></select></label>
           <label>Sink or Swim <select className={inputCls} defaultValue="Off"><option>Off</option><option>On</option></select></label>

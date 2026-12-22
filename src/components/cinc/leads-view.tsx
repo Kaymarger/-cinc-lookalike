@@ -1021,7 +1021,7 @@ export function LeadsView({
             checked={slice.length > 0 && slice.every((row) => selected.includes(row.id))}
             onChange={(event) => setSelected(event.target.checked ? slice.map((row) => row.id) : [])}
           />
-          <Menu label={<span className="px-1 text-[9px]">▼</span>} items={[
+          <Menu label={<span className="px-1 text-[9px]"><svg className="h-2.5 w-2.5" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></span>} items={[
             { label: "All on page", onClick: () => setSelected(slice.map((row) => row.id)) },
             { label: "None", onClick: () => setSelected([]) },
           ]} />
@@ -1044,7 +1044,7 @@ export function LeadsView({
         {(
           <>
             <button type="button" className="h-[22px] rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px] text-[#999] disabled:opacity-50" disabled={!dirty} onClick={clearFilters}>Clear All</button>
-            <button type="button" title="Refresh" className="grid h-[22px] w-[22px] place-items-center bg-[#1c93b5] text-[12px] text-white" onClick={() => { setPage(0); chrome.toast("Lead list refreshed."); }}>↻</button>
+            <button type="button" title="Refresh" className="grid h-[22px] w-[22px] place-items-center bg-[#1c93b5] text-[12px] text-white" onClick={() => { setPage(0); chrome.toast("Lead list refreshed."); }}><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
             <Menu
               label={<span className="inline-flex h-[22px] w-[150px] items-center rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">CINC Filter: {cincFilter} ▾</span>}
               footer="Clear"
@@ -1164,7 +1164,7 @@ export function LeadsView({
                       <div className="text-[12px]">
                         {row.phone} <span className={row.phoneValid ? "text-[#2e9e5b]" : "text-[#c9a227]"}><ValidityIcon ok={row.phoneValid} /></span>
                         <Menu
-                          label={<span className="ml-1 text-[10px] text-[#888]">▾</span>}
+                          label={<span className="ml-1 text-[10px] text-[#888]"><svg className="h-2.5 w-2.5" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></span>}
                           items={[
                             { label: "Call Lead", onClick: () => void callLead(row) },
                             { label: "Text Lead", onClick: () => composer.text(row.phone, (value) => sendLead("sms", row, value)) },
@@ -1975,8 +1975,7 @@ function InfoTab({
               {edit ? <input className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /> : <p className="text-[13px]">{key === "timezone" ? (form.timezone === "America/Vancouver" ? "PST" : form.timezone === "America/Edmonton" ? "MST" : form.timezone || "—") : (form[key] || "—")}</p>}
             </div>
           ))}
-          <button type="button" className="mt-2 inline-flex items-center gap-1 bg-[#eee] px-2 py-1 text-[12px] text-[#555]" onClick={onTrash}>🗑 Trash</button>
-          <CustomFieldValues leadId={row.id} editing={edit} />
+          <button type="button" className="mt-2 inline-flex items-center gap-1 bg-[#eee] px-2 py-1 text-[12px] text-[#555]" onClick={onTrash}><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M3 4h10M6 4V3h4v1M5 4l.6 9h4.8L11 4" /></svg> Trash</button>
           <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Secondary Contact</p>
           <p className="mt-1 text-[12px]">{form.email2 || "No secondary contact."}</p>
           <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Custom Fields</p>

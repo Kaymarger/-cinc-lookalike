@@ -75,9 +75,6 @@ const NAV: {
     label: "Website",
     href: "/dashboard/pages/home",
     children: [
-      { label: "Agent Accelerator", href: "", group: true },
-      { label: "My Site", href: "/dashboard/spa#website/pages/home" },
-      { label: "All Sites", href: href.seller },
       { label: "Page Editor", href: "/dashboard/spa#website/pages/home" },
       { label: "Home", href: "/dashboard/spa#website/pages/home" },
       { label: "About", href: "/dashboard/spa#website/pages/about" },
@@ -87,6 +84,9 @@ const NAV: {
       { label: "Seller Suite", href: href.seller },
       { label: "Landing Pages", href: href.landing },
       { label: "Theme Options", href: href.officeTheme },
+      { label: "Agent Accelerator", href: "", group: true },
+      { label: "My Site", href: "/dashboard/spa#website/pages/home" },
+      { label: "All Sites", href: href.seller },
     ],
   },
   {
@@ -364,7 +364,6 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
   const titleRef = useRef<HTMLDivElement>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [leadRequest, setLeadRequest] = useState(false);
   const [leadSearch, setLeadSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchMiss, setSearchMiss] = useState(false);
@@ -411,8 +410,8 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
   const [modal, setModal] = useState<ReactNode>(null);
   const [message, setMessage] = useState<string | null>(null);
   useEffect(() => {
-    if (!searchOpen) setSearchMiss(false);
-  }, [searchOpen]);
+    if (!searchOpen || !leadSearch.trim()) setSearchMiss(false);
+  }, [searchOpen, leadSearch]);
 
   useEffect(() => {
     if (!message) return;
@@ -467,7 +466,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
     [leadSearch, searchOpen, rail],
   );
 
-  const showSearch = route.view === "leads" || route.view === "inbox" || route.view === "autotracks" || route.view === "behavioral" || route.view === "ai" || route.view === "properties" || route.view === "landing";
+  const showSearch = route.view === "leads" || route.view === "inbox" || route.view === "autotracks" || route.view === "behavioral" || route.view === "ai" || route.view === "properties" || route.view === "landing" || route.view === "contacts";
 
   return (
     <ChromeContext.Provider value={api}>
@@ -568,7 +567,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                       const q = leadSearch.trim().toLowerCase();
                       if (!q) return;
                       const digits = q.replace(/\D/g, "");
-                      const match = leads.find((lead) => lead.email.toLowerCase() === q || lead.name.toLowerCase() === q || (digits.length >= 7 && lead.phone.replace(/\D/g, "").includes(digits)));
+                      const match = leads.find((lead) => lead.email.toLowerCase().includes(q) || lead.name.toLowerCase().includes(q) || (digits.length >= 7 && lead.phone.replace(/\D/g, "").includes(digits)));
                       if (!match) {
                         setSearchMiss(true);
                         return;
@@ -592,7 +591,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                   End Become User
                 </button>
               ) : null}
-              <button type="button" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase" onClick={() => setLeadRequest(true)}>Get Leads</button>
+              <a href="https://cincmarketingads.com" target="_blank" rel="noreferrer" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase">Get Leads</a>
               <button type="button" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase" onClick={() => setHelpOpen(true)}>
                 Help
               </button>
@@ -604,21 +603,21 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                 {accountOpen ? (
                   <div className="absolute top-9 right-0 z-40 w-64 border border-[#e5e5e5] bg-white py-1 shadow-md">
                     <p className="border-b border-[#eee] px-3 py-2 text-[13px] font-semibold text-[#243238]">{office.user?.name || "Casey Archibald"} Profile and Settings</p>
-                    <a href={href.publicSite} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><span aria-hidden>⌂</span> Public Website</a>
-                    <a href={href.profile} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><span aria-hidden>⚙</span> Profile & Settings</a>
+                    <a href={href.publicSite} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 7.5 8 3l6 4.5V13H2z" /></svg> Public Website</a>
+                    <a href={href.profile} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="2" /><path d="M8 2v2M8 12v2M2 8h2M12 8h2" /></svg> Profile & Settings</a>
                     <button type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]" onClick={() => { setAccountOpen(false); setMessage("Referrals are saved with the office. Nothing was sent."); }}>Refer CINC</button>
                     <button type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]" onClick={() => { setAccountOpen(false); setMessage("Success stories are saved with the office."); }}>Share a Success Story</button>
-                    <a href={href.integrations} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><span aria-hidden>▣</span> PROLINC Account</a>
-                    <a href={href.officeDialer} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><span aria-hidden>☎</span> Telecom Registration</a>
-                    <details className="px-3 py-2 text-[13px]">
+                    <a href={href.integrations} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="3" y="3" width="10" height="10" /></svg> PROLINC Account</a>
+                    <a href={href.officeDialer} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /></svg> Telecom Registration</a>
+                    <details className="px-3 py-2 text-[13px]" open>
                       <summary className="cursor-pointer">Contact Us</summary>
                       <a className="mt-1 block pl-3 hover:text-[#1c93b5]" href={href.officeBilling}>Tech Support</a>
                       <a className="block pl-3 hover:text-[#1c93b5]" href={href.profile}>Account Manager</a>
                       <a className="block pl-3 hover:text-[#1c93b5]" href={href.officeBilling}>Billing Support</a>
                       <a className="block pl-3 hover:text-[#1c93b5]" href={href.officeBilling}>Renewals/Cancelations</a>
                     </details>
-                    <a href="/terms" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><span aria-hidden>§</span> Terms and Conditions</a>
-                    <a href="/privacy" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><span aria-hidden>⚑</span> Privacy Policy</a>
+                    <a href="/terms" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 2h8v12H4zM6 5h4M6 8h4" /></svg> Terms and Conditions</a>
+                    <a href="/privacy" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2 3 4v4c0 3 2 5 5 6 3-1 5-3 5-6V4z" /></svg> Privacy Policy</a>
                     <form action="/api/agent/logout" method="post">
                       <button type="submit" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]">
                         Sign Out
@@ -642,7 +641,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
           </header>
           <div className="flex min-h-0 flex-1 max-md:overflow-x-hidden">
             <main className="min-w-0 flex-1 overflow-auto px-[30px] py-4 max-md:overflow-x-hidden max-md:px-3">{children}</main>
-            {(rail || route.view === "launchpad") && route.view !== "website" && route.view !== "settings" && route.view !== "seller" && route.view !== "landing" && route.view !== "leadsearch" ? (
+            {(rail || route.view === "launchpad" || route.view === "broker" || route.view === "callsummary" || route.view === "marketing") && route.view !== "website" && route.view !== "settings" && route.view !== "seller" && route.view !== "landing" && route.view !== "leadsearch" ? (
               <aside className="flex w-[220px] shrink-0 flex-col border-l border-[#e5e5e5] bg-[#f4f4f4] max-md:hidden">
                 <div className="border-b-2 border-[#1c93b5] bg-white px-3 py-2 text-[13px] font-semibold text-[#1c93b5]">Activity</div>
                 <div className="flex flex-wrap gap-1 px-2 py-2">
@@ -674,30 +673,16 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
           </div>
         </div>
       </div>
-      {leadRequest ? (
-        <div className="fixed inset-0 z-[80] grid place-items-center bg-black/40 p-4" onMouseDown={() => setLeadRequest(false)}>
-          <form className="w-full max-w-md bg-white p-4 shadow" onMouseDown={(event) => event.stopPropagation()} onSubmit={(event) => { event.preventDefault(); setLeadRequest(false); setMessage("Lead request saved for the office."); }}>
-            <h2 className="mb-3 text-[16px] font-semibold">Request leads</h2>
-            <label className="mb-2 block text-[13px]">Name<input required name="name" className="mt-1 h-8 w-full border border-[#ccc] px-2" /></label>
-            <label className="mb-2 block text-[13px]">Email<input required name="email" type="email" className="mt-1 h-8 w-full border border-[#ccc] px-2" /></label>
-            <label className="mb-2 block text-[13px]">Message<textarea name="message" className="mt-1 h-20 w-full border border-[#ccc] p-2" defaultValue="Please send more buyer leads for Greater Vancouver." /></label>
-            <div className="mt-3 flex justify-end gap-2">
-              <button type="button" className="px-3 py-1 text-[13px]" onClick={() => setLeadRequest(false)}>Cancel</button>
-              <button type="submit" className="bg-[#1c93b5] px-3 py-1 text-[13px] text-white">Send request</button>
-            </div>
-          </form>
-        </div>
-      ) : null}
       {modal}
       {helpOpen ? (
         <div className="fixed inset-0 z-[70]" onMouseDown={() => setHelpOpen(false)}>
           <aside className="absolute top-0 right-0 h-full w-[320px] bg-white shadow-xl" onMouseDown={(event) => event.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-[#eee] bg-white px-4 py-3 text-[#243238]">
+            <div className="flex items-center justify-between bg-[#1c93b5] px-4 py-3 text-white">
               <h2 className="text-[16px] font-semibold">Resource Center</h2>
-              <button type="button" aria-label="Close" className="text-[#333]" onClick={() => setHelpOpen(false)}>×</button>
+              <button type="button" aria-label="Close" className="text-white" onClick={() => setHelpOpen(false)}>×</button>
             </div>
             <a className="flex items-center justify-between border-b border-[#eee] px-4 py-3 hover:bg-[#f6f6f6]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">
-              <span><span className="block text-[14px]">CINC Help Center</span><span className="block text-[12px] text-[#888]">Articles, Videos & webinars</span></span>
+              <span><span className="block text-[14px]">CINC Help Center</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">Articles, Videos & webinars</span></span>
               <span className="text-[#1c93b5]">›</span>
             </a>
             {[
@@ -707,7 +692,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
               ["Upcoming Webinars", "Register Now", "https://support.cincpro.com"],
             ].map(([label, caption, link]) => (
               <a key={label} href={link} target="_blank" rel="noreferrer" className="flex w-full items-center justify-between border-b border-[#eee] px-4 py-3 text-left hover:bg-[#f6f6f6]">
-                <span><span className="block text-[14px]">{label}</span><span className="block text-[12px] text-[#888]">{caption}</span></span>
+                <span><span className="block text-[14px]">{label}</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">{caption}</span></span>
                 <span className="text-[#1c93b5]">›</span>
               </a>
             ))}
