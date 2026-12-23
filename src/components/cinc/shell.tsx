@@ -677,9 +677,9 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
       {helpOpen ? (
         <div className="fixed inset-0 z-[70]" onMouseDown={() => setHelpOpen(false)}>
           <aside className="absolute top-0 right-0 h-full w-[320px] bg-white shadow-xl" onMouseDown={(event) => event.stopPropagation()}>
-            <div className="relative border-b border-[#eee] px-4 py-3">
-              <h2 className="text-center text-[16px] font-semibold text-[#243238]">Resource Center</h2>
-              <button type="button" aria-label="Close" className="absolute top-2 right-3 grid h-7 w-7 place-items-center border border-[#ccc] text-[#333]" onClick={() => setHelpOpen(false)}>×</button>
+            <div className="flex items-center justify-between bg-[#1c93b5] px-4 py-3 text-white">
+              <h2 className="text-[16px] font-semibold">Resource Center</h2>
+              <button type="button" aria-label="Close" className="text-white" onClick={() => setHelpOpen(false)}>×</button>
             </div>
             <a className="flex items-center justify-between border-b border-[#eee] px-4 py-3 hover:bg-[#f6f6f6]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">
               <span><span className="block text-[14px]">CINC Help Center</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">Articles, Videos & webinars</span></span>
