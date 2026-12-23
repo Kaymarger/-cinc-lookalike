@@ -19,9 +19,11 @@ Whether buying, selling, or investing, Casey Archibald is committed to deliverin
 export function AgentProfile({
   showInquiry = true,
   heading = "About",
+  showBio = true,
 }: {
   showInquiry?: boolean;
   heading?: string;
+  showBio?: boolean;
 }) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
@@ -64,9 +66,13 @@ export function AgentProfile({
               </p>
             </div>
           </div>
+          {showBio ? (
           <div className="mt-6 space-y-4 text-[15px] leading-relaxed whitespace-pre-line text-[#555]">
             {BIO}
           </div>
+          ) : (
+          <p className="mt-6 text-[15px] leading-relaxed text-[#555]">Send a message and the office will reply. For listing questions, include the property address.</p>
+          )}
           <p className="mt-6 text-sm text-[#666]">
             Casey Archibald
             <br />
