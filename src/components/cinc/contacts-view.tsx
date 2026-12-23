@@ -44,7 +44,7 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
     return (
       <div className="p-6">
         <div className="mb-3 flex items-center gap-2 border-b border-[#333] pb-2">
-          <p className="text-[16px] font-bold">Contact List • 0</p>
+          <p className="text-[16px] font-bold">ALL CONTACTS • 0</p>
         </div>
         <p className="mt-4 text-[16px] text-[#333]">No contacts found. Contacts are created via the Listings Dashboard.</p>
       </div>
@@ -94,7 +94,7 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
   return (
     <div className="p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[12px]">
-        <h2 className="mr-2 flex items-center gap-2 text-[16px] font-bold">Vendor List <button type="button" aria-label="Vendor settings" className="text-[14px]" onClick={() => chrome.toast("Vendor settings are on this page.")}>⚙</button></h2>
+        <h2 className="mr-2 text-[16px] font-bold">Vendor List</h2>
         {["Show All", "Preferred"].map((item) => (
           <button key={item} type="button" className={`border px-2 py-1 ${filter === item ? "border-[#1c93b5] text-[#1c93b5]" : "border-[#ccc] bg-white"}`} onClick={() => setFilter(item)}>{item === "Preferred" ? "★ Preferred" : item}</button>
         ))}
@@ -103,7 +103,7 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
           {types.map((item) => <option key={item}>{item}</option>)}
         </select>
       </div>
-      <p className="mb-3 text-[13px] text-[#666]">ALL VENDORS • {shown.length}</p>
+      <p className="mb-3 flex items-center text-[13px] text-[#666]">ALL VENDORS • {shown.length}<button type="button" aria-label="Vendor settings" className="ml-auto text-[14px]" onClick={() => chrome.toast("Vendor settings are on this page.")}>⚙</button></p>
       <div className="flex flex-wrap gap-3">
         <button type="button" className="grid h-36 w-full max-w-4xl place-items-center border-2 border-dashed border-[#bbb] text-center text-[#888]" onClick={() => setDraft(blank())}>
           <span className="block text-[13px] font-semibold tracking-wide">ADD VENDOR</span>

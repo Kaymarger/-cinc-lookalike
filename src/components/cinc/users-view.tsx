@@ -248,8 +248,8 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${showDisabled ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setShowDisabled((value) => !value)}>Show Disabled Agents</button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setPond(false); startCreate(); }}>Add Agent</button>
-          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}>Add Pond</button>
+          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setPond(false); startCreate(); }}>+ Add Agent</button>
+          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}>+ Add Pond</button>
         </div>
       </div>
       {dbOff ? (
@@ -303,7 +303,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
               <article key={user.id} className="relative flex items-center justify-between rounded border border-[#e5e5e5] bg-white p-4 text-[14px] max-md:flex-col max-md:items-stretch max-md:gap-3">
                 <div className="flex gap-4">
                   <div className="relative h-28 w-28 shrink-0">
-                    <div className="grid h-28 w-28 place-items-center rounded-full bg-[#329bb9] text-[26px] font-semibold text-white">{user.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}</div>
+                    <div className="grid h-28 w-28 place-items-center rounded-full bg-[#d9d9d9] text-[#888]"><svg className="h-14 w-14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 20c1.2-4 4-6 8-6s6.8 2 8 6" /></svg></div>
                     <img alt="" className="absolute inset-0 h-28 w-28 rounded-full object-cover" src={`/api/office/users/${user.id}/photo`} onError={(event) => { event.currentTarget.style.display = "none"; }} />
                   </div>
                   <div>
@@ -315,7 +315,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
                 <div className="flex w-[150px] shrink-0 flex-col items-stretch gap-2 max-md:w-full">
                   <button type="button" className="border border-[#ccc] bg-white px-2 py-1" onClick={() => office.canManageUsers ? setPermUser(permUser?.id === user.id ? null : user) : setMessage("Only an admin or broker can edit permissions.")}>Edit Permissions</button>
                   {permUser?.id === user.id ? <PermissionsPopover user={user} onClose={() => setPermUser(null)} onSaved={(text) => { setMessage(text); office.refresh(); }} /> : null}
-                  {user.active && user.role !== "isa" ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
+                  {user.active && user.role !== "isa" && user.id !== office.user?.id ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
                   {user.active && user.id !== office.user?.id ? <button type="button" className="bg-[#d9363e] px-2 py-1 text-white" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can disable users."); return; } void fetch(`/api/office/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: false }) }).then(() => load()); }}>Disable</button> : null}
                 </div>
               </article>

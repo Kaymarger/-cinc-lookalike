@@ -25,10 +25,9 @@ export function PropertyCard({
   /** grid = featured/home cards; list = search column (CINC card--property2) */
   layout?: "grid" | "list";
 }) {
-  const bedsLabel =
-    property.beds === 1 ? "1 Bed" : `${property.beds} Beds`;
-  const bathsLabel =
-    property.baths === 1 ? "1 Bath" : `${property.baths} Baths`;
+  const land = /land|lot/i.test(property.propertyType || "");
+  const bedsLabel = land || property.beds <= 0 ? "" : property.beds === 1 ? "1 Bed" : `${property.beds} Beds`;
+  const bathsLabel = land || property.baths <= 0 ? "" : property.baths === 1 ? "1 Bath" : `${property.baths} Baths`;
   const weekend = weekendOpenHouseLabel(property.openHouses);
   const { ready, isCompared } = useCompare();
   const selected = ready && isCompared(property.id);
@@ -108,7 +107,7 @@ export function PropertyCard({
             <div className="h-10 overflow-hidden text-right text-[13px] leading-5 text-[#444]">
               <p className="property-address">{property.sqft > 0 ? formatSqft(property.sqft) : ""}</p>
               <p className="property-bdba">
-                {bedsLabel} | {bathsLabel}
+                {[bedsLabel, bathsLabel].filter(Boolean).join(" | ")}
               </p>
             </div>
           </div>
@@ -135,7 +134,7 @@ export function PropertyCard({
             />
             <div className="min-w-0">
               <p className="h-10 overflow-hidden" style={{ lineHeight: "20px" }}>
-                Listing brokerage: {property.brokerage || "See listing"}
+                Listing brokerage: {property.brokerage || "Listing brokerage unavailable"}
               </p>
               {property.feed === "ddf" ? (
                 <span className="mt-1 block h-7 w-[125px] overflow-hidden">

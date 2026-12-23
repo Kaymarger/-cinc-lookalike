@@ -13,7 +13,7 @@ type Mode = "default" | "fixed" | "round_robin" | "source";
 
 export function RoutingPanel({ users }: { users: (OfficeProfile & { routingHidden?: boolean })[] }) {
   const office = useOfficeSession();
-  const roster: (OfficeProfile & { routingHidden?: boolean })[] = (users.length ? users : office.user ? [{ ...office.user }] : []).filter((user) => user.active && !isQaTestAgent(user));
+  const roster: (OfficeProfile & { routingHidden?: boolean })[] = (users.length ? users : office.user ? [{ ...office.user }] : []).filter((user) => user.active && user.role !== "isa" && !isQaTestAgent(user));
   const eligible = roster.filter((user) => user.active && ROUTABLE.includes(user.role) && !user.routingHidden);
   const [mode, setMode] = useState<Mode>("default");
   const [fixedUserId, setFixedUserId] = useState("");
@@ -106,7 +106,7 @@ export function RoutingPanel({ users }: { users: (OfficeProfile & { routingHidde
           <div>
             <h3 className="text-[13px] font-semibold">Loan Officers</h3>
             <table className="mt-1 w-full text-left text-[12px]">
-              <thead><tr>{["AGENT", "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE"].map((column) => <th key={column} className="border-b border-[#eee] py-2">{column}</th>)}</tr></thead>
+              <thead><tr>{["LOAN OFFICER", "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE"].map((column) => <th key={column} className="border-b border-[#eee] py-2">{column}</th>)}</tr></thead>
               <tbody>
                 {roster.filter((user) => user.role === "lender").map((user) => {
                   const row = weights[user.id] || { weight: "0", min: "0", max: "999999999" };
@@ -125,7 +125,7 @@ export function RoutingPanel({ users }: { users: (OfficeProfile & { routingHidde
             {!roster.some((user) => user.role === "lender") ? <p className="text-[12px] text-[#888]">No loan officers on this office.</p> : null}
             <h3 className="mt-3 text-[13px] font-semibold">Listing Agents</h3>
             <table className="mt-1 w-full text-left text-[12px]">
-              <thead><tr>{["AGENT", "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE"].map((column) => <th key={column} className="border-b border-[#eee] py-2">{column}</th>)}</tr></thead>
+              <thead><tr>{["LISTING AGENT", "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE"].map((column) => <th key={column} className="border-b border-[#eee] py-2">{column}</th>)}</tr></thead>
               <tbody>
                 {roster.filter((user) => user.role === "agent" || user.role === "broker" || user.role === "admin").map((user) => {
                   const row = weights[user.id] || { weight: "17", min: "0", max: "999999999" };

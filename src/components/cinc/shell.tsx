@@ -466,7 +466,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
     [leadSearch, searchOpen, rail],
   );
 
-  const showSearch = route.view === "leads" || route.view === "inbox" || route.view === "autotracks" || route.view === "behavioral" || route.view === "ai" || route.view === "properties" || route.view === "landing" || route.view === "contacts";
+  const showSearch = route.view === "leads" || route.view === "inbox" || route.view === "autotracks" || route.view === "behavioral" || route.view === "ai" || route.view === "properties" || route.view === "landing" || route.view === "contacts" || route.view === "users";
 
   return (
     <ChromeContext.Provider value={api}>
@@ -491,7 +491,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                     </span>
                     <span className="text-[13px]">{item.label}</span>
                   </a>
-                  {active && kids.length ? (
+                  {(active || item.id === "launchpad") && kids.length ? (
                     <div className="border-l border-[#3d5160] bg-[#12161a] py-0.5 ml-6">
                       {kids.map((child) => {
                         if (child.group || !child.href) {
@@ -591,33 +591,33 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                   End Become User
                 </button>
               ) : null}
-              <a href="https://cincmarketingads.com" target="_blank" rel="noreferrer" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase">Get Leads</a>
+              <a href="https://www.cincads.com/" target="_blank" rel="noreferrer" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase">Get Leads</a>
               <button type="button" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase" onClick={() => setHelpOpen(true)}>
                 Help
               </button>
               <div className="relative">
-                <button type="button" className="flex items-center gap-1 text-[11px] font-medium text-[#333]" onClick={() => setAccountOpen((value) => !value)} title="Region">
+                <button type="button" className="flex items-center gap-1 text-[11px] font-medium text-[#333]" onClick={() => setAccountOpen((value) => !value)} title="Canada" aria-label="Canada">
                   <span>CA</span>
-                  <svg width="7" height="5" viewBox="0 0 8 6" aria-hidden><path d="M0 0h8L4 6z" fill="#666" /></svg>
+                  <svg width="8" height="6" viewBox="0 0 8 6" aria-hidden><path d="M0 0h8L4 6z" fill="#666" /></svg>
                 </button>
                 {accountOpen ? (
                   <div className="absolute top-9 right-0 z-40 w-64 border border-[#e5e5e5] bg-white py-1 shadow-md">
                     <p className="border-b border-[#eee] px-3 py-2 text-[13px] font-semibold text-[#243238]">{office.user?.name || "Casey Archibald"} Profile and Settings</p>
                     <a href={href.publicSite} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 7.5 8 3l6 4.5V13H2z" /></svg> Public Website</a>
                     <a href={href.profile} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="2" /><path d="M8 2v2M8 12v2M2 8h2M12 8h2" /></svg> Profile & Settings</a>
-                    <button type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]" onClick={() => { setAccountOpen(false); setMessage("Referrals are saved with the office. Nothing was sent."); }}>Refer CINC</button>
-                    <button type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]" onClick={() => { setAccountOpen(false); setMessage("Success stories are saved with the office."); }}>Share a Success Story</button>
-                    <a href={href.integrations} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="3" y="3" width="10" height="10" /></svg> PROLINC Account</a>
-                    <a href={href.officeDialer} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /></svg> Telecom Registration</a>
-                    <details className="px-3 py-2 text-[13px]" open>
-                      <summary className="cursor-pointer">Contact Us</summary>
-                      <a className="mt-1 block pl-3 hover:text-[#1c93b5]" href={href.officeBilling}>Tech Support</a>
-                      <a className="block pl-3 hover:text-[#1c93b5]" href={href.profile}>Account Manager</a>
-                      <a className="block pl-3 hover:text-[#1c93b5]" href={href.officeBilling}>Billing Support</a>
-                      <a className="block pl-3 hover:text-[#1c93b5]" href={href.officeBilling}>Renewals/Cancelations</a>
+                    <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]" onClick={() => { setAccountOpen(false); setMessage("Referrals are saved with the office. Nothing was sent."); }}><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="6" cy="6" r="2.2" /><path d="M2.5 13c.4-2.2 1.8-3.4 3.5-3.4S9.1 10.8 9.5 13M11 6h3M12.5 4.5v3" /></svg> Refer CINC</button>
+                    <button type="button" className="flex w-full items-center gap-2 border-b border-[#eee] px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]" onClick={() => { setAccountOpen(false); setMessage("Success stories are saved with the office."); }}><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2.2 9.6 6H13l-2.8 2.1L11.2 12 8 9.8 4.8 12l1-3.9L3 6h3.4z" /></svg> Share a Success Story</button>
+                    <a href="https://agentpronto.com" target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="3" y="3" width="10" height="10" /></svg> PROLINC Account</a>
+                    <a href="https://support.cincpro.com" target="_blank" rel="noreferrer" className="flex items-center gap-2 border-b border-[#eee] px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /></svg> Telecom Registration</a>
+                    <details className="border-b border-[#eee] px-3 py-2 text-[13px]" open>
+                      <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">Contact Us <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></summary>
+                      <a className="mt-1 flex items-center justify-between py-1 pl-1 font-semibold hover:text-[#1c93b5]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">Tech Support <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></a>
+                      <a className="flex items-center justify-between py-1 pl-1 font-semibold hover:text-[#1c93b5]" href="mailto:support@cincpro.com">Account Manager <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></a>
+                      <a className="flex items-center justify-between py-1 pl-1 font-semibold hover:text-[#1c93b5]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">Billing Support <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></a>
+                      <a className="flex items-center justify-between py-1 pl-1 font-semibold hover:text-[#1c93b5]" href="https://www.cincpro.com" target="_blank" rel="noreferrer">Renewals/Cancelations <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></a>
                     </details>
-                    <a href="/terms" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 2h8v12H4zM6 5h4M6 8h4" /></svg> Terms and Conditions</a>
-                    <a href="/privacy" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2 3 4v4c0 3 2 5 5 6 3-1 5-3 5-6V4z" /></svg> Privacy Policy</a>
+                    <a href="https://www.cincpro.com/terms" target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 2h8v12H4zM6 5h4M6 8h4" /></svg> Terms and Conditions</a>
+                    <a href="https://www.cincpro.com/privacy" target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2 3 4v4c0 3 2 5 5 6 3-1 5-3 5-6V4z" /></svg> Privacy Policy</a>
                     <form action="/api/agent/logout" method="post">
                       <button type="submit" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]">
                         Sign Out
@@ -677,9 +677,9 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
       {helpOpen ? (
         <div className="fixed inset-0 z-[70]" onMouseDown={() => setHelpOpen(false)}>
           <aside className="absolute top-0 right-0 h-full w-[320px] bg-white shadow-xl" onMouseDown={(event) => event.stopPropagation()}>
-            <div className="flex items-center justify-between bg-[#1c93b5] px-4 py-3 text-white">
-              <h2 className="text-[16px] font-semibold">Resource Center</h2>
-              <button type="button" aria-label="Close" className="text-white" onClick={() => setHelpOpen(false)}>×</button>
+            <div className="relative border-b border-[#eee] px-4 py-3">
+              <h2 className="text-center text-[16px] font-semibold text-[#243238]">Resource Center</h2>
+              <button type="button" aria-label="Close" className="absolute top-2 right-3 grid h-7 w-7 place-items-center border border-[#ccc] text-[#333]" onClick={() => setHelpOpen(false)}>×</button>
             </div>
             <a className="flex items-center justify-between border-b border-[#eee] px-4 py-3 hover:bg-[#f6f6f6]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">
               <span><span className="block text-[14px]">CINC Help Center</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">Articles, Videos & webinars</span></span>

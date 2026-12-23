@@ -60,6 +60,18 @@ export async function catalogFeatured(limit = 12): Promise<Property[]> {
       live = live.length ? live : await featuredDdfListingsByMls(ids).catch(() => []);
     }
   }
+  const missingBrokerage = live.filter((property) => !property.brokerage).map((property) => property.mlsNumber);
+  if (missingBrokerage.length) {
+    try {
+      const pulled = await fetchListingsByMls(missingBrokerage);
+      if (pulled.length) {
+        await upsertDdfListings(pulled);
+        live = await featuredDdfListingsByMls(ids);
+      }
+    } catch {
+      /* Keep the featured rows already loaded. */
+    }
+  }
   return JSON.parse(JSON.stringify(live.slice(0, limit).map((property) => ({ ...property, images: (property.images || []).slice(0, 1) })))) as Property[];
 }
 

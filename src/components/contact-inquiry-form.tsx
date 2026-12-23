@@ -129,7 +129,7 @@ export function ContactInquiryForm({
         />
         <p className="text-[11px] leading-relaxed text-[#888]">
           By clicking &quot;Submit&quot; you consent to receive messages from
-          greatervancouverhomesearch.com at the number provided. Consent is not
+          vancouverpropertysearch.ca at the number provided. Consent is not
           required to purchase any good or service. Message and data rates may
           apply. See{" "}
           <Link href="/terms" className="underline">

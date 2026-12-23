@@ -1027,7 +1027,7 @@ export function LeadsView({
           ]} />
         </span>
         <Menu
-          label={<span className="inline-flex h-[30px] items-center rounded border border-[#d9d9d9] bg-white px-3 text-[14px] text-[#329bb9] shadow-sm">Mass Actions ▾</span>}
+          label={<span className="inline-flex h-[30px] items-center overflow-hidden rounded border border-[#d9d9d9] bg-white text-[14px] text-[#329bb9] shadow-sm"><span className="px-3">Mass Actions</span><span className="grid h-full w-7 place-items-center border-l border-[#d9d9d9]"><svg className="h-2.5 w-2.5" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></span></span>}
           items={[
             "Send Email to Selected",
             "Send Text to Selected",
@@ -1175,7 +1175,7 @@ export function LeadsView({
                         {row.email} <span className={row.emailValid ? "text-[#2e9e5b]" : "text-[#c9a227]"}><ValidityIcon ok={row.emailValid} /></span>
                       </button>
                       <p className="mt-1 flex flex-wrap items-center gap-1">
-                        <span className="inline-flex items-center gap-1 rounded bg-[#eef3f6] px-1.5 py-0.5 text-[12px] text-[#243238]" aria-label={`Score ${scoreBadge(row.score)}`}><span className="text-[#e39b2b]">★</span> {scoreBadge(row.score)}</span>
+                        <span className="inline-flex items-center gap-1 rounded bg-[#eef3f6] px-1.5 py-0.5 text-[12px] text-[#243238]" aria-label={`Score ${scoreBadge(row.score)}`}><svg className="h-3 w-3 text-[#e39b2b]" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d="M8 1.6 9.8 6h4.4l-3.5 2.6 1.3 4.3L8 10.4 4 12.9l1.3-4.3L1.8 6h4.4z" /></svg> {scoreBadge(row.score)}</span>
                         <span className={`rounded px-1 text-[12px] ${row.type === "Seller" ? "bg-[#e5f6ea] text-[#2e9e5b]" : "bg-[#eee] text-[#666]"}`}>{row.type}</span>
                       </p>
                     </td> : null}
@@ -1333,7 +1333,7 @@ function MiniIcon({ kind }: { kind: "eye" | "phone" | "text" | "mail" | "heart" 
 
 function ValidityIcon({ ok }: { ok: boolean }) {
   if (ok) return <svg viewBox="0 0 16 16" className="inline h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M3 8.5 6.2 12 13 4" /></svg>;
-  return <svg viewBox="0 0 16 16" className="inline h-3.5 w-3.5 text-[#e39b2b]" fill="currentColor" aria-label="Needs a check"><path d="M8 1.5 15 14H1L8 1.5zm0 4.2-.7 3.6h1.4L8 5.7zM8 11.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6z" /></svg>;
+  return <svg viewBox="0 0 16 16" className="inline h-3.5 w-3.5 text-[#2e9e5b]" fill="none" stroke="currentColor" strokeWidth="1.6" aria-label="Needs a check"><circle cx="8" cy="8" r="6" /><path d="M5 8.2 7.1 10.4 11.2 5.8" /></svg>;
 }
 
 function RailIcon({ name }: { name: string }) {
@@ -1442,7 +1442,7 @@ function LeadDetail({
     )],
   ] as const;
   return (
-    <div className={`${expanded ? "relative flex min-w-0 flex-1" : "absolute top-0 left-[310px] z-30 flex h-full w-[calc(100%-310px)]"} max-md:static max-md:left-0 max-md:z-auto max-md:flex max-md:h-auto max-md:w-full max-md:max-w-full max-md:translate-x-0 max-md:flex-col max-md:overflow-x-hidden bg-[#f5f5f5] shadow-lg`}>
+    <div className={`${expanded ? "relative flex min-w-0 flex-1" : "absolute top-0 left-[180px] z-30 flex h-full w-[calc(100%-180px)]"} max-md:static max-md:left-0 max-md:z-auto max-md:flex max-md:h-auto max-md:w-full max-md:max-w-full max-md:translate-x-0 max-md:flex-col max-md:overflow-x-hidden bg-[#f5f5f5] shadow-lg`}>
       {!expanded ? (
         <div className="z-20 flex w-[72px] shrink-0 flex-col items-center gap-2 bg-[#f5f5f5] pt-3 max-md:h-auto max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:px-2">
           {rail.map(([label, , action]) => (
@@ -1942,7 +1942,7 @@ function InfoTab({
     });
   }, [row.id]);
   const fields: [string, keyof typeof form][] = [
-    ["First Name", "first"], ["Last Name", "last"], ["Email", "email"], ["Secondary Contact Email", "email2"],
+    ["First Name", "first"], ["Last Name", "last"], ["Email", "email"], ["Secondary Contact Email (EMAIL CC)", "email2"],
     ["Cell Phone", "cell"], ["Home Phone", "home"], ["Work Phone", "work"], ["Address", "address"],
     ["City", "city"], ["State", "state"], ["ZIP", "zip"], ["Timezone", "timezone"],
     ["Recruit Lead", "recruit"], ["Sold Price", "sold"],
@@ -1972,14 +1972,19 @@ function InfoTab({
           {fields.map(([label, key]) => (
             <div key={key} className="mb-2">
               <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
-              {edit ? <input className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /> : <p className="text-[13px]">{key === "timezone" ? (form.timezone === "America/Vancouver" ? "PST" : form.timezone === "America/Edmonton" ? "MST" : form.timezone || "—") : (form[key] || "—")}</p>}
+              {edit ? <input className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /> : <p className="text-[13px]">{key === "timezone" ? (form.timezone === "America/Vancouver" || form.timezone === "America/Edmonton" ? form.timezone === "America/Edmonton" ? "MST" : "PST" : "N/A") : (form[key] || "-")}</p>}
             </div>
           ))}
           <button type="button" className="mt-2 inline-flex items-center gap-1 bg-[#eee] px-2 py-1 text-[12px] text-[#555]" onClick={onTrash}><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M3 4h10M6 4V3h4v1M5 4l.6 9h4.8L11 4" /></svg> Trash</button>
           <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Secondary Contact</p>
           <p className="mt-1 text-[12px]">{form.email2 || "No secondary contact."}</p>
+          <div className="mt-1 flex gap-2">
+            <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setEdit(true)}>Edit</button>
+            <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setForm({ ...form, email2: "" })}>Clear</button>
+          </div>
           <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Custom Fields</p>
           <LeadCustomFields leadId={row.id} />
+          <p className="mt-2 text-[11px] text-[#888]">*This site is not designed or intended to collect sensitive confidential customer information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential customer information or non-public personal information in the text fields or comment boxes on this site.</p>
         </div>
         <div className="text-[12px]">
           <p className="mb-2 border-b border-[#ddd] pb-1 font-semibold">Assignment</p>
@@ -1997,9 +2002,9 @@ function InfoTab({
           ))}
           <p className="mt-3 border-b border-[#ddd] pb-1 font-semibold">User Data</p>
           {([
-            ["Source", "source", LEAD_SOURCES],
             ["Timeframe to Buy", "timeframe", TIMEFRAMES],
             ["Secondary contact relation", "relation", CONTACT_RELATIONS],
+            ["Source", "source", LEAD_SOURCES],
           ] as const).map(([label, key, options]) => (
             <div key={key} className="mb-1">
               <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
@@ -2016,9 +2021,14 @@ function InfoTab({
             ["Last Login", row.lastLogin],
             ["Login Count", String(row.logins)],
             ["Last Touch", row.lastTouch],
-            ["DISC Profile", "—"],
+            ["DISC Profile", "N/A"],
             ["Favorite City", row.city],
-            ["Pre-Qualified", "—"],
+            ["Pre-Qualified", "N/A"],
+            ["Source Page", row.source || "N/A"],
+            ["House to Sell", "No · View/Edit"],
+            ["Timeframe to Sell", "N/A"],
+            ["First Time Buyer", "N/A"],
+            ["IP Address", "N/A"],
           ].map(([label, value]) => (
             <div key={label} className="mb-1">
               <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
