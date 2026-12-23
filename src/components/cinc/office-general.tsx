@@ -86,7 +86,7 @@ export function OfficeGeneralSettings() {
             <div className="mb-2 h-16 w-[220px] bg-[#d9d9d9]" />
             <button type="button" className="h-7 rounded bg-[#329bb9] px-2 text-[12px] text-white" onClick={() => chrome.toast("Home cover video can be linked from the site host. Nothing was uploaded.")}>Edit Video</button>
             <p className="mt-2 text-[12px] text-[#666]">No video uploaded</p>
-            <a className="mt-2 block text-[12px] text-[#329bb9]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">Click here for our recommended best practices for using the video theme</a>
+            <p className="mt-2 text-[12px] text-[#666]"><a className="text-[#329bb9]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">Click here</a> for our recommended best practices for using the video theme</p>
           </div>
           <span />
           <div className="flex flex-col gap-2">
@@ -131,7 +131,7 @@ export function OfficeGeneralSettings() {
         </label>
         <Field label="Auto-Reassign leads after">
           <select className={inputCls} value={`${form.reassignAmount || "6"} ${form.reassignUnit || "minute(s)"}`} onChange={(event) => { const [amount, unit] = event.target.value.split(" "); set("reassignAmount", amount); set("reassignUnit", (unit || "minute(s)") as OfficeSettings["reassignUnit"]); }}>
-            {["6 minute(s)", "15 minute(s)", "30 minute(s)", "1 hour(s)"].map((item) => <option key={item}>{item}</option>)}
+            {["1 minute(s)", "2 minute(s)", "3 minute(s)", "4 minute(s)", "5 minute(s)", "6 minute(s)", "10 minute(s)", "15 minute(s)", "30 minute(s)", "1 hour(s)", "2 hour(s)", "4 hour(s)", "8 hour(s)", "12 hour(s)", "1 day(s)", "2 day(s)", "3 day(s)", "7 day(s)"].map((item) => <option key={item}>{item}</option>)}
           </select>
         </Field>
         <Field label="Auto-Reassign Timeframe">
@@ -143,10 +143,7 @@ export function OfficeGeneralSettings() {
       </Box>
       <Box title="AI & SEO">
         <p className="mb-2 text-[13px] text-[#555]">Manage AI discoverability and SEO settings for your consumer site.</p>
-        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setSeo(true)}>Open AI & SEO Settings</button>
-        {seo ? (
-          <textarea className="mt-2 h-20 w-full border border-[#ccc] p-2" placeholder="AI and SEO notes" value={form.aiSeoNotes} onChange={(event) => set("aiSeoNotes", event.target.value)} />
-        ) : null}
+        <a href="/account/ai-seo" className="inline-flex h-8 items-center bg-[#1c93b5] px-3 text-[13px] text-white">Open AI & SEO Settings</a>
       </Box>
     </div>
   );

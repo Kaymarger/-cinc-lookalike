@@ -110,11 +110,22 @@ export function SearchSettingsPanel() {
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
         <h2 className="mb-2 font-bold">Home Value Widget</h2>
-        <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide an interactive home value widget for your users:</p>
+        <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide a home valuation for your users:</p>
         <textarea readOnly className="h-20 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/seller/homeestimate/homevaluation" title="Home value" style="width:100%;height:720px;border:0"></iframe>`} />
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
-        <h2 className="mb-3 font-bold">PDQ Search Settings</h2>
+        <h2 className="mb-3 font-bold">Default Settings</h2>
+        {([
+          ["Keyword", "keyword"],
+          ["City", "city"],
+          ["Postal Code", "postal"],
+          ["Beds", "beds"],
+          ["Baths", "baths"],
+          ["Min Price", "minPrice"],
+          ["Max Price", "maxPrice"],
+        ] as const).map(([label, key]) => (
+          <label key={key} className="mb-2 block">{label}<input className={inputCls} value={form[key]} onChange={(event) => set(key, event.target.value)} /></label>
+        ))}
         <label className="mb-2 block">Default Layout
           <select className={inputCls} value={form.layout} onChange={(event) => set("layout", event.target.value)}>
             <option>List</option>
@@ -167,7 +178,8 @@ export function DialerSettingsPanel() {
       <div className="mt-2 border border-[#e5e5e5] bg-[#f7f7f7] p-3">
         <p className="text-[12px] uppercase text-[#888]">Dialer plan</p>
         <p className="text-[22px] font-semibold">$75 for 3 dialers</p>
-        <p className="text-[13px] text-[#555]">{lines.length} dialer{lines.length === 1 ? "" : "s"} in use</p>
+        <p className="text-[13px] text-[#555]">{lines.length} dialer(s) currently in use.</p>
+        <p className="text-[12px] text-[#666]">Visit Help & Training for dialer setup instructions.</p>
       </div>
       <p className="mt-2">{status}</p>
       <p className="mt-2 text-[13px]">Dialer Account Status: {status.startsWith("Connected") || number ? "ACTIVE" : "NOT CONNECTED"}</p>
@@ -195,8 +207,8 @@ export function DialerSettingsPanel() {
         <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => setLines((current) => [...current, { id: `line-${Date.now()}`, agent, number: number || "778-200-5837" }])}>Add Dialer</button>
       </div>
       <h2 className="mt-4 font-bold">Dialer Recording Settings</h2>
-      <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={summary} onChange={(event) => setSummary(event.target.checked)} /> Record calls and keep a call summary</label>
-      <div className="mt-3 text-right"><Btn kind="blue" onClick={() => { void saveOfficePrefs({ dialerSettings: { agent, summary, number, lines } }).then((error) => setNote(error || "Dialer settings saved.")); }}>Update</Btn></div>
+      <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={summary} onChange={(event) => { setSummary(event.target.checked); void saveOfficePrefs({ dialerSettings: { agent, summary: event.target.checked, number, lines } }); }} /> Site-wide call recording</label>
+      <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" defaultChecked /> Call is being recorded message</label>
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>
   );
@@ -234,8 +246,8 @@ export function CustomFieldsPanel() {
   return (
     <div className="border border-[#ddd] bg-white p-4 text-[13px]">
       <h1 className="text-[18px] font-semibold">Custom Fields</h1>
-      <p className="mt-2 max-w-2xl text-[#444]">Manage custom fields that are not available by default. Custom fields appear on each lead so your office can track the details that matter to you.</p>
-      <p className="mt-2 max-w-2xl text-[12px] text-[#666]">*This site is not designed or intended to collect sensitive confidential customer information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential customer information or non-public personal information into custom fields.</p>
+      <p className="mt-2 max-w-2xl text-[#444]">Manage custom fields that are not available by default. As you create custom fields, they&apos;ll become available to each of your leads. Information can be added/deleted/edited on the Lead Details page in the Custom Field section.</p>
+      <p className="mt-2 max-w-2xl text-[12px] text-[#666]">*This site is not designed or intended to collect sensitive confidential customer information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential customer information or non-public personal information in the text fields or comment boxes on this site.</p>
       <h2 className="mt-4 text-[16px] font-semibold">Add a New Field</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         <input className={`${inputCls} max-w-xs`} placeholder="New Field Name" value={name} onChange={(event) => setName(event.target.value)} />
@@ -327,15 +339,15 @@ export function PageEditor({ page }: { page: string }) {
   const [metaDescription, setMetaDescription] = useState("");
   const [sections, setSections] = useState<EditorSection[]>(() => starterSections(page));
   const [note, setNote] = useState("");
-  const [liveCards, setLiveCards] = useState<{ id: string; address: string; price: number; beds: number; baths: number; image: string }[]>([]);
+  const [liveCards, setLiveCards] = useState<{ id: string; address: string; price: number; beds: number; baths: number; image: string; mls?: string }[]>([]);
   const [cardsReady, setCardsReady] = useState(false);
   const [sectionName, setSectionName] = useState("");
   const [addingArea, setAddingArea] = useState(false);
   const [areaName, setAreaName] = useState("");
   useEffect(() => {
     void fetch("/api/listings?preview=1", { cache: "no-store" }).then(async (response) => {
-      const data = (await response.json().catch(() => null)) as { properties?: { id: string; address: string; price: number; beds: number; baths: number; image: string }[] } | null;
-      setLiveCards((data?.properties ?? []).filter((card) => card.address && !/sample|placeholder|preview of a public/i.test(card.address)));
+      const data = (await response.json().catch(() => null)) as { properties?: { id: string; address: string; price: number; beds: number; baths: number; image: string; mlsNumber?: string }[] } | null;
+      setLiveCards((data?.properties ?? []).filter((card) => card.address && !/sample|placeholder|preview of a public/i.test(card.address)).map((card) => ({ ...card, mls: card.mlsNumber })));
     }).catch(() => setLiveCards([])).finally(() => setCardsReady(true));
   }, []);
   useEffect(() => {
@@ -416,7 +428,8 @@ export function PageEditor({ page }: { page: string }) {
                     {card.image ? <img src={card.image} alt="" className="h-28 w-full object-cover" /> : <div className="grid h-28 place-items-center bg-[#f4f7f8] text-[12px] text-[#888]">No photo</div>}
                     <div className="p-2">
                       <p className="font-semibold text-[#7ec8de]">{card.address}</p>
-                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"} | {card.beds} bd | {card.baths} ba</p>
+                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"} | {card.beds} beds | {card.baths} baths</p>
+                      <p className="text-[11px] text-[#888]">MLS® {card.mls || card.id}</p>
                     </div>
                   </div>
                 ))}
@@ -452,6 +465,10 @@ export function PageEditor({ page }: { page: string }) {
             ) : null}
           </section>
         ))}
+      </div>
+      <div className="mt-4 flex gap-2">
+        <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setSections((current) => [...current, { id: `sec-${Date.now()}`, name: "New section", show: true, body: "", agents: [] }])}>Add Section</button>
+        <Btn kind="blue" onClick={savePage}>Save Page</Btn>
       </div>
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>
