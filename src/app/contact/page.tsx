@@ -17,7 +17,7 @@ export default function ContactPage() {
         <p className="mt-3 text-[15px] text-[#444]">Call (604) 363-7858 or send a message. This page is for reaching the office, not the agent biography.</p>
         <p className="mt-2 text-[14px] text-[#666]">300 - 1195 W Broadway, Vancouver, BC V6H 3X5</p>
       </section>
-      <AgentProfile heading="Send a message" showInquiry />
+      <AgentProfile heading="Send a message" showInquiry showBio={false} />
     </div>
   );
 }
