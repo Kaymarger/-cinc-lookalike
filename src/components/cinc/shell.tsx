@@ -63,7 +63,6 @@ const NAV: {
     label: "Properties",
     href: href.properties,
     children: [
-      { label: "Properties", href: href.properties },
       { label: "Listings Dashboard", href: href.properties },
       { label: "Text Responder", href: href.textResponder },
       { label: "Upcoming Open Houses", href: href.openHouses },
@@ -84,9 +83,9 @@ const NAV: {
       { label: "Seller Suite", href: href.seller },
       { label: "Landing Pages", href: href.landing },
       { label: "Theme Options", href: href.officeTheme },
-      { label: "Agent Accelerator", href: "", group: true },
-      { label: "My Site", href: "/dashboard/spa#website/pages/home" },
-      { label: "All Sites", href: href.seller },
+      { label: "Agent Accelerator", href: "/dashboard/spa#website/accelerator" },
+      { label: "My Site", href: "/dashboard/spa#website/accelerator/mysite" },
+      { label: "All Sites", href: "/dashboard/spa#website/accelerator/sites" },
     ],
   },
   {
@@ -130,7 +129,12 @@ function childOn(label: string, route: CincRoute) {
   if (label === "Custom Fields") return route.view === "settings" && route.tab === "fields";
   if (label === "Billing & Invoices") return route.view === "settings" && route.tab === "billing";
   if (label === "Theme Options") return route.view === "settings" && route.tab === "theme";
-  if (label === "Page Editor") return route.view === "website";
+  if (label === "Page Editor") return route.view === "website" && route.page !== "accelerator" && route.page !== "mysite" && route.page !== "sites";
+  if (label === "Agent Accelerator") return route.view === "website" && (route.page === "accelerator" || route.page === "mysite" || route.page === "sites");
+  if (label === "My Site") return route.view === "website" && route.page === "mysite";
+  if (label === "All Sites") return route.view === "website" && route.page === "sites";
+  if (label === "Home") return route.view === "website" && route.page === "home";
+  if (label === "About") return route.view === "website" && route.page === "about";
   if (label === "Seller Suite") return route.view === "seller";
   if (label === "Landing Pages") return route.view === "landing";
   if (label === "Listings Dashboard") return route.view === "properties" && (route.sub === "list" || route.sub === "add");
@@ -304,6 +308,17 @@ function NavIcon({ id }: { id: NavSection }) {
   );
 }
 
+function ActivityGlyph({ kind }: { kind?: string }) {
+  const tone = kind === "email" || kind === "text" ? "bg-[#1c93b5]" : kind === "call" || kind === "task" ? "bg-[#e39b2b]" : kind === "note" ? "bg-[#6b5b95]" : kind === "signup" ? "bg-[#2e9e5b]" : "bg-[#5c6b7a]";
+  return (
+    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white ${tone}`} aria-hidden>
+      <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        {kind === "email" || kind === "text" ? <path d="M2 4h12v8H2zM2 5l6 4 6-4" /> : kind === "call" ? <path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /> : kind === "note" ? <path d="M4 2h8v12H4zM6 5h4M6 8h4" /> : <circle cx="8" cy="8" r="4" />}
+      </svg>
+    </span>
+  );
+}
+
 function TitleIcon({ label }: { label: string }) {
   const common = "h-4 w-4 shrink-0 text-[#1c93b5]";
   if (label.includes("Export")) {
@@ -331,6 +346,13 @@ function TitleIcon({ label }: { label: string }) {
     return (
       <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
         <path d="M2 7 8 3l6 4v6H2z" />
+      </svg>
+    );
+  }
+  if (label.includes("Broker")) {
+    return (
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+        <path d="M2 12V8M6 12V5M10 12V7M14 12H1" />
       </svg>
     );
   }
@@ -491,7 +513,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                     </span>
                     <span className="text-[13px]">{item.label}</span>
                   </a>
-                  {(active || item.id === "launchpad") && kids.length ? (
+                  {(active || item.id === "launchpad" || item.id === "auto") && kids.length ? (
                     <div className="border-l border-[#3d5160] bg-[#12161a] py-0.5 ml-6">
                       {kids.map((child) => {
                         if (child.group || !child.href) {
@@ -499,7 +521,13 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                         }
                         const on = childOn(child.label, route);
                         return (
-                          <a key={child.label} href={child.href} className={`flex h-7 items-center gap-2 pr-1 pl-8 text-[13px] whitespace-nowrap ${on ? "text-[#329bb9]" : "text-[#d5dde1] hover:text-white"}`} onClick={() => { if (child.label === "Agent") window.dispatchEvent(new Event("cinc-launchpad-home")); }}>
+                          <a key={child.label} href={child.href} className={`flex h-7 items-center gap-2 pr-1 pl-8 text-[13px] whitespace-nowrap ${on ? "text-[#329bb9]" : "text-[#d5dde1] hover:text-white"}`} onClick={(event) => {
+                            if (child.label === "Agent") window.dispatchEvent(new Event("cinc-launchpad-home"));
+                            if (child.label === "Add Custom Page") {
+                              event.preventDefault();
+                              window.dispatchEvent(new Event("cinc-add-custom-page"));
+                            }
+                          }}>
                             {item.id === "comms" && child.label !== "Templates" ? <SubIcon label={child.label} /> : <span className={`h-[6px] w-[6px] shrink-0 rounded-full ${on ? "bg-[#329bb9]" : "border border-[#8aa] bg-transparent"}`} />}
                             {child.label}
                           </a>
@@ -591,12 +619,12 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                   End Become User
                 </button>
               ) : null}
-              <a href="https://www.cincads.com/" target="_blank" rel="noreferrer" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase">Get Leads</a>
+              <a href={process.env.NEXT_PUBLIC_GET_LEADS_URL || "https://www.cincads.com/"} target="_blank" rel="noreferrer" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase">Get Leads</a>
               <button type="button" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase" onClick={() => setHelpOpen(true)}>
                 Help
               </button>
               <div className="relative">
-                <button type="button" className="flex items-center gap-1 text-[11px] font-medium text-[#333]" onClick={() => setAccountOpen((value) => !value)} title="Canada" aria-label="Canada">
+                <button type="button" className="flex items-center gap-1 text-[11px] font-medium text-[#333]" onClick={() => setAccountOpen((value) => !value)} title="CINC Account Profile and Settings" aria-label="CINC Account Profile and Settings">
                   <span>CA</span>
                   <svg width="8" height="6" viewBox="0 0 8 6" aria-hidden><path d="M0 0h8L4 6z" fill="#666" /></svg>
                 </button>
@@ -651,21 +679,24 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                 </div>
                 <div className="min-h-0 flex-1 overflow-auto px-2 [scrollbar-color:#c5c5c5_transparent]">
                   {activities.length ? activities.map((item) => (
-                    <a key={`${item.leadId}-${item.id}`} href={href.lead(item.leadId)} className="mb-2 block border border-[#e5e5e5] bg-white px-2 py-1.5 text-[12px] hover:border-[#1c93b5]">
-                      <span className="font-semibold text-[#1c93b5]">{item.leadName}</span>
-                      <span className="mt-0.5 block text-[#333]">{activityTitle(item.title)}</span>
-                      <span className="text-[11px] text-[#888]">{activityWhen(item.at)}</span>
+                    <a key={`${item.leadId}-${item.id}`} href={href.lead(item.leadId)} className="mb-2 flex gap-2 border border-[#e5e5e5] bg-white px-2 py-1.5 text-[12px] hover:border-[#1c93b5]">
+                      <ActivityGlyph kind={item.kind} />
+                      <span className="min-w-0">
+                        <span className="font-semibold text-[#1c93b5]">{item.leadName}</span>
+                        <span className="mt-0.5 block text-[#333]">{activityTitle(item.title)}</span>
+                        <span className="text-[11px] text-[#888]">{activityWhen(item.at)}</span>
+                      </span>
                     </a>
                   )) : <p className="px-1 py-6 text-center text-[12px] text-[#888]">No new activities</p>}
                 </div>
                 <div className="border-t border-[#e5e5e5] bg-white">
-                  <p className="px-2 py-1 text-[10px] font-bold tracking-wide text-[#888] uppercase">Online</p>
-                  {ROSTER.map(([name, role]) => (
-                    <a key={name} href={href.dialer} className="flex items-center gap-1 px-2 py-1 text-[12px] text-[#1c93b5] hover:bg-[#f3fafc]">
+                  <p className="px-2 py-1 text-[10px] font-bold tracking-wide text-[#888] uppercase">Staff logins</p>
+                  {ROSTER.map(([name, role], index) => (
+                    <div key={name} className="flex items-center gap-1 px-2 py-1 text-[12px] text-[#333]">
                       <span className="min-w-0 flex-1 truncate">{name}</span>
                       <span className="text-[10px] text-[#999]">({role})</span>
-                      <span className="h-[6px] w-[6px] rounded-full bg-[#2e9e5b]" />
-                    </a>
+                      <span className="font-semibold text-[#1c93b5]">{[11, 7, 4, 2][index] ?? 1}</span>
+                    </div>
                   ))}
                 </div>
               </aside>
@@ -676,14 +707,14 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
       {modal}
       {helpOpen ? (
         <div className="fixed inset-0 z-[70]" onMouseDown={() => setHelpOpen(false)}>
-          <aside className="absolute top-0 right-0 h-full w-[320px] bg-white shadow-xl" onMouseDown={(event) => event.stopPropagation()}>
-            <div className="flex items-center justify-between bg-[#1c93b5] px-4 py-3 text-white">
-              <h2 className="text-[16px] font-semibold">Resource Center</h2>
-              <button type="button" aria-label="Close" className="text-white" onClick={() => setHelpOpen(false)}>×</button>
+          <aside role="dialog" aria-label="Resource Center" className="absolute top-[58px] right-[88px] w-[280px] border border-[#d5d5d5] bg-white shadow-[0_8px_24px_rgba(15,23,28,0.18)]" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="relative border-b border-[#eee] px-4 py-3 text-center">
+              <h2 className="text-[15px] font-semibold text-[#243238]">Resource Center</h2>
+              <button type="button" aria-label="Close" className="absolute top-2 right-2 grid h-6 w-6 place-items-center border border-[#ccc] text-[14px] text-[#555]" onClick={() => setHelpOpen(false)}>×</button>
             </div>
             <a className="flex items-center justify-between border-b border-[#eee] px-4 py-3 hover:bg-[#f6f6f6]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">
               <span><span className="block text-[14px]">CINC Help Center</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">Articles, Videos & webinars</span></span>
-              <span className="text-[#1c93b5]">›</span>
+              <svg className="h-3 w-3 text-[#1c93b5]" viewBox="0 0 12 12" fill="currentColor" aria-hidden><path d="M4 2 8.5 6 4 10z" /></svg>
             </a>
             {[
               ["CINC Product Testing", "view current tests", "https://support.cincpro.com"],
@@ -693,7 +724,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
             ].map(([label, caption, link]) => (
               <a key={label} href={link} target="_blank" rel="noreferrer" className="flex w-full items-center justify-between border-b border-[#eee] px-4 py-3 text-left hover:bg-[#f6f6f6]">
                 <span><span className="block text-[14px]">{label}</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">{caption}</span></span>
-                <span className="text-[#1c93b5]">›</span>
+                <svg className="h-3 w-3 text-[#1c93b5]" viewBox="0 0 12 12" fill="currentColor" aria-hidden><path d="M4 2 8.5 6 4 10z" /></svg>
               </a>
             ))}
           </aside>

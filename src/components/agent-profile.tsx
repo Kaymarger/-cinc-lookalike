@@ -20,11 +20,20 @@ export function AgentProfile({
   showInquiry = true,
   heading = "About",
   showBio = true,
+  contactOnly = false,
 }: {
   showInquiry?: boolean;
   heading?: string;
   showBio?: boolean;
+  contactOnly?: boolean;
 }) {
+  if (contactOnly) {
+    return (
+      <div id="inquiry" className="mx-auto max-w-[720px]">
+        <ContactInquiryForm source="general" heading="Contact Us" />
+      </div>
+    );
+  }
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
       <h2 className="relative mb-8 w-fit pb-3 font-[family-name:var(--font-display)] text-2xl text-[#222] sm:text-3xl">

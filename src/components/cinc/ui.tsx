@@ -14,6 +14,74 @@ export function Caret({ className = "text-current" }: { className?: string }) {
   );
 }
 
+export function IconClose({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+      <path d="M4 4l8 8M12 4l-8 8" />
+    </svg>
+  );
+}
+
+export function IconExpand({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <path d="M9 3h4v4M7 13H3V9M13 3 8.5 7.5M3 13l4.5-4.5" />
+    </svg>
+  );
+}
+
+export function IconPrev({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 12 12" fill="currentColor" aria-hidden>
+      <path d="M8 2 3.5 6 8 10z" />
+    </svg>
+  );
+}
+
+export function IconNext({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 12 12" fill="currentColor" aria-hidden>
+      <path d="M4 2 8.5 6 4 10z" />
+    </svg>
+  );
+}
+
+export function IconSearch({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+      <circle cx="7" cy="7" r="4.2" />
+      <path d="M10.4 10.4 14 14" />
+    </svg>
+  );
+}
+
+export function IconMore({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+      <circle cx="8" cy="3.2" r="1.3" />
+      <circle cx="8" cy="8" r="1.3" />
+      <circle cx="8" cy="12.8" r="1.3" />
+    </svg>
+  );
+}
+
+export function IconPlus({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <path d="M8 3v10M3 8h10" />
+    </svg>
+  );
+}
+
+export function IconGear({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
+      <circle cx="8" cy="8" r="2.2" />
+      <path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+    </svg>
+  );
+}
+
 export const checkCls = "size-[14px] shrink-0 accent-[#60717b]";
 
 export function Btn({

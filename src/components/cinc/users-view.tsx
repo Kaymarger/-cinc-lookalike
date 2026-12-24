@@ -7,7 +7,7 @@ import { PERMISSION_COLUMNS, defaultPermissions, type OfficePermissions } from "
 import { RoutingPanel } from "./routing-panel";
 import { useOfficeSession, type OfficeProfile } from "./office-session";
 import { go, href } from "./route";
-import { Btn, Field, inputCls, ModalFrame } from "./ui";
+import { Btn, Field, IconPlus, inputCls, ModalFrame } from "./ui";
 import { applyOfficeList, OFFICE_LISTS } from "@/lib/office-list";
 import { useOfficeList } from "./office-list-bar";
 
@@ -248,8 +248,8 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${showDisabled ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setShowDisabled((value) => !value)}>Show Disabled Agents</button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setPond(false); startCreate(); }}>+ Add Agent</button>
-          <button type="button" className="h-10 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}>+ Add Pond</button>
+          <button type="button" className="inline-flex h-10 items-center gap-1 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setPond(false); startCreate(); }}><IconPlus /> Add Agent</button>
+          <button type="button" className="inline-flex h-10 items-center gap-1 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}><IconPlus /> Add Pond</button>
         </div>
       </div>
       {dbOff ? (
@@ -307,7 +307,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
                     <img alt="" className="absolute inset-0 h-28 w-28 rounded-full object-cover" src={`/api/office/users/${user.id}/photo`} onError={(event) => { event.currentTarget.style.display = "none"; }} />
                   </div>
                   <div>
-                    <button type="button" className="font-semibold text-[#1c93b5]" onClick={() => office.canManageUsers ? startEdit(user) : void become(user, "leads")}>{user.name}</button>
+                    <a href={href.profile} className="font-semibold text-[#1c93b5]">{user.name}</a>
                     <p className="text-[#666]">{user.bootstrap || user.email === "agent@example.com" ? "office-owner@archibald.local" : user.email}</p>
                     <p className="italic">{user.role === "isa" ? "(Pond Account) Agent" : user.role === "broker" || user.role === "admin" ? "Broker" : "Agent"}{user.active ? "" : " · Disabled"}</p>
                   </div>
@@ -315,7 +315,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
                 <div className="flex w-[150px] shrink-0 flex-col items-stretch gap-2 max-md:w-full">
                   <button type="button" className="border border-[#ccc] bg-white px-2 py-1" onClick={() => office.canManageUsers ? setPermUser(permUser?.id === user.id ? null : user) : setMessage("Only an admin or broker can edit permissions.")}>Edit Permissions</button>
                   {permUser?.id === user.id ? <PermissionsPopover user={user} onClose={() => setPermUser(null)} onSaved={(text) => { setMessage(text); office.refresh(); }} /> : null}
-                  {user.active && user.role !== "isa" && user.id !== office.user?.id ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
+                  {user.active && user.role !== "admin" && user.role !== "broker" && user.id !== office.user?.id ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
                   {user.active && user.id !== office.user?.id ? <button type="button" className="bg-[#d9363e] px-2 py-1 text-white" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can disable users."); return; } void fetch(`/api/office/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: false }) }).then(() => load()); }}>Disable</button> : null}
                 </div>
               </article>
@@ -325,24 +325,25 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
         );
       })()}
       {pond ? (
-        <form className="mb-4 max-w-xl border border-[#1c93b5] bg-white p-4" onSubmit={(event) => event.preventDefault()}>
-          <h2 className="mb-3 text-[16px] font-semibold">Add Pond</h2>
-          <Field label="Pond name"><input className={inputCls} value={pondName} onChange={(event) => setPondName(event.target.value)} /></Field>
-          <Field label="Pond email"><input className={inputCls} value={pondEmail} onChange={(event) => setPondEmail(event.target.value)} placeholder="optional" /></Field>
-          <p className="mb-3 text-[12px] text-[#666]">A pond is a shared lead account. Kayla Gerak owns the office pond. New ponds are also owned by Kayla, and they stay out of automatic routing.</p>
-          <div className="flex justify-end gap-2">
-            <Btn onClick={() => setPond(false)}>Cancel</Btn>
-            <Btn kind="teal" onClick={() => {
-              if (!pondName.trim()) { setMessage("Enter a pond name."); return; }
-              const email = pondEmail.trim() || `${pondName.trim().toLowerCase().replace(/\s+/g, ".")}@pond.local`;
-              void fetch("/api/office/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName: pondName.trim(), lastName: "Pond", email, role: "isa", active: true, pondOwner: "Kayla Gerak", routingHidden: true, title: "Pond" }) }).then(async (response) => {
-                const data = (await response.json().catch(() => null)) as { message?: string } | null;
-                setMessage(response.ok ? "Pond added." : data?.message || "Could not add that pond.");
-                if (response.ok) { setPond(false); await load(); }
-              });
-            }}>Save pond</Btn>
-          </div>
-        </form>
+        <ModalFrame title="Add Pond" onClose={() => setPond(false)}>
+          <form onSubmit={(event) => event.preventDefault()}>
+            <Field label="Pond name"><input className={inputCls} value={pondName} onChange={(event) => setPondName(event.target.value)} /></Field>
+            <Field label="Pond email"><input className={inputCls} value={pondEmail} onChange={(event) => setPondEmail(event.target.value)} placeholder="optional" /></Field>
+            <p className="mb-3 text-[12px] text-[#666]">A pond is a shared lead account. New ponds stay out of automatic routing.</p>
+            <div className="flex justify-end gap-2">
+              <Btn onClick={() => setPond(false)}>Cancel</Btn>
+              <Btn kind="teal" onClick={() => {
+                if (!pondName.trim()) { setMessage("Enter a pond name."); return; }
+                const email = pondEmail.trim() || `${pondName.trim().toLowerCase().replace(/\s+/g, ".")}@pond.local`;
+                void fetch("/api/office/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName: pondName.trim(), lastName: "Pond", email, role: "isa", active: true, pondOwner: "Kayla Gerak", routingHidden: true, title: "Pond" }) }).then(async (response) => {
+                  const data = (await response.json().catch(() => null)) as { message?: string } | null;
+                  setMessage(response.ok ? "Pond added." : data?.message || "Could not add that pond.");
+                  if (response.ok) { setPond(false); await load(); }
+                });
+              }}>Save pond</Btn>
+            </div>
+          </form>
+        </ModalFrame>
       ) : null}
       {creating || editing ? (
         <ModalFrame title={editing ? "Edit user" : "Add Agent"} onClose={() => { setCreating(false); setEditing(null); }}>
@@ -398,6 +399,13 @@ function PermissionsPopover({ user, onClose, onSaved }: { user: OfficeProfile; o
   const [flags, setFlags] = useState<OfficePermissions | null>(() => defaultPermissions(user.role));
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  useEffect(() => {
     void fetch(`/api/office/users/${user.id}/permissions`, { cache: "no-store" }).then(async (response) => {
       const data = (await response.json().catch(() => null)) as { permissions?: OfficePermissions; message?: string } | null;
       if (!response.ok || !data?.permissions) setError(data?.message || "Could not load permissions.");
@@ -413,8 +421,8 @@ function PermissionsPopover({ user, onClose, onSaved }: { user: OfficeProfile; o
     if (close) onClose();
   }
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
-    <div className="w-[640px] max-w-[90vw] bg-[#2c2c2c] p-3 text-[12px] text-white shadow-xl">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onMouseDown={onClose}>
+    <div role="dialog" aria-modal="true" aria-label="Edit Permissions" className="w-[640px] max-w-[90vw] bg-[#2c2c2c] p-3 text-[12px] text-white shadow-xl" onMouseDown={(event) => event.stopPropagation()}>
       {error ? <p className="mb-2 text-[#ffb4b4]">{error}</p> : null}
       {flags ? (
         <div className="grid grid-cols-4 gap-3">

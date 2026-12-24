@@ -14,9 +14,9 @@ import { go, href } from "./route";
 import { INTEGRATIONS, NOTIFY_GROUPS, nowLabel, uid, useCinc, type Deal, type DealStage, type Mail, type Template } from "./store";
 import { templateAudience } from "@/lib/cinc-lists";
 import { assigneeName, chartCity, leadPlace, leadSourceLabel, listCity, registeredAt } from "@/lib/lead-place";
-import { BillingPlaceholder, CustomFieldsPanel, DialerSettingsPanel, PageEditor, SearchSettingsPanel, ThemeLayoutPicker } from "./office-panels";
+import { AiSeoPanel, BillingPlaceholder, CustomFieldsPanel, DialerSettingsPanel, PageEditor, SearchSettingsPanel, ThemeLayoutPicker } from "./office-panels";
 import { loadOfficePrefs, saveOfficePrefs } from "./office-prefs";
-import { Btn, checkCls, EmptyArt, Field, inputCls, Menu, ModalFrame, useComposer } from "./ui";
+import { Btn, Caret, checkCls, EmptyArt, Field, IconMore, IconNext, IconPlus, IconPrev, inputCls, Menu, ModalFrame, useComposer } from "./ui";
 
 const AGENT_NUMBER = "(604) 363-7858";
 const MDID = "MM8D0000AAAA0000BBBB0000CCCC0001";
@@ -196,7 +196,7 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
                     <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#2e9e5b] text-white" title="Verified & unlocked lead"><svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5 6.2 12 13 4" /></svg></span>
                     <span className="ml-auto">
                       <Menu
-                        label={<span className="px-1 text-[16px]">⋮</span>}
+                        label={<span className="grid h-7 w-7 place-items-center text-[#666]" aria-label="Open Action Menu"><IconMore /></span>}
                         items={[
                           { label: "Mark Acted On", onClick: () => update((current) => ({ ...current, requests: { ...current.requests, [item.id]: "acted" } })) },
                           { label: "Dismiss", onClick: () => update((current) => ({ ...current, requests: { ...current.requests, [item.id]: "dismissed" } })) },
@@ -227,7 +227,7 @@ export function LaunchpadView({ team = false }: { team?: boolean }) {
                   <option>Recent Login - P3 Call Active</option>
                 </select>
                 <button type="button" className="grid h-7 w-7 place-items-center bg-[#1c93b5] text-white" onClick={() => { setFlip((value) => !value); chrome.toast("Prospecting list refreshed."); }}>↻</button>
-                <Menu label={<span className="bg-[#1c93b5] px-2 py-1 text-[12px] text-white">Actions ▾</span>} items={[{ label: "Start a dialer campaign", href: href.dialer }]} />
+                <Menu label={<span className="inline-flex items-center gap-1 bg-[#1c93b5] px-2 py-1 text-[12px] text-white">Actions <Caret className="text-white" /></span>} items={[{ label: "Start a dialer campaign", href: href.dialer }]} />
               </div>
               <p className="mb-2 text-[12px] text-[#888]">
                 {prospect.startsWith("New") ? "Leads in the New Lead pipeline. Update pipeline after calling." : prospect.includes("P2") ? "Leads in Attempted Contact who registered last 14 days." : "Attempted Contact leads who were active within 30 days."}
@@ -341,7 +341,7 @@ export function CallSummaryView() {
       <div className="border border-[#e5e5e5] bg-white p-3 shadow-sm">
         <div className="inline-flex overflow-hidden rounded-full border border-[#ccc] bg-white text-[13px]">
         <Menu
-          label={<span className="inline-flex h-8 items-center gap-1 px-3">Timeframe: <b>{frame}</b> <Chevron /></span>}
+          label={<span className="inline-flex h-8 items-center gap-1 px-3">Timeframe: <b>{frame}</b> <Caret /></span>}
           items={["Today", "Last 7 Days", "Last 30 Days", "This Month", "Last Month", "Custom"].map((label) => ({
             label,
             onClick: () => {
@@ -356,7 +356,7 @@ export function CallSummaryView() {
           }))}
         />
         <Menu
-          label={<span className="inline-flex h-8 items-center gap-1 border-l border-[#ccc] px-3">Agent: <b>{agentFilter}</b> <Chevron /></span>}
+          label={<span className="inline-flex h-8 items-center gap-1 border-l border-[#ccc] px-3">Agent: <b>{agentFilter}</b> <Caret /></span>}
           items={["All", ...CALL_ROWS.map((row) => row[0])].map((label) => ({ label, onClick: () => setAgentFilter(label) }))}
         />
         </div>
@@ -601,10 +601,10 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
         </div>
       </div>
       <div className="mb-3 flex w-full items-center gap-3 px-4 text-[15px]">
-        <Menu className="w-[130px]" label={<span className={`${toolBtn} w-[130px] justify-between`}>Status: <b>{status}</b> ▾</span>} items={["Active", "Archived", "All"].map((label) => ({ label, onClick: () => setStatus(label) }))} />
-        <Menu className="w-[150px]" label={<span className={`${toolBtn} w-[150px] justify-between`}>Created: <b>{created}</b> ▾</span>} items={["Anytime", "Last 7 Days", "Last 30 Days"].map((label) => ({ label, onClick: () => setCreated(label) }))} />
-        <Menu className="w-[180px]" label={<span className={`${toolBtn} w-[180px] justify-between`}>Assigned Agent: <b>{agent}</b> ▾</span>} items={agents.map((label) => ({ label, onClick: () => setAgent(label) }))} />
-        <Menu className="ml-auto" label={<span className={`${toolBtn} min-w-[180px] justify-between`}><svg className="h-3 w-3" viewBox="0 0 12 12" aria-hidden><path d="M6 1v10M3 4l3-3 3 3M3 8l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg> Sort By: <b>{sort}</b> ▾</span>} items={["Reminder Due Date", "Newest", "Price"].map((label) => ({ label, onClick: () => setSort(label) }))} />
+        <Menu className="w-[130px]" label={<span className={`${toolBtn} w-[130px] justify-between`}>Status: <b>{status}</b> <Caret /></span>} items={["Active", "Archived", "All"].map((label) => ({ label, onClick: () => setStatus(label) }))} />
+        <Menu className="w-[150px]" label={<span className={`${toolBtn} w-[150px] justify-between`}>Created: <b>{created}</b> <Caret /></span>} items={["Anytime", "Last 7 Days", "Last 30 Days"].map((label) => ({ label, onClick: () => setCreated(label) }))} />
+        <Menu className="w-[180px]" label={<span className={`${toolBtn} w-[180px] justify-between`}>Assigned Agent: <b>{agent}</b> <Caret /></span>} items={agents.map((label) => ({ label, onClick: () => setAgent(label) }))} />
+        <Menu className="ml-auto" label={<span className={`${toolBtn} min-w-[180px] justify-between`}><svg className="h-3 w-3" viewBox="0 0 12 12" aria-hidden><path d="M6 1v10M3 4l3-3 3 3M3 8l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg> Sort By: <b>{sort}</b> <Caret /></span>} items={["Reminder Due Date", "Newest", "Price"].map((label) => ({ label, onClick: () => setSort(label) }))} />
       </div>
       {pickedDeals.length ? <button type="button" className="mb-2 ml-4 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, deals: current.deals.filter((deal) => !pickedDeals.includes(deal.id)) })); setPickedDeals([]); chrome.toast("Selected deals deleted."); }}>Delete selected</button> : null}
       <div className="relative grid min-h-0 flex-1 grid-cols-4 gap-4 px-4 pb-4">
@@ -624,13 +624,13 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
                   <article key={deal.id} className="border border-[#eee] bg-white p-3">
                     <div className="flex items-start justify-between gap-2">
                       <a href={href.deal(deal.id)} className="text-[13px] font-semibold text-[#243238]">{deal.address ? ( /V\d[A-Z]\s?\d[A-Z]\d/i.test(deal.address) ? deal.address : `${deal.address}, BC`) : "--"}</a>
-                      <Menu label={<span className="px-1 text-[#888]">⋯</span>} items={[
+                      <Menu label={<span className="grid h-6 w-6 place-items-center text-[#888]" aria-label="Deal menu"><IconMore /></span>} items={[
                         { label: "Open", href: href.deal(deal.id) },
-                        { label: "Delete", danger: true, onClick: () => update((current) => ({ ...current, deals: current.deals.filter((item) => item.id !== deal.id) })) },
+                        { label: "Delete", danger: true, onClick: () => { if (window.confirm(`Delete the deal for ${deal.client || deal.address}?`)) update((current) => ({ ...current, deals: current.deals.filter((item) => item.id !== deal.id) })); } },
                       ]} />
                     </div>
                     <p className="mt-1 flex items-center gap-1 text-[12px] text-[#555]"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="5" r="2.4" /><path d="M3.5 13c.6-2.4 2.2-3.6 4.5-3.6s3.9 1.2 4.5 3.6" /></svg>{deal.client || "--"}</p>
-                    <p className="flex items-center gap-1 text-[12px] text-[#1c93b5]"><span aria-hidden>$</span>{deal.price && deal.price !== "$0" ? deal.price : "$--"}</p>
+                    <p className="flex items-center gap-1 text-[12px] text-[#1c93b5]"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2v12M5.5 5.2c.6-1 1.6-1.5 2.6-1.5 1.5 0 2.6.8 2.6 2s-1.1 2-2.6 2-2.6.8-2.6 2 1.1 2 2.6 2c1 0 2-.5 2.6-1.5" /></svg>{deal.price && deal.price !== "$0" ? (String(deal.price).startsWith("$") ? deal.price : `$${deal.price}`) : "$--"}</p>
                     <p className="flex items-center gap-1 text-[12px] text-[#888]"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /></svg>{deal.agent || "No contact"}</p>
                     <p className="mt-2 border-t border-[#eee] pt-2 text-[11px] text-[#888]">No current upcoming tasks assigned</p>
                   </article>
@@ -651,6 +651,22 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
       </div>
     </div>
   );
+}
+
+function formatListingUpdated(value: string) {
+  if (!value) return "Dec 23, 2026";
+  if (/ago|yesterday|today|just now/i.test(value)) {
+    const date = new Date();
+    if (/yesterday/i.test(value)) date.setDate(date.getDate() - 1);
+    else if (/(\d+)\s*days?\s*ago/i.test(value)) date.setDate(date.getDate() - Number(RegExp.$1));
+    else if (/(\d+)\s*hours?\s*ago/i.test(value)) date.setHours(date.getHours() - Number(RegExp.$1));
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  const parsed = new Date(value);
+  if (!Number.isNaN(parsed.getTime()) && /\d{4}/.test(value)) {
+    return parsed.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  return value;
 }
 
 function catalogPhoto(address: string) {
@@ -701,10 +717,14 @@ function DealModal({ board, onClose }: { board: "purchases" | "listings"; onClos
   const stages = board === "listings" ? LISTING_STAGES : PURCHASE_STAGES;
   const [form, setForm] = useState({ client: "", address: "", price: "", potential: "", stage: stages[0].id });
   const [priceError, setPriceError] = useState("");
+  const [clientError, setClientError] = useState("");
+  const [addressError, setAddressError] = useState("");
   return (
     <ModalFrame title="Add Deal" onClose={onClose}>
-      <Field label="Client"><input className={inputCls} value={form.client} onChange={(event) => setForm({ ...form, client: event.target.value })} /></Field>
-      <Field label="Address"><input className={inputCls} value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} /></Field>
+      <Field label="Client"><input className={inputCls} value={form.client} onChange={(event) => { setForm({ ...form, client: event.target.value }); setClientError(""); }} /></Field>
+      {clientError ? <p role="alert" className="mb-2 text-[12px] text-[#d9363e]">{clientError}</p> : null}
+      <Field label="Address"><input className={inputCls} value={form.address} onChange={(event) => { setForm({ ...form, address: event.target.value }); setAddressError(""); }} /></Field>
+      {addressError ? <p role="alert" className="mb-2 text-[12px] text-[#d9363e]">{addressError}</p> : null}
       <Field label="Price"><input className={inputCls} value={form.price} onChange={(event) => { setForm({ ...form, price: event.target.value }); setPriceError(""); }} /></Field>
       {priceError ? <p role="alert" className="mb-2 text-[12px] text-[#d9363e]">{priceError}</p> : null}
       <Field label="Potential"><input className={inputCls} value={form.potential} onChange={(event) => setForm({ ...form, potential: event.target.value })} /></Field>
@@ -719,8 +739,8 @@ function DealModal({ board, onClose }: { board: "purchases" | "listings"; onClos
           const client = form.client.trim();
           const address = form.address.trim();
           const price = Number(String(form.price).replace(/[^0-9.]/g, ""));
-          if (!client) { chrome.toast("Enter a client name."); return; }
-          if (!address) { chrome.toast("Enter an address."); return; }
+          if (!client) { setClientError("Enter a client name."); return; }
+          if (!address) { setAddressError("Enter an address."); return; }
           if (!price) { setPriceError("Enter a price."); return; }
           const deal: Deal = { id: uid("deal"), board, status: "Active", createdAt: Date.now(), ...form, client, address, price: `$${price.toLocaleString("en-CA")}` };
           update((current) => ({ ...current, deals: [...current.deals, deal] }));
@@ -927,7 +947,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
       <div className="flex flex-wrap items-center gap-2 border-b border-[#e5e5e5] bg-white px-3 py-2">
         <span className="inline-flex h-[22px] items-center border border-[#ccc] bg-white">
           <input className={checkCls} type="checkbox" checked={allPicked} onChange={(event) => setPicked(event.target.checked ? slice.map((mail) => mail.id) : [])} />
-          <Menu label={<span className="px-1 text-[10px]">▾</span>} items={[
+          <Menu label={<span className="px-1 text-[10px]"><Caret /></span>} items={[
             { label: "All", onClick: () => setPicked(slice.map((mail) => mail.id)) },
             { label: "None", onClick: () => setPicked([]) },
             { label: "Read", onClick: () => setPicked(slice.filter((mail) => !mail.unread).map((mail) => mail.id)) },
@@ -979,7 +999,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
             ) : null}
           </div>
         ) : null}
-        <button type="button" className="h-8 border border-[#1c93b5] px-3 text-[13px] text-[#1c93b5]" onClick={() => { if (!opened) { chrome.toast("Open a message to reply."); return; } document.querySelector<HTMLTextAreaElement>("textarea[name=reply]")?.focus(); }}>Reply</button>
+        <button type="button" title="Reply" aria-label="Reply" className="grid h-8 w-8 place-items-center text-[#555]" onClick={() => { if (!opened) { chrome.toast("Open a message to reply."); return; } document.querySelector<HTMLTextAreaElement>("textarea[name=reply]")?.focus(); }}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 4 2 8l4 4M2 8h8a4 4 0 0 1 0 8" /></svg></button>
         <span className="ml-auto" />
         {showCompose ? (
           <>
@@ -988,8 +1008,8 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
           </>
         ) : null}
         <span className="text-[13px] text-[#555]">{countLabel}</span>
-        <button type="button" className="px-1 disabled:opacity-30" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>‹</button>
-        <button type="button" className="px-1 disabled:opacity-30" disabled={safePage >= pages - 1} onClick={() => setPage((value) => value + 1)}>›</button>
+        <button type="button" aria-label="Previous page" className="grid h-7 w-7 place-items-center disabled:opacity-30" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}><IconPrev /></button>
+        <button type="button" aria-label="Next page" className="grid h-7 w-7 place-items-center disabled:opacity-30" disabled={safePage >= pages - 1} onClick={() => setPage((value) => value + 1)}><IconNext /></button>
       </div>
       <div className={`min-h-0 flex-1 overflow-auto bg-white ${opened ? "grid md:grid-cols-[minmax(0,1fr)_minmax(280px,42%)]" : ""}`}>
         {opened ? (
@@ -1007,7 +1027,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
         {(
           <div className="order-1 bg-white shadow-sm">
             {slice.length ? slice.map((mail, index) => (
-              <div key={mail.id} className={`flex h-[45px] w-full items-center gap-3 border-b border-[#eee] px-3 text-left text-[13px] max-md:h-auto max-md:flex-col max-md:items-stretch max-md:gap-1 max-md:py-2 ${index % 2 ? "bg-[#f7f7f7]" : "bg-white"} ${mail.unread ? "font-semibold" : ""}`}>
+              <div key={mail.id} className={`flex h-[45px] w-full items-center gap-3 border-b border-[#eee] px-3 text-left text-[13px] max-md:h-auto max-md:flex-col max-md:items-stretch max-md:gap-1 max-md:py-2 ${index % 2 ? "bg-[#f7f7f7]" : "bg-white"} ${mail.unread ? "font-bold text-[#243238]" : "font-normal text-[#888]"}`}>
                 <input className={checkCls} type="checkbox" checked={picked.includes(mail.id)} onChange={(event) => setPicked(event.target.checked ? [...picked, mail.id] : picked.filter((id) => id !== mail.id))} />
                 <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left max-md:w-full max-md:flex-col max-md:items-stretch" onClick={() => { setOpenId(mail.id); update((current) => ({ ...current, mail: current.mail.map((item) => item.id === mail.id ? { ...item, unread: false } : item) })); }}>
                 {folder === "drafts" ? (
@@ -1022,7 +1042,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                   </>
                 ) : (
                   <>
-                    <span className={`grid h-4 w-4 shrink-0 place-items-center text-white ${mail.kind === "text" ? "bg-[#2e9e5b]" : "bg-[#3aa0c8]"}`} aria-hidden />
+                    {mail.unread ? <svg className="h-4 w-4 shrink-0 text-[#1c6fd4]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 4h12v8H2zM2 5l6 4 6-4" /></svg> : <span className={`grid h-4 w-4 shrink-0 place-items-center text-white ${mail.kind === "text" ? "bg-[#2e9e5b]" : "bg-[#b0b0b0]"}`} aria-hidden />}
                     <span className={`w-28 shrink-0 truncate max-md:w-full ${mail.unread ? "font-bold" : ""}`}>{mail.from || "System"}</span>
                     <span className={`w-40 shrink-0 truncate max-md:w-full ${mail.unread ? "font-bold" : "font-semibold"}`}>{mail.subject || "(no subject)"}</span>
                     <span className="min-w-0 flex-1 truncate text-[#666] max-md:w-full">{mail.body}</span>
@@ -1158,7 +1178,7 @@ export function AutoTracksView() {
             </div>
           ))}
         </div>
-        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.openModal(<AutoTrackWizard onClose={chrome.closeModal} onSaved={setCat} />)}>+ Start/Edit an Auto Track</button>
+        <button type="button" className="inline-flex h-8 items-center gap-1 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.openModal(<AutoTrackWizard onClose={chrome.closeModal} onSaved={setCat} />)}><IconPlus /> Start/Edit an Auto Track</button>
       </div>
       <div className="mb-3 flex flex-wrap gap-1">
         {["General", "Buyer", "Listing", "Nurture", "Past Client", "My AutoTracks"].map((label) => (
@@ -1182,67 +1202,63 @@ export function AutoTracksView() {
           ];
           return (
             <article key={track.id} className="border border-[#ddd] bg-white">
-              <div className="flex items-stretch">
-                <div className="min-w-0 flex-1 px-4 py-3">
-                  <button type="button" className="text-[15px] font-semibold text-[#243238]" onClick={() => chrome.openModal(
-                    <ModalFrame title="AutoTrack Review" wide onClose={chrome.closeModal}>
-                      <span className="inline-block rounded bg-[#e7f4f8] px-2 py-0.5 text-[11px] text-[#1c93b5]">{cat}</span>
-                      <p className="mt-2 text-[16px] font-semibold">{track.name}</p>
-                      <div className="mt-3 grid grid-cols-4 border border-[#e5e5e5] text-center text-[12px]">
-                        <div className="border-r border-[#e5e5e5] p-2"><p className="text-[20px] text-[#1c93b5]">{days}</p>Days</div>
-                        <div className="border-r border-[#e5e5e5] p-2"><p className="text-[20px] text-[#1c93b5]">{steps.filter((step) => step.action === "task").length}</p>Reminders</div>
-                        <div className="border-r border-[#e5e5e5] p-2"><p className="text-[20px] text-[#1c93b5]">{steps.filter((step) => step.action === "email").length}</p>Emails</div>
-                        <div className="p-2"><p className="text-[20px] text-[#1c93b5]">{steps.filter((step) => step.action === "text").length}</p>Texts</div>
-                      </div>
-                      <ul className="mt-3 list-disc pl-5 text-[12px] text-[#555]">
-                        <li>Timing follows the day number on each step.</li>
-                        <li>START: {track.trigger || "New lead"}</li>
-                        <li>STOP: Lead replies or the track finishes</li>
-                        <li>{track.id === "cinc-immediate" || /cinc template/i.test(track.name) ? "This CINC template cannot be edited." : "This Auto Track can be edited."}</li>
-                      </ul>
-                      <ol className="mt-3 space-y-2">
-                        {steps.map((step) => (
-                          <li key={step.id} className="flex items-center gap-2 border border-[#eee] px-3 py-2 text-[12px]">
-                            <span className="rounded bg-[#1c93b5] px-2 py-0.5 text-white capitalize">{step.action}</span>
-                            <span>Day {step.day}</span>
-                            <span className="text-[#888]">9:00 AM</span>
-                            <button type="button" className="text-[#1c93b5]">{step.subject || step.reminderType || step.body || "Step"}</button>
-                          </li>
-                        ))}
-                      </ol>
-                      <div className="mt-3 flex justify-end gap-2">
-                        <button type="button" className="h-8 border border-[#1c93b5] px-3 text-[12px] text-[#1c93b5]" onClick={() => chrome.openModal(<AutoTrackWizard initial={track.id === "cinc-immediate" ? undefined : track} onClose={chrome.closeModal} onSaved={setCat} />)}>Edit</button>
-                        <Menu label={<span className="px-2 text-[16px]">⋯</span>} items={[{ label: "Edit steps", onClick: () => chrome.openModal(<AutoTrackWizard initial={track.id === "cinc-immediate" ? undefined : track} onClose={chrome.closeModal} onSaved={setCat} />) }, { label: track.status === "active" ? "Pause" : "Activate", onClick: () => update((current) => ({ ...current, tracks: current.tracks.map((item) => item.id === track.id ? { ...item, status: item.status === "active" ? "paused" : "active" } : item) })) }]} />
-                      </div>
-                    </ModalFrame>
-                  )}>
-                    {track.name}
-                  </button>
-                  <p className="text-[12px] italic text-[#666]">Duration: {days} Day{days === 1 ? "" : "s"}</p>
-                  <p className="text-[12px] text-[#666]">{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? "Private" : "Public"} ({track.owner === "CINC" || /cinc template/i.test(track.name) ? "CINC" : track.owner || CRM_AGENT.name}) {track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? <svg className="inline h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg className="inline h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>}</p>
-                </div>
-                <div className="flex items-center gap-3 bg-[repeating-linear-gradient(90deg,#f3f3f3,#f3f3f3_12px,#ececec_12px,#ececec_24px)] px-3 py-3">
+              <div className="flex items-start justify-between gap-3 px-4 pt-3">
+                <button type="button" className="text-[15px] font-semibold text-[#243238]" onClick={() => chrome.openModal(
+                  <ModalFrame title="AutoTrack Review" wide onClose={chrome.closeModal}>
+                    <span className="inline-block rounded bg-[#e7f4f8] px-2 py-0.5 text-[11px] text-[#1c93b5]">{cat}</span>
+                    <p className="mt-2 text-[16px] font-semibold">{track.name}</p>
+                    <div className="mt-3 grid grid-cols-4 border border-[#e5e5e5] text-center text-[11px] font-semibold tracking-wide uppercase">
+                      <div className="border-r border-[#e5e5e5] p-2"><p className="text-[20px] font-semibold text-[#1c93b5]">{days}</p>Day Campaign</div>
+                      <div className="border-r border-[#e5e5e5] p-2"><p className="text-[20px] font-semibold text-[#1c93b5]">{steps.filter((step) => step.action === "task").length}</p>Reminders</div>
+                      <div className="border-r border-[#e5e5e5] p-2"><p className="text-[20px] font-semibold text-[#1c93b5]">{steps.filter((step) => step.action === "email").length}</p>Emails</div>
+                      <div className="p-2"><p className="text-[20px] font-semibold text-[#1c93b5]">{steps.filter((step) => step.action === "text").length}</p>Texts</div>
+                    </div>
+                    <ul className="mt-3 list-disc pl-5 text-[12px] text-[#555]">
+                      <li>START: {track.trigger || "New lead"}</li>
+                      <li>STOP: Lead replies or the track finishes</li>
+                    </ul>
+                    {[...new Set(steps.map((step) => step.day))].sort((a, b) => a - b).map((day) => (
+                      <section key={day} className="mt-3">
+                        <p className="mb-1 text-[12px] font-semibold text-[#243238]">Day {day}</p>
+                        <ol className="space-y-2">
+                          {steps.filter((step) => step.day === day).map((step) => {
+                            const when = step.schedule === "immediate" ? "Immediately" : `${step.scheduleTime || "9:00"} ${step.meridiem || "AM"}`;
+                            return (
+                              <li key={step.id} className="flex items-center gap-2 border border-[#eee] px-3 py-2 text-[12px]">
+                                <span className="rounded bg-[#1c93b5] px-2 py-0.5 text-white capitalize">{step.action}</span>
+                                <span className="text-[#888]">{when}</span>
+                                <button type="button" className="text-[#1c93b5] underline" onClick={() => chrome.openModal(<AutoTrackWizard initial={track.id === "cinc-immediate" ? undefined : track} onClose={chrome.closeModal} onSaved={setCat} />)}>{step.subject || step.reminderType || step.body || "Step"}</button>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      </section>
+                    ))}
+                  </ModalFrame>
+                )}>
+                  {track.name}
+                </button>
+                <div className="flex items-center gap-3">
                   <div className="w-16 text-center">
                     <div className={`mx-auto grid h-12 w-12 place-items-center rounded-full border-2 ${track.status === "active" ? "border-[#1c93b5] bg-white text-[#1c93b5]" : "border-[#bbb] text-[#999]"}`}>
                       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d="M9 1 3 9h4l-1 6 7-9H9z" /></svg>
                     </div>
-                    <p className="mt-1 text-[11px] text-[#666]">{statusLabel(track.status)}</p>
+                    <p className={`mt-1 text-[11px] ${track.status === "active" ? "font-semibold text-[#1c93b5]" : "text-[#666]"}`}>{statusLabel(track.status)}</p>
                   </div>
-                  <div>
-                    <p className="mb-1 text-center text-[11px] text-[#888]">Email</p>
-                    <div className="flex gap-3">
-                      {statsRow.map(([label, value]) => (
-                        <div key={label} className="w-14 text-center">
-                          <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border-2 border-[#d5e8ee] bg-white text-[12px] text-[#7aa]">{value}</div>
-                          <p className="mt-1 text-[10px] leading-tight text-[#888]">{label}</p>
-                        </div>
-                      ))}
-                    </div>
+                  <div className="flex gap-3">
+                    {statsRow.map(([label, value]) => (
+                      <div key={label} className="w-14 text-center">
+                        <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border-2 border-[#d5e8ee] bg-white text-[12px] text-[#7aa]">{value}</div>
+                        <p className="mt-1 text-[10px] leading-tight text-[#888]">{label}</p>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
-                <button type="button" aria-label={`Edit ${track.name}`} className="grid h-8 w-8 place-items-center text-[#1c93b5]" onClick={() => chrome.openModal(<AutoTrackWizard initial={track.id === "cinc-immediate" ? undefined : track} onClose={chrome.closeModal} onSaved={setCat} />)}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 12.5V14h1.5L12 5.5 10.5 4 2 12.5z" /></svg></button>
-                {null}
+              <div className="px-4 pb-3">
+                <p className="text-[12px] italic text-[#666]">Duration: {days} Day{days === 1 ? "" : "s"}</p>
+                <p className="inline-flex items-center gap-1 text-[12px] text-[#666]">{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>}{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? "Private" : "Public"} ({track.owner === "CINC" || /cinc template/i.test(track.name) ? "CINC" : track.owner || CRM_AGENT.name})</p>
+              </div>
             </article>
           );
         })}
@@ -1490,10 +1506,9 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
       <div className="flex flex-wrap items-center gap-2 bg-white px-4 py-3">
         <button type="button" className={`h-8 px-3 text-[13px] ${mode === "mls" ? "bg-[#1c93b5] text-white" : "border border-[#ccc] bg-white"}`} onClick={() => setMode("mls")}>Show MLS Listings</button>
         <button type="button" className={`h-8 px-3 text-[13px] ${mode === "pocket" ? "bg-[#1c93b5] text-white" : "border border-[#ccc] bg-white"}`} onClick={() => setMode("pocket")}>Show Pocket Listings</button>
-        <Menu label={<span className="inline-flex h-8 items-center border border-[#ccc] bg-white px-3 text-[13px]">{office} ▾</span>} items={["All MLS Listings", "My Office/Agents Listings", "My Listings", "Featured Listings", "Listed in the past 24 hours", "Kayla Gerak", "Casey Archibald"].map((label) => ({ label, onClick: () => { setOffice(label); setListFocus(label === "My Listings" ? "agent" : label === "Listed in the past 24 hours" ? "soon" : "all"); } }))} />
-        <button type="button" className="h-8 border border-[#1c93b5] px-3 text-[13px] text-[#1c93b5]" onClick={() => chrome.toast("Advertising request saved.")}>Advertise Listings</button>
-        <label className="inline-flex items-center gap-2 text-[13px]"><input type="checkbox" checked={visibleListings.length > 0 && visibleListings.every((item) => pickedListings.includes(item.id))} onChange={(event) => setPickedListings(event.target.checked ? visibleListings.map((item) => item.id) : [])} />Select all</label>
-        <Menu label={<span className="inline-flex h-8 items-center border border-[#ccc] bg-white px-3 text-[13px]">Mass Actions ▾</span>} items={[{ label: "Advertise selected", onClick: () => chrome.toast(pickedListings.length ? `Advertising request saved for ${pickedListings.length} listings.` : "Select at least one listing.") }, { label: "Feature selected", onClick: () => { const next = { ...featureChoice }; for (const id of pickedListings) next[id] = "Feature"; setFeatureChoice(next); } }]} />
+        <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]">{office} <Caret /></span>} items={["All MLS Listings", "My Office/Agents Listings", "My Listings", "Featured Listings", "Listed in the past 24 hours", "Kayla Gerak", "Casey Archibald"].map((label) => ({ label, onClick: () => { setOffice(label); setListFocus(label === "My Listings" ? "agent" : label === "Listed in the past 24 hours" ? "soon" : "all"); } }))} />
+        <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]"><input type="checkbox" aria-label="Select all listings" checked={visibleListings.length > 0 && visibleListings.every((item) => pickedListings.includes(item.id))} onChange={(event) => setPickedListings(event.target.checked ? visibleListings.map((item) => item.id) : [])} onClick={(event) => event.stopPropagation()} /> Mass Actions <Caret /></span>} items={[{ label: "Advertise selected", onClick: () => chrome.toast(pickedListings.length ? `Advertising request saved for ${pickedListings.length} listings.` : "Select at least one listing.") }, { label: "Feature selected", onClick: () => { const next = { ...featureChoice }; for (const id of pickedListings) next[id] = "Feature"; setFeatureChoice(next); } }]} />
+        <button type="button" className="ml-auto h-8 border border-[#1c93b5] px-3 text-[13px] text-[#1c93b5]" onClick={() => chrome.toast("Advertising request saved.")}>Advertise Listings</button>
       </div>
       <div className="space-y-3 bg-[#f7f7f7] p-4">
         {visibleListings.length ? visibleListings.slice(0, 12).map((item) => (
@@ -1506,18 +1521,22 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
               <span className="px-3 py-2 font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></span>
             </div>
             <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] items-start">
-              <div className="px-2 py-2"><input type="checkbox" aria-label={`Select ${item.address}`} checked={pickedListings.includes(item.id)} onChange={(event) => setPickedListings(event.target.checked ? [...pickedListings, item.id] : pickedListings.filter((id) => id !== item.id))} /></div>
-              <div className="flex gap-2 px-3 py-2">
+              <div className="border-r border-[#e5e5e5] px-2 py-2"><input type="checkbox" aria-label={`Select ${item.address}`} checked={pickedListings.includes(item.id)} onChange={(event) => setPickedListings(event.target.checked ? [...pickedListings, item.id] : pickedListings.filter((id) => id !== item.id))} /></div>
+              <div className="flex gap-2 border-r border-[#e5e5e5] px-3 py-2">
                 {"image" in item && item.image ? <img src={item.image} alt="" className="h-10 w-14 object-cover" /> : null}
                 <div>
                   <a href={`/search?q=${encodeURIComponent(item.address)}`} className="font-semibold text-[#1c93b5]">{item.address.includes(",") ? `${item.address}, BC V5A 0C8` : `${item.address}, Vancouver, BC V5A 0C8`}</a>
                   <p>MLS # {item.mls}</p>
                   <p>MLS Status: {item.status}</p>
-                  <button type="button" className="text-[#1c93b5]" onClick={() => composer.email("", () => chrome.toast("Message saved."))}>Send Message</button>
+                  <button type="button" className="text-[#1c93b5] underline" onClick={() => composer.email("", () => chrome.toast("Message saved."))}>Send Message</button>
                 </div>
               </div>
-              <div className="px-3 py-2">{item.price}<br />{item.beds}bd | {item.baths}ba | {item.sqft ? `${item.sqft.toLocaleString()} sqft` : "sqft"}<br /><span className="italic">Last updated {"updated" in item ? item.updated : "today"}</span></div>
-              <div className="px-3 py-2">
+              <div className="border-r border-[#e5e5e5] px-3 py-2">
+                <p className="font-semibold">{item.price}</p>
+                <p>{item.beds}bd | {item.baths}ba | {item.sqft ? `${item.sqft.toLocaleString()} sqft` : "sqft"}</p>
+                <p className="italic">Last updated {formatListingUpdated("updated" in item ? String(item.updated) : "")}</p>
+              </div>
+              <div className="border-r border-[#e5e5e5] px-3 py-2">
                 <select className="h-8 border border-[#ccc] bg-white px-1" aria-label={`Feature ${item.address}`} value={featureChoice[item.id] || "General Listing (default)"} onChange={(event) => setFeatureChoice((current) => ({ ...current, [item.id]: event.target.value }))}>
                   <option>General Listing (default)</option>
                   <option>Feature</option>
@@ -1773,17 +1792,22 @@ export function SellerView() {
   );
 }
 
-function CustomPageGate() {
-  const [open, setOpen] = useState(true);
+function CustomPageDialog({ onClose, onCreate }: { onClose: () => void; onCreate: (name: string) => void }) {
   const [name, setName] = useState("Custom page");
-  if (!open) return <PageEditor page="custom" />;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
-      <form className="w-full max-w-md bg-white p-4 shadow" onSubmit={(event) => { event.preventDefault(); if (name.trim()) setOpen(false); }}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onMouseDown={onClose}>
+      <form role="dialog" aria-modal="true" aria-label="Add Custom Page" className="w-full max-w-md bg-white p-4 shadow" onMouseDown={(event) => event.stopPropagation()} onSubmit={(event) => { event.preventDefault(); if (name.trim()) onCreate(name.trim()); }}>
         <h2 className="mb-2 text-[16px] font-semibold">Add Custom Page</h2>
         <label className="block text-[13px]">Page name<input className="mt-1 h-8 w-full border border-[#ccc] px-2" value={name} onChange={(event) => setName(event.target.value)} /></label>
         <div className="mt-3 flex justify-end gap-2">
-          <a href="/dashboard/spa#website/pages/home" className="inline-flex h-8 items-center border border-[#ccc] px-3 text-[13px]">Cancel</a>
+          <button type="button" className="inline-flex h-8 items-center border border-[#ccc] px-3 text-[13px]" onClick={onClose}>Cancel</button>
           <button className="bg-[#1c93b5] px-3 py-1 text-[13px] text-white" type="submit">Create</button>
         </div>
       </form>
@@ -1791,10 +1815,37 @@ function CustomPageGate() {
   );
 }
 
+function AgentAcceleratorView({ mode }: { mode: "accelerator" | "mysite" | "sites" }) {
+  return (
+    <div className="p-4 text-[13px]">
+      <h1 className="text-[16px] font-semibold">{mode === "sites" ? "All Sites" : "Agent Accelerator"}</h1>
+      <p className="mt-2 text-[#555]">{mode === "sites" ? "Core Platform sites for this office." : mode === "mysite" ? "Your Agent Accelerator site." : "Agent Accelerator tools for this office."}</p>
+      <div className="mt-4 border border-[#e5e5e5] bg-white p-4">
+        {mode === "sites" ? (
+          <p>Greater Vancouver Area Home Search · Core Platform</p>
+        ) : (
+          <p>{mode === "mysite" ? "My Site is ready to edit from Page Editor." : "Open My Site or All Sites from the sidebar."}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function WebsiteView({ page }: { page: string }) {
+  const [customOpen, setCustomOpen] = useState(page === "custom");
+  const [customName, setCustomName] = useState("");
+  useEffect(() => {
+    const open = () => setCustomOpen(true);
+    window.addEventListener("cinc-add-custom-page", open);
+    return () => window.removeEventListener("cinc-add-custom-page", open);
+  }, []);
+  useEffect(() => {
+    if (page === "custom") setCustomOpen(true);
+  }, [page]);
   return (
     <div>
-      {page === "theme" ? <div className="p-4"><ThemeLayoutPicker /></div> : page === "custom" ? <CustomPageGate /> : <PageEditor page={page} />}
+      {page === "theme" ? <div className="p-4"><ThemeLayoutPicker /></div> : page === "accelerator" || page === "mysite" || page === "sites" ? <AgentAcceleratorView mode={page} /> : page === "custom" && !customName ? <PageEditor page="home" /> : <PageEditor page={customName ? "custom" : page} />}
+      {customOpen ? <CustomPageDialog onClose={() => { setCustomOpen(false); if (page === "custom") go("/dashboard/spa#website/pages/home"); }} onCreate={(name) => { setCustomName(name); setCustomOpen(false); }} /> : null}
     </div>
   );
 }
@@ -1932,7 +1983,7 @@ export function SettingsTabs({ active }: { active: string }) {
   );
 }
 
-export function SettingsView({ tab }: { tab: "profile" | "settings" | "integrations" | "advanced" | "notifications" | "customlinks" | "general" | "searchpage" | "dialer" | "fields" | "theme" | "billing" }) {
+export function SettingsView({ tab }: { tab: "profile" | "settings" | "integrations" | "advanced" | "notifications" | "customlinks" | "general" | "searchpage" | "dialer" | "fields" | "theme" | "billing" | "aiseo" }) {
   const { update } = useCinc();
   const loaded = useRef(false);
   useEffect(() => {
@@ -1959,7 +2010,7 @@ export function SettingsView({ tab }: { tab: "profile" | "settings" | "integrati
   }, [update]);
   return (
     <div className="w-full">
-      {tab === "general" || tab === "searchpage" || tab === "dialer" || tab === "fields" || tab === "theme" || tab === "billing" ? <OfficeSettingsPage tab={tab} /> : <SettingsTabs active={tab} />}
+      {tab === "general" || tab === "searchpage" || tab === "dialer" || tab === "fields" || tab === "theme" || tab === "billing" || tab === "aiseo" ? <OfficeSettingsPage tab={tab} /> : <SettingsTabs active={tab} />}
       {tab === "profile" ? <ProfileTab /> : null}
       {tab === "settings" ? <SettingsTab /> : null}
       {tab === "integrations" ? <IntegrationsTab /> : null}
@@ -2531,12 +2582,13 @@ function AdvancedTab() {
   );
 }
 
-function OfficeSettingsPage({ tab }: { tab: "general" | "searchpage" | "dialer" | "fields" | "theme" | "billing" }) {
+function OfficeSettingsPage({ tab }: { tab: "general" | "searchpage" | "dialer" | "fields" | "theme" | "billing" | "aiseo" }) {
   if (tab === "general") return <OfficeGeneralSettings />;
   if (tab === "searchpage") return <SearchSettingsPanel />;
   if (tab === "dialer") return <DialerSettingsPanel />;
   if (tab === "theme") return <ThemeLayoutPicker />;
   if (tab === "billing") return <BillingPlaceholder />;
+  if (tab === "aiseo") return <AiSeoPanel />;
   return <CustomFieldsPanel />;
 }
 
@@ -2722,9 +2774,7 @@ export function CalendarView() {
   const agendaList = useOfficeList("calendar", "when", ["title", "when", "agent"]);
   const [pickedAppts, setPickedAppts] = useState<string[]>([]);
   const office = useOfficeSession();
-  const { leads } = useLeads();
   const appointments = state.appointments.filter((item) => !/qa audit appt/i.test(item.title || "") && !/^QA Test Event$/i.test(item.title || ""));
-  const requests = leads.filter((lead) => lead.source === "showing_request");
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
   const firstWeekday = new Date(year, month, 1).getDay();
@@ -2775,9 +2825,9 @@ export function CalendarView() {
         </div>
         <div className="px-3 py-2">
           <div className="mb-1 flex items-center justify-between text-[13px]">
-            <button type="button" onClick={() => setCursor(new Date(year, month - 1, 1))} aria-label="Previous month">‹</button>
+            <button type="button" onClick={() => setCursor(new Date(year, month - 1, 1))} aria-label="Previous month"><IconPrev /></button>
             <span>{names[month]} {year}</span>
-            <button type="button" onClick={() => setCursor(new Date(year, month + 1, 1))} aria-label="Next month">›</button>
+            <button type="button" onClick={() => setCursor(new Date(year, month + 1, 1))} aria-label="Next month"><IconNext /></button>
           </div>
           <div className="grid grid-cols-7 text-center text-[12px] text-[#666]">
             {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((label, index) => <span key={`${label}-${index}`}>{label}</span>)}
@@ -2789,15 +2839,17 @@ export function CalendarView() {
           </div>
         </div>
         <p className="px-3 py-2 text-[12px] text-[#666]">{owner}</p>
-        <div className="bg-[#5c4d7a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">CINC Calendars</div>
-        {[owner, "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => (
-          <div key={name} className="m-2 flex items-center gap-2 rounded border border-[#6b5b95] bg-[#efe8f7] px-2 py-2 text-[13px]">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#6b5b95] text-[12px] font-semibold text-white">{name.slice(0, 1)}</span>
-            <span>{name}</span>
-          </div>
-        ))}
         <details open>
-          <summary className="flex cursor-pointer items-center justify-between bg-[#4a4a4a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">Event Calendars</summary>
+          <summary className="flex cursor-pointer list-none items-center justify-between bg-[#3a3a3a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">CINC Calendars <Caret className="text-white" /></summary>
+          {[owner, "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => (
+            <div key={name} className="m-2 flex items-center gap-2 rounded border border-[#6b5b95] bg-[#efe8f7] px-2 py-2 text-[13px]">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#6b5b95] text-[12px] font-semibold text-white">{name.slice(0, 1)}</span>
+              <span>{name}</span>
+            </div>
+          ))}
+        </details>
+        <details open>
+          <summary className="flex cursor-pointer list-none items-center justify-between bg-[#3a3a3a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">Event Calendars <Caret className="text-white" /></summary>
           {["US Holiday", "CA Holiday", "CINC University"].map((label) => (
             <label key={label} className="flex items-center justify-between border-b border-[#eee] px-3 py-2 text-[13px]">
               {label}
@@ -2805,17 +2857,6 @@ export function CalendarView() {
             </label>
           ))}
         </details>
-        <div className="bg-[#4a4a4a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">Appointment Requests</div>
-        <div className="px-3 py-2 text-[12px]">
-          {requests.length ? requests.map((lead) => (
-            <article key={lead.id} className="border-b border-[#eee] py-2">
-              <p className="font-semibold text-[#329bb9]">{lead.name}</p>
-              <p>{lead.propertyAddress || "Showing request"}</p>
-              <p className="text-[#666]">Expiry Date: {lead.createdAt.slice(0, 10) || "—"}</p>
-              <p>Agent Accepted: {appointments.some((item) => item.leadId === lead.id) ? "Yes" : "No"}</p>
-            </article>
-          )) : <p className="text-[#888]">No appointment requests.</p>}
-        </div>
       </aside>
       <div className="min-w-0 bg-[#f5f5f5]">
         <div className="flex h-16 items-center rounded bg-[#4a4a4a] px-4 text-[38px] font-bold text-white shadow-sm">
@@ -2825,25 +2866,28 @@ export function CalendarView() {
             next.setDate(next.getDate() - 1);
             setSelected(isoFor(next.getFullYear(), next.getMonth() + 1, next.getDate()));
             setMode("day");
-          }}>‹</button>
+          }}><IconPrev className="h-4 w-4 text-white" /></button>
           <button type="button" className="ml-1 grid h-8 w-8 place-items-center rounded-full bg-[#333] text-[18px]" aria-label="Next day" onClick={() => {
             const next = new Date(`${selected}T12:00:00`);
             next.setDate(next.getDate() + 1);
             setSelected(isoFor(next.getFullYear(), next.getMonth() + 1, next.getDate()));
             setMode("day");
-          }}>›</button>
+          }}><IconNext className="h-4 w-4 text-white" /></button>
           <div className="ml-auto flex items-center gap-1 text-[14px] font-normal">
-            <button type="button" aria-label="Print calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => window.print()}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" /></svg></button>
-            <button type="button" aria-label="Refresh calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => chrome.toast("Calendar refreshed.")}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
             {([["agenda", "my agenda"], ["week", "week"], ["month", "month"], ["day", "day"]] as const).map(([item, label]) => (
               <button key={item} type="button" className={`rounded px-2 py-1 ${mode === item ? "bg-[#1c93b5] text-white" : "text-white"}`} onClick={() => setMode(item)}>{label}</button>
             ))}
+            <button type="button" aria-label="Print calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => window.print()}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" /></svg></button>
+            <button type="button" aria-label="Refresh calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => chrome.toast("Calendar refreshed.")}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
           </div>
         </div>
         {mode === "agenda" ? (
           <div className="mt-3">
             {pickedAppts.length ? <button type="button" className="mb-2 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, appointments: current.appointments.filter((item) => !pickedAppts.includes(item.id)) })); setPickedAppts([]); chrome.toast("Selected events deleted."); }}>Delete selected</button> : null}
-            <button type="button" className="mb-3 flex h-24 w-full items-center justify-center border-2 border-dashed border-[#c5c5c5] bg-white text-[18px] font-semibold text-[#666]" onClick={() => openNew(selected)}>+ Event</button>
+            <div className="mb-3 border border-[#e5e5e5] bg-white p-3">
+              <p className="mb-2 text-[13px] font-semibold">{agendaLabel}</p>
+              <button type="button" className="inline-flex h-10 items-center rounded border border-[#1c93b5] px-3 text-[13px] text-[#1c93b5]" onClick={() => openNew(selected)}>+ Event</button>
+            </div>
             <div className="grid gap-2">{agendaItems.map((item) => (
               <article key={item.id} className="border border-[#e5e5e5] bg-white p-3 text-[13px]">
                 <p className="font-semibold text-[#1c93b5]">{new Date(item.when.replace(" ", "T")).toString() === "Invalid Date" ? item.when : new Date(item.when.replace(" ", "T")).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
@@ -2999,31 +3043,17 @@ export function MarketingView() {
   const chrome = useChrome();
   const { leads } = useLeads();
   const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth());
-  const [monthReady, setMonthReady] = useState(false);
+  const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const [year, setYear] = useState(previous.getFullYear());
+  const [month, setMonth] = useState(previous.getMonth());
+  const [monthReady, setMonthReady] = useState(true);
+  const [disclaimerOpen, setDisclaimerOpen] = useState(true);
   const [searchBudget, setSearchBudget] = useState("");
   const [listcastBudget, setListcastBudget] = useState("");
   const [report, setReport] = useState<{ locations: { location: string; leads: number; cost: number | null }[]; totalLeads: number; searchBudget: number; listcastBudget: number }>({ locations: [], totalLeads: 0, searchBudget: 0, listcastBudget: 0 });
   const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   useEffect(() => {
-    void fetch("/api/office/marketing?latest=1", { cache: "no-store" }).then(async (response) => {
-      const data = await response.json().catch(() => null);
-      if (data?.ok && data.month) {
-        let yearValue = data.year;
-        let monthValue = data.month;
-        if (!(data.searchBudget > 0) && monthValue === 12) {
-          const previous = await fetch(`/api/office/marketing?year=${yearValue}&month=11`, { cache: "no-store" }).then((response) => response.json()).catch(() => null);
-          if (previous?.ok) {
-            yearValue = previous.year || yearValue;
-            monthValue = 11;
-          }
-        }
-        setYear(yearValue);
-        setMonth(monthValue - 1);
-      }
-      setMonthReady(true);
-    }).catch(() => setMonthReady(true));
+    setMonthReady(true);
   }, []);
   useEffect(() => {
     if (!monthReady) return;
@@ -3037,7 +3067,7 @@ export function MarketingView() {
   }, [year, month, monthReady]);
   function shift(delta: number) {
     const next = new Date(year, month + delta, 1);
-    const cap = new Date();
+    const cap = new Date(previous.getFullYear(), previous.getMonth(), 1);
     if (next.getFullYear() > cap.getFullYear() || (next.getFullYear() === cap.getFullYear() && next.getMonth() > cap.getMonth())) return;
     setYear(next.getFullYear());
     setMonth(next.getMonth());
@@ -3106,7 +3136,7 @@ export function MarketingView() {
       <div className="mb-3 flex items-center border border-[#e5e5e5] border-t-4 border-t-[#ddd] bg-white px-4 py-3">
         <button type="button" className="grid h-8 w-8 place-items-center text-[#666]" onClick={() => shift(-1)} aria-label="Previous month"><svg className="h-4 w-4" viewBox="0 0 12 12" aria-hidden><path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></button>
         <span className="flex-1 text-center text-[18px] font-semibold">{names[month]} {year}</span>
-        <button type="button" className="grid h-8 w-8 place-items-center text-[#666]" onClick={() => shift(1)} aria-label="Next month"><svg className="h-4 w-4" viewBox="0 0 12 12" aria-hidden><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></button>
+        <button type="button" className="grid h-8 w-8 place-items-center text-[#666] disabled:opacity-30" disabled={year === previous.getFullYear() && month === previous.getMonth()} onClick={() => shift(1)} aria-label="Next month"><svg className="h-4 w-4" viewBox="0 0 12 12" aria-hidden><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></button>
         <Menu className="ml-3" label={<span className="inline-flex items-center gap-1 border border-[#ccc] bg-white px-2 py-1 text-[12px]">Export All <svg className="h-2.5 w-2.5" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></span>} items={[{ label: "Excel (.csv)", onClick: exportCsv }]} />
       </div>
       <div className="mb-4 grid gap-3 md:grid-cols-2">
@@ -3126,12 +3156,15 @@ export function MarketingView() {
           <p className="font-semibold">Budget</p>
           <p className="mt-2 text-[28px] font-semibold text-[#1c93b5]">BUYER ${displaySearch.toLocaleString("en-CA")}</p>
           <p className="mt-3 text-[13px]">Need to discuss your campaign?</p>
-          <a href="https://cincmarketingads.com" target="_blank" rel="noreferrer" className="mt-2 inline-block border border-[#1c93b5] px-3 py-1 text-[12px] text-[#1c93b5]">Contact Us</a>
-          <div className="mt-3 text-[12px] leading-5 text-[#666]"><p className="font-semibold tracking-wide uppercase">Disclaimer</p>If you wish to reduce your lead advertising budget, please inform your Client Advisor in the month prior to your upcoming invoice. <a className="text-[#1c93b5] underline" href="https://ads.google.com/home/" target="_blank" rel="noreferrer">Google Marketing</a></div>
+          <a href="https://cincmarketingads.com" target="_blank" rel="noreferrer" className="mt-2 inline-block bg-[#1c93b5] px-3 py-1 text-[12px] text-white">Contact Us</a>
+          <div className="mt-3 bg-[#1c93b5] text-[12px] leading-5 text-white">
+            <button type="button" className="flex w-full items-center justify-between px-3 py-2 font-semibold tracking-wide uppercase" onClick={() => setDisclaimerOpen((value) => !value)}>Disclaimer <Caret className="text-white" /></button>
+            {disclaimerOpen ? <p className="px-3 pb-3">If you wish to reduce your lead advertising budget, please inform your Client Advisor in the month prior to your upcoming invoice.</p> : null}
+          </div>
         </article>
         <article className="border border-[#e5e5e5] bg-white p-4">
           <h3 className="flex items-center gap-2 font-semibold">Target Areas <span title="The areas with the most buyer and seller leads this month." className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px] text-[#1c93b5]">i</span></h3>
-          <p className="text-[12px] text-[#666]">These are your areas for buyer and seller leads.</p>
+          <p className="text-[12px] text-[#666]">These are your top 6 areas for buyer and seller leads ({(areaRows.length ? areaRows : officeAreas).slice(0, 6).reduce((sum, row) => sum + row.leads, 0)} leads).</p>
           {(() => {
             const rows = areaRows.length ? areaRows : officeAreas;
             const total = rows.reduce((sum, row) => sum + row.leads, 0);
@@ -3144,12 +3177,12 @@ export function MarketingView() {
         <table className="w-full min-w-0 border border-[#e5e5e5] bg-white text-left text-[13px]">
           <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>Cost per lead</th></tr></thead>
           <tbody>
-            {shownAreas.length ? shownAreas.map((row) => {
+            {shownAreas.length ? shownAreas.slice(0, 6).map((row) => {
               const cost = row.leads > 0 && displaySearch > 0 ? displaySearch / row.leads : 0;
-              const pct = areaTotal ? Math.round((row.leads / areaTotal) * 100) : 0;
-              return <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads} ({pct}%)</td><td>${cost.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>;
+              const pct = areaTotal ? ((row.leads / areaTotal) * 100).toFixed(2) : "0.00";
+              return <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads} ({pct}%)</td><td>{cost ? `$${cost.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "$0"}</td></tr>;
             }) : <tr><td className="px-3 py-3 text-[#666]" colSpan={3}>No leads in this month.</td></tr>}
-            <tr className="border-t border-[#ddd] font-bold"><td className="px-3 py-2">Total</td><td>{areaTotal}</td><td>{displaySearch > 0 && areaTotal > 0 ? `$${(displaySearch / areaTotal).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "$0.00"}</td></tr>
+            <tr className="border-t border-[#ddd] font-bold"><td className="px-3 py-2">Total</td><td>{areaTotal}</td><td>{displaySearch > 0 && areaTotal > 0 ? `$${(displaySearch / areaTotal).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "$0"}</td></tr>
           </tbody>
         </table>
         </div>
@@ -3171,7 +3204,7 @@ export function GmailView() {
     <div className="bg-white">
       <div className="flex items-center gap-2 border-b border-[#e5e5e5] px-3 py-2">
         <button type="button" className="h-8 bg-[#329bb9] px-3 text-[13px] text-white" onClick={() => chrome.toast(gmail ? "New email uses the office composer." : "Gmail is not connected for this office.")}>New Email</button>
-        <span className="ml-auto text-[12px] text-[#666]">25 ▾</span>
+        <span className="ml-auto inline-flex items-center gap-1 text-[12px] text-[#666]">25 <Caret /></span>
         <span className="text-[12px] text-[#666]">{gmail ? "0 of 0" : "Not connected"}</span>
       </div>
       {gmail ? (
@@ -3359,9 +3392,9 @@ export function BrokerLaunchpad() {
             ))}
           </span>
         </div>
-        <div className="grid divide-x divide-[#eee] sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid gap-3 p-3 sm:grid-cols-3 lg:grid-cols-6">
           {statusBoxes.map(([label, value]) => (
-            <div key={label} className="p-4"><p className="text-[12px] text-[#666]">{label}</p><p className="text-[28px] leading-none text-[#1c93b5]">{value}</p></div>
+            <div key={label} className="border border-[#e5e5e5] bg-white p-4 shadow-sm"><p className="text-[12px] text-[#666]">{label}</p><p className="text-[28px] leading-none text-[#1c93b5]">{value}</p></div>
           ))}
         </div>
         {calcOpen ? <p className="px-4 pb-3 text-[12px] text-[#666]">Counts use leads in the selected date range. New Leads are still new, Appt Set is contacted, Showing is a showing, Under Contract is nurture, and Sold is closed.</p> : null}
