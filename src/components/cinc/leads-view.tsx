@@ -1988,7 +1988,7 @@ function InfoTab({
         <div className="text-[12px]">
           <p className="mb-2 border-b border-[#ddd] pb-1 font-semibold">Assignment</p>
           {(["agent", "partner", "listing"] as const).map((slot) => (
-            <p key={slot}>
+            <div key={slot} className="mb-1">
               <Menu
                 label={<span className="inline-flex h-7 items-center rounded border border-[#ccc] bg-white px-2 text-[12px] text-[#1c93b5]">{slot === "agent" ? "Agent Assigned" : slot === "partner" ? "Partner Assigned" : "Listing Agent Assigned"}</span>}
                 items={(slot === "listing" ? assignChoices.listing : slot === "partner" ? assignChoices.partners : assignChoices.agents).map((name) => ({
@@ -1997,7 +1997,7 @@ function InfoTab({
                 }))}
               />{" "}
               {row.assigned[slot]}
-            </p>
+            </div>
           ))}
           <p className="mt-3 border-b border-[#ddd] pb-1 font-semibold">User Data</p>
           {([

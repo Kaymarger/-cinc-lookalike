@@ -299,7 +299,7 @@ export const LEAD_SOURCES = Object.keys(
 
 export function LeadsProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "";
-  const officeScreen = (pathname.startsWith("/agent") || pathname.startsWith("/dashboard"))
+  const officeScreen = (pathname.startsWith("/agent") || pathname.startsWith("/dashboard") || pathname.startsWith("/account/ai-seo"))
     && !pathname.startsWith("/agent/login")
     && !pathname.startsWith("/agent/forgot")
     && !pathname.startsWith("/agent/reset");

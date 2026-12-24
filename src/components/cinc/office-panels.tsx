@@ -190,10 +190,11 @@ export function DialerSettingsPanel() {
       setStatus(data?.channels?.voice || data?.channels?.sms ? `Connected. Calls and texts use ${line || "the office line"}.` : "The dialer account is not connected.");
     }).catch(() => setStatus("The dialer account is not connected.")).finally(() => window.clearTimeout(timer));
     void loadOfficePrefs().then((prefs) => {
-      const saved = prefs.dialerSettings as { agent?: string; summary?: boolean } | undefined;
-      if (saved?.agent) setAgent(saved.agent);
-      if (typeof saved?.summary === "boolean") setSummary(saved.summary);
-      if (Array.isArray((saved as { lines?: unknown }).lines)) setLines((saved as { lines: { id: string; agent: string; number: string }[] }).lines);
+      const saved = prefs.dialerSettings as { agent?: string; summary?: boolean; lines?: { id: string; agent: string; number: string }[] } | undefined;
+      if (!saved) return;
+      if (saved.agent) setAgent(saved.agent);
+      if (typeof saved.summary === "boolean") setSummary(saved.summary);
+      if (Array.isArray(saved.lines)) setLines(saved.lines);
     });
   }, []);
   return (
