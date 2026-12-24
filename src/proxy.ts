@@ -35,6 +35,7 @@ export const config = {
     "/dashboard/settings/:path*",
     "/dashboard/pages",
     "/dashboard/pages/:path*",
+    "/account/ai-seo",
     "/api/leads",
     "/api/leads/:path*",
     "/api/office/:path*",

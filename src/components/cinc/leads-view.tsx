@@ -19,7 +19,7 @@ import { hashPath, hashSearch } from "@/lib/office-list";
 import { go, href, type LeadTab } from "./route";
 import { nowLabel, uid, useCinc, type Assign } from "./store";
 import { loadOfficePrefs } from "./office-prefs";
-import { Btn, checkCls, Field, inputCls, Menu, ModalFrame, useComposer } from "./ui";
+import { Btn, Caret, checkCls, Field, IconClose, IconExpand, IconNext, IconPrev, inputCls, Menu, ModalFrame, useComposer } from "./ui";
 
 const LEAD_COLUMNS = ["Name/Info", "+", "Pipeline", "Registered", "Price/City", "Timeframe", "Last Login", "Last Touch", "Next Reminder", "Activity", "Assigned To"];
 
@@ -246,16 +246,16 @@ function siteRow(lead: Lead): Row {
     registered: ago(lead.createdAt),
     registeredAt: new Date(lead.createdAt).getTime() || 0,
     source: lead.notes.startsWith("Added by an agent")
-      ? "—"
+      ? "-"
       : [
           officeLeadSource(lead.source, lead.attribution),
           lead.attribution?.device === "mobile" ? "Mobile" : lead.attribution?.device === "desktop" ? "Desktop" : "",
           lead.attribution?.firstTimeBuyer ? "First-time buyer" : "",
           lead.attribution?.preApproved ? "Pre-approved" : "",
-        ].filter(Boolean).join(" · ") || "—",
-    price: lead.propertyAddress ? "Inquiry" : "$ n/a",
-    city: lead.searchLabel || (lead.propertyAddress ? "Inquiry" : "—"),
-    timeframe: lead.attribution?.timeframe || "—",
+        ].filter(Boolean).join(" · ") || "-",
+    price: lead.propertyAddress ? "Inquiry" : "n/a",
+    city: lead.searchLabel || (lead.propertyAddress ? "Inquiry" : "n/a"),
+    timeframe: lead.attribution?.timeframe || "n/a",
     lastLogin: ago(lead.updatedAt || lead.createdAt),
     logins: Math.max(1, lead.activity.filter((item) => /login|sign/i.test(item.title)).length),
     lastTouch: lead.activity[0]?.title || "Registration",
@@ -282,7 +282,7 @@ function siteRow(lead: Lead): Row {
 
 function listPrice(value: string): string {
   const amount = Number(String(value).replace(/[^0-9.]/g, ""));
-  if (!amount) return "$ n/a";
+  if (!amount) return "n/a";
   if (amount >= 1_000_000) return `$ ${(amount / 1_000_000).toFixed(2)}M`;
   if (amount >= 1000) return `$ ${Math.round(amount / 1000)}k`;
   return `$ ${amount}`;
@@ -1046,13 +1046,13 @@ export function LeadsView({
             <button type="button" className="h-[22px] rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px] text-[#999] disabled:opacity-50" disabled={!dirty} onClick={clearFilters}>Clear All</button>
             <button type="button" title="Refresh" className="grid h-[22px] w-[22px] place-items-center bg-[#1c93b5] text-[12px] text-white" onClick={() => { setPage(0); chrome.toast("Lead list refreshed."); }}><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
             <Menu
-              label={<span className="inline-flex h-[22px] w-[150px] items-center rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">CINC Filter: {cincFilter} ▾</span>}
+              label={<span className="inline-flex h-[22px] w-[150px] items-center justify-between rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">CINC Filter: {cincFilter} <Caret /></span>}
               footer="Clear"
               onFooter={() => { setCincFilter("None"); setPage(0); }}
               items={CINC_FILTERS.map((label) => ({ label, onClick: () => { setCincFilter(label); setPage(0); } }))}
             />
             <Menu
-              label={<span className="inline-flex h-[22px] w-[170px] items-center rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">Custom Filter: {customFilter} ▾</span>}
+              label={<span className="inline-flex h-[22px] w-[170px] items-center justify-between rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">Custom Filter: {customFilter} <Caret /></span>}
               footer="Clear"
               onFooter={() => { setCustomFilter("None"); setCustomQuery(""); setPage(0); }}
               items={[...CUSTOM_FILTERS, ...state.customFilters].filter((option) => option.toLowerCase().includes(customQuery.toLowerCase())).map((label) => ({
@@ -1087,7 +1087,7 @@ export function LeadsView({
             </button>
             <Menu
               header="View Style"
-              label={<span className="inline-flex h-[22px] items-center rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">VIEW: {view} ▾</span>}
+              label={<span className="inline-flex h-[22px] items-center gap-1 rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">VIEW: {view} <Caret /></span>}
               items={[
                 ...(["Roomy", "Default", "Compact"] as const).map((label) => ({ label: `${view === label ? "●" : "○"} ${label}`, onClick: () => setView(label) })),
                 { label: `${onlyMine ? "☑" : "☐"} Only My Leads`, onClick: () => { setOnlyMine((value) => !value); setPage(0); } },
@@ -1095,15 +1095,15 @@ export function LeadsView({
             />
             <Menu
               header="Page Size"
-              label={<span className="inline-flex h-[22px] items-center rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">{pageSize} ▾</span>}
+              label={<span className="inline-flex h-[22px] items-center gap-1 rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">{pageSize} <Caret /></span>}
               items={[5, 10, 25, 50, 100].map((size) => ({ label: String(size), onClick: () => { setPageSize(size); setPage(0); } }))}
             />
             <span className="inline-flex items-center gap-1 whitespace-nowrap">
             <span className="text-[12px] font-bold">
               {filtered.length ? `${safePage * pageSize + 1} - ${Math.min(filtered.length, (safePage + 1) * pageSize)} of ${filtered.length}` : "0 of 0"}
             </span>
-            <button type="button" className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-30 md:h-auto md:w-auto md:px-1" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>‹</button>
-            <button type="button" className="inline-flex h-10 w-10 items-center justify-center text-[#1c93b5] disabled:opacity-30 md:h-auto md:w-auto md:px-1" disabled={safePage >= pages - 1} onClick={() => setPage((value) => value + 1)}>›</button>
+            <button type="button" aria-label="Previous page" className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-30 md:h-auto md:w-auto md:px-1" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}><IconPrev /></button>
+            <button type="button" aria-label="Next page" className="inline-flex h-10 w-10 items-center justify-center text-[#1c93b5] disabled:opacity-30 md:h-auto md:w-auto md:px-1" disabled={safePage >= pages - 1} onClick={() => setPage((value) => value + 1)}><IconNext /></button>
             </span>
           </>
         )}
@@ -1209,7 +1209,7 @@ export function LeadsView({
                       />
                       <div className="mt-1">
                         <Menu
-                          label={<span className="text-[11px] text-[#1c93b5]">Quick Actions ▾</span>}
+                          label={<span className="inline-flex items-center gap-1 text-[11px] text-[#1c93b5]">Quick Actions <Caret /></span>}
                           items={[
                             { label: "+ Add Note", onClick: () => chrome.openModal(<NoteModal onClose={chrome.closeModal} onSave={(body, _pinned, noteKind) => { log(row, "note", "Note added", body, noteKind); chrome.closeModal(); }} />) },
                             { label: "+ New Reminder", onClick: () => chrome.openModal(<ReminderModal leadId={row.id} onClose={chrome.closeModal} />) },
@@ -1233,11 +1233,11 @@ export function LeadsView({
                       </div>
                     </td> : null}
                     {leadColumns.includes("Registered") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Registered") + 1 }}>{tidyTime(row.registered)}<br />{row.source}</td> : null}
-                    {leadColumns.includes("Price/City") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Price/City") + 1 }}>{listPrice(row.price)}<br /><span className="inline-flex items-center gap-1" title="City"><MiniIcon kind="home" />{row.city && row.city !== "—" ? row.city : "n/a"}</span></td> : null}
+                    {leadColumns.includes("Price/City") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Price/City") + 1 }}>{listPrice(row.price)}<br /><span className="inline-flex items-center gap-1" title="City"><MiniIcon kind="home" />{row.city && row.city !== "—" && row.city !== "-" ? row.city : "n/a"}</span></td> : null}
                     {leadColumns.includes("Timeframe") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Timeframe") + 1 }}>{row.timeframe}</td> : null}
-                    {leadColumns.includes("Last Login") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Last Login") + 1 }}>{row.logins === 0 ? "—" : <>{tidyTime(row.lastLogin)}<br />{row.logins} Total</>}</td> : null}
+                    {leadColumns.includes("Last Login") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Last Login") + 1 }}>{row.logins === 0 ? "-" : <>{tidyTime(row.lastLogin)}<br />{row.logins} Total</>}</td> : null}
                     {leadColumns.includes("Last Touch") ? <td className="px-2 text-[12px] leading-5" style={{ order: leadColumns.indexOf("Last Touch") + 1 }}>
-                      <span className="inline-flex items-center gap-1 text-[#2e9e5b]" title="Phone"><MiniIcon kind="phone" /></span> <span className="inline-flex items-center gap-1 text-[#1c93b5]" title="Text"><MiniIcon kind="text" /></span> <span className="inline-flex items-center gap-1 text-[#e39b2b]" title="Email"><MiniIcon kind="mail" /></span> {row.lastTouch === "—" ? "—" : tidyTime(row.lastTouch)}<br />
+                      <span className="inline-flex items-center gap-1 text-[#2e9e5b]" title="Phone"><MiniIcon kind="phone" /></span> <span className="inline-flex items-center gap-1 text-[#1c93b5]" title="Text"><MiniIcon kind="text" /></span> <span className="inline-flex items-center gap-1 text-[#e39b2b]" title="Email"><MiniIcon kind="mail" /></span> {row.lastTouch === "—" || row.lastTouch === "-" ? "-" : tidyTime(row.lastTouch)}<br />
                       <span className="text-[#888]">{row.touchCount || 0}</span>
                     </td> : null}
                     {leadColumns.includes("Next Reminder") ? <td className={`px-2 text-[12px] ${row.overdue ? "text-[#d9363e]" : ""}`} style={{ order: leadColumns.indexOf("Next Reminder") + 1 }}>
@@ -1251,7 +1251,7 @@ export function LeadsView({
                       {(["agent", "partner", "listing"] as const).map((slot) => (
                         <div key={slot} className="block">
                         <Menu
-                          label={<span className="block text-[#329bb9] uppercase">{row.assigned[slot]} ▾</span>}
+                          label={<span className="inline-flex items-center gap-1 text-[#329bb9] uppercase">{row.assigned[slot]} <Caret /></span>}
                           items={(slot === "agent" ? assignChoices.agents : slot === "partner" ? assignChoices.partners : assignChoices.listing).map((name) => ({
                             label: name,
                             onClick: () => saveAssign(row.id, { ...row.assigned, [slot]: name }),
@@ -1481,10 +1481,10 @@ function LeadDetail({
       {!expanded ? (
         <aside className="w-[320px] shrink-0 overflow-auto rounded border border-[#e5e5e5] border-t-4 border-t-[#cfcfcf] bg-white shadow-md max-md:w-full max-md:max-w-full">
           <div className="flex items-center justify-between border-b border-[#eee] px-2 py-2 text-[18px] text-[#888]">
-            <button type="button" aria-label="Back to leads" className="inline-flex h-10 items-center px-2 text-[#666]" onClick={() => go(href.leadsReturn)}><span className="text-[14px] font-semibold text-[#1c93b5] md:hidden">Back</span><span className="max-md:hidden">✕</span></button>
-            <button type="button" onClick={onExpand} aria-label="Expand" className="px-1 text-[16px]">⤢</button>
-            <button type="button" aria-label="Previous lead" className={prev ? "px-1 text-[20px] text-[#1c93b5]" : "px-1 text-[20px] opacity-30"} disabled={!prev} onClick={() => prev && go(href.lead(prev.id, tab))}>‹</button>
-            <button type="button" aria-label="Next lead" className={next ? "px-1 text-[20px] text-[#1c93b5]" : "px-1 text-[20px] opacity-30"} disabled={!next} onClick={() => next && go(href.lead(next.id, tab))}>›</button>
+            <button type="button" aria-label="Back to leads" className="inline-flex h-10 items-center px-2 text-[#666]" onClick={() => go(href.leadsReturn)}><span className="text-[14px] font-semibold text-[#1c93b5] md:hidden">Back</span><span className="max-md:hidden"><IconClose /></span></button>
+            <button type="button" onClick={onExpand} aria-label="Expand" className="px-1 text-[16px]"><IconExpand /></button>
+            <button type="button" aria-label="Previous lead" className={prev ? "px-1 text-[#1c93b5]" : "px-1 opacity-30"} disabled={!prev} onClick={() => prev && go(href.lead(prev.id, tab))}><IconPrev className="h-4 w-4" /></button>
+            <button type="button" aria-label="Next lead" className={next ? "px-1 text-[#1c93b5]" : "px-1 opacity-30"} disabled={!next} onClick={() => next && go(href.lead(next.id, tab))}><IconNext className="h-4 w-4" /></button>
           </div>
           <div className="px-3 py-3 text-center">
             <span className="mx-auto grid h-7 w-7 place-items-center rounded-full border border-[#2f6fed] text-[11px] font-bold">{row.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span>
@@ -1492,7 +1492,7 @@ function LeadDetail({
               {row.name}
               <span className="inline-flex h-4 w-4 text-[#2f6fed]" title={verify}>{verify === "locked" ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="7" width="8" height="6" rx="1" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5 6.2 12 13 4" /></svg>}</span>
               <Menu
-                label={<span className="text-[12px] text-[#888]">▾</span>}
+                label={<span className="text-[12px] text-[#888]"><Caret /></span>}
                 items={[
                   { label: "Verified & unlocked", onClick: () => update((current) => ({ ...current, verify: { ...current.verify, [row.id]: "verified" } })) },
                   { label: "Unverified & unlocked", onClick: () => update((current) => ({ ...current, verify: { ...current.verify, [row.id]: "unlocked" } })) },
@@ -1503,7 +1503,7 @@ function LeadDetail({
             <div className="text-[15px]">
               {row.phone} <span className="inline-flex align-middle text-[#2e9e5b]"><ValidityIcon ok /></span>
               <Menu
-                label={<span className="ml-1 text-[12px] text-[#888]">▾</span>}
+                label={<span className="ml-1 text-[12px] text-[#888]"><Caret /></span>}
                 items={[
                   { label: "Call Lead", onClick: () => { void fetch("/api/office/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ channel: "voice", to: row.phone, body: `Call ${row.name}` }) }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; if (!response.ok) { chrome.toast(data?.message || "Calling is not connected."); return; } onLog(row, "call", "Call placed", `Twilio is calling ${row.phone}.`); chrome.toast(`Twilio is calling ${row.phone}.`); }); } },
                   { label: "Text Lead", onClick: () => composer.text(row.phone, (value) => sendLead("sms", value)) },
@@ -1527,7 +1527,7 @@ function LeadDetail({
             <div className="mt-2">
               <Menu
                 className="w-full"
-                label={<span className="flex w-full items-center justify-between bg-[#e39b2b] px-2 py-1.5 text-[13px] text-white">{row.pipeline} ({new Intl.DateTimeFormat("en-US", { timeZone: "America/Vancouver", month: "2-digit", day: "2-digit", year: "2-digit" }).format(new Date(row.registeredAt || Date.now()))}) ▾</span>}
+                label={<span className="flex w-full items-center justify-between bg-[#e39b2b] px-2 py-1.5 text-[13px] text-white">{row.pipeline} ({new Intl.DateTimeFormat("en-US", { timeZone: "America/Vancouver", month: "2-digit", day: "2-digit", year: "2-digit" }).format(new Date(row.registeredAt || Date.now()))}) <Caret className="text-white" /></span>}
                 items={PIPELINES.map((stage) => ({ label: stage, onClick: () => onPipeline(row.id, stage) }))}
               />
             </div>
@@ -1575,10 +1575,10 @@ function LeadDetail({
       <section className="min-w-0 w-full max-w-full flex-1 overflow-auto bg-[#f4fbfd] p-3 max-md:overflow-x-hidden">
         {expanded ? (
           <div className="mb-2 flex items-center gap-4 border border-[#eee] bg-white px-2 py-1 text-[18px] text-[#888]">
-            <button type="button" aria-label="Close" className="px-1 text-[#666]" onClick={() => go(href.leadsReturn)}>✕</button>
-            <button type="button" onClick={onExpand} aria-label="Collapse" className="px-1 text-[16px]">⤡</button>
-            <button type="button" aria-label="Previous lead" className={prev ? "px-1 text-[20px] text-[#1c93b5]" : "px-1 text-[20px] opacity-30"} disabled={!prev} onClick={() => prev && go(href.lead(prev.id, tab))}>‹</button>
-            <button type="button" aria-label="Next lead" className={next ? "px-1 text-[20px] text-[#1c93b5]" : "px-1 text-[20px] opacity-30"} disabled={!next} onClick={() => next && go(href.lead(next.id, tab))}>›</button>
+            <button type="button" aria-label="Close" className="px-1 text-[#666]" onClick={() => go(href.leadsReturn)}><IconClose /></button>
+            <button type="button" onClick={onExpand} aria-label="Collapse" className="px-1 text-[16px]"><IconExpand /></button>
+            <button type="button" aria-label="Previous lead" className={prev ? "px-1 text-[#1c93b5]" : "px-1 opacity-30"} disabled={!prev} onClick={() => prev && go(href.lead(prev.id, tab))}><IconPrev className="h-4 w-4" /></button>
+            <button type="button" aria-label="Next lead" className={next ? "px-1 text-[#1c93b5]" : "px-1 opacity-30"} disabled={!next} onClick={() => next && go(href.lead(next.id, tab))}><IconNext className="h-4 w-4" /></button>
           </div>
         ) : null}
         <NoteComposer onSave={(body, pinned, noteKind) => { onLog(row, "note", "Note added", body, noteKind, pinned); chrome.toast(pinned ? "Note pinned." : "Note added."); }} />
@@ -1782,7 +1782,7 @@ function LeadDetail({
               return (
               <article key={track.id} className="relative mb-3 border border-[#e5e5e5] bg-white p-3 shadow-sm">
                 <span className={`absolute top-0 right-10 px-2 py-1 text-[10px] text-white ${paused ? "bg-[#e39b2b]" : "bg-[#2e9e5b]"}`}>{paused ? "PAUSED" : "ACTIVE"}</span>
-                <button type="button" className="absolute top-1 right-2 px-1 text-[16px]" aria-label="Track menu" onClick={() => setTrackMenu(trackMenu === track.id ? null : track.id)}>⋮</button>
+                <button type="button" className="absolute top-1 right-2 px-1 text-[16px]" aria-label="Track menu" onClick={() => setTrackMenu(trackMenu === track.id ? null : track.id)}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden><circle cx="8" cy="3.2" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="8" cy="12.8" r="1.3" /></svg></button>
                 {trackMenu === track.id ? (
                   <div className="absolute top-7 right-2 z-10 border border-[#ddd] bg-white text-[13px] shadow">
                     <button type="button" className="block w-full px-3 py-1 text-left hover:bg-[#f6f6f6]" onClick={() => { setTrackStatus(row.id, track.id, paused ? "active" : "paused"); setTrackMenu(null); }}>{paused ? "Resume" : "Pause"}</button>
@@ -1886,14 +1886,14 @@ function CustomFieldValues({ leadId, editing }: { leadId: string; editing: boole
           {editing ? (
             field.type === "True/False" ? (
               <select className={inputCls} value={values[field.id] || ""} onChange={(event) => save({ ...values, [field.id]: event.target.value })}>
-                <option value="">—</option>
+                <option value="">-</option>
                 <option>True</option>
                 <option>False</option>
               </select>
             ) : (
               <input className={inputCls} type={field.type === "Date" ? "date" : field.type === "Number" ? "number" : "text"} value={values[field.id] || ""} onChange={(event) => save({ ...values, [field.id]: event.target.value })} />
             )
-          ) : <p className="text-[13px]">{values[field.id] || "—"}</p>}
+          ) : <p className="text-[13px]">{values[field.id] || "-"}</p>}
         </label>
       ))}
     </div>
@@ -1966,7 +1966,7 @@ function InfoTab({
           setEdit((value) => !value);
         }}>{edit ? "Save" : "Edit"}</Btn>
       </div>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 grid-cols-2">
         <div>
           <p className="mb-2 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Key Info</p>
           {fields.map(([label, key]) => (
@@ -1982,7 +1982,6 @@ function InfoTab({
             <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setEdit(true)}>Edit</button>
             <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setForm({ ...form, email2: "" })}>Clear</button>
           </div>
-          <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Custom Fields</p>
           <LeadCustomFields leadId={row.id} />
           <p className="mt-2 text-[11px] text-[#888]">*This site is not designed or intended to collect sensitive confidential customer information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential customer information or non-public personal information in the text fields or comment boxes on this site.</p>
         </div>
@@ -2012,7 +2011,7 @@ function InfoTab({
                 <select className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })}>
                   {options.map((item) => <option key={item}>{item}</option>)}
                 </select>
-              ) : <p>{form[key] || "—"}</p>}
+              ) : <p>{form[key] || "-"}</p>}
             </div>
           ))}
           {[

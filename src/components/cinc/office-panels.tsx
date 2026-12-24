@@ -10,6 +10,27 @@ const LAYOUTS = ["Default", "Lucid", "Spring", "Circles", "Split", "Photo", "Vid
 const PALETTES = ["Tetra", "Marlin", "Monarch", "Lagoon", "Harbor", "Dune", "Iris", "Pebble", "Fern", "Copper", "Glacier", "Ink", "Castle", "Sand"];
 const FONTS = ["Lato", "Roboto", "Work Sans", "Merriweather", "Source Sans"];
 
+export function AiSeoPanel() {
+  const chrome = useChrome();
+  const [title, setTitle] = useState("Greater Vancouver Area Home Search");
+  const [description, setDescription] = useState("Search homes for sale across Greater Vancouver.");
+  return (
+    <div className="border border-[#ddd] bg-white p-4 text-[13px]">
+      <h1 className="text-[18px] font-semibold">AI & SEO Settings</h1>
+      <p className="mt-2 text-[#555]">Manage AI discoverability and SEO settings for your consumer site.</p>
+      <label className="mt-4 block">Site title
+        <input className={`${inputCls} mt-1`} value={title} onChange={(event) => setTitle(event.target.value)} />
+      </label>
+      <label className="mt-3 block">Meta description
+        <textarea className="mt-1 h-24 w-full border border-[#ccc] p-2" value={description} onChange={(event) => setDescription(event.target.value)} />
+      </label>
+      <div className="mt-3 text-right">
+        <Btn kind="blue" onClick={() => { void saveOfficePrefs({ aiSeo: { title, description } }).then((error) => chrome.toast(error || "AI & SEO settings updated.")); }}>Update</Btn>
+      </div>
+    </div>
+  );
+}
+
 export function ThemeLayoutPicker() {
   const [layout, setLayout] = useState<(typeof LAYOUTS)[number]>("Default");
   const [palette, setPalette] = useState("Tetra");
@@ -100,21 +121,20 @@ export function SearchSettingsPanel() {
   }, []);
   const set = (key: keyof SearchDefaults, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const origin = typeof window === "undefined" ? "https://vancouverpropertysearch.ca" : window.location.origin;
+  const save = (message: string) => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || message)); };
   return (
     <div className="space-y-4">
-      <h1 className="text-[18px] font-semibold">PDQ Search Settings</h1>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
-        <h2 className="mb-2 font-bold">Search Widget</h2>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="font-bold">Search Widget</h2>
+          <Btn kind="blue" onClick={() => save("Search widget saved.")}>Update</Btn>
+        </div>
         <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide an interactive search widget for your users:</p>
         <textarea readOnly className="h-20 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/search" title="Search homes" style="width:100%;height:640px;border:0"></iframe>`} />
-      </section>
-      <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
-        <h2 className="mb-2 font-bold">Home Value Widget</h2>
+        <h2 className="mt-4 mb-2 font-bold">Home Value Widget</h2>
         <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide a home valuation for your users:</p>
         <textarea readOnly className="h-20 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/seller/homeestimate/homevaluation" title="Home value" style="width:100%;height:720px;border:0"></iframe>`} />
-      </section>
-      <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
-        <h2 className="mb-3 font-bold">Default Settings</h2>
+        <h2 className="mt-4 mb-3 font-bold">Default Settings</h2>
         {([
           ["Keyword", "keyword"],
           ["City", "city"],
@@ -126,23 +146,28 @@ export function SearchSettingsPanel() {
         ] as const).map(([label, key]) => (
           <label key={key} className="mb-2 block">{label}<input className={inputCls} value={form[key]} onChange={(event) => set(key, event.target.value)} /></label>
         ))}
+        <label className="block">Sort By
+          <select className={inputCls} value={form.sortOverride} onChange={(event) => set("sortOverride", event.target.value)}>
+            {["None", "Highest Price", "Lowest Price", "Latest Listings", "Baths", "Beds", "Year Built"].map((option) => <option key={option}>{option}</option>)}
+          </select>
+        </label>
+      </section>
+      <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
+        <div className="mb-3 flex items-center justify-between">
+          <h1 className="text-[18px] font-semibold">PDQ Search Settings</h1>
+          <Btn kind="blue" onClick={() => save("PDQ search settings saved.")}>Update</Btn>
+        </div>
         <label className="mb-2 block">Default Layout
           <select className={inputCls} value={form.layout} onChange={(event) => set("layout", event.target.value)}>
             <option>List</option>
             <option>Grid</option>
           </select>
         </label>
-        <label className="mb-2 block">PDQ Sort Default
+        <label className="block">PDQ Sort Default
           <select className={inputCls} value={form.sortBy} onChange={(event) => set("sortBy", event.target.value)}>
-            {[["none", "None"], ["highestprice", "Highest Price"], ["lowestprice", "Lowest Price"], ["latest", "Latest Listings"], ["baths", "Baths"], ["beds", "Beds"], ["newest", "Year Built"]].map(([code, label]) => <option key={code} value={label}>{label} ({code})</option>)}
+            {["None", "Highest Price", "Lowest Price", "Latest Listings", "Baths", "Beds", "Year Built"].map((label) => <option key={label}>{label}</option>)}
           </select>
         </label>
-        <label className="block">Sort By
-          <select className={inputCls} value={form.sortOverride} onChange={(event) => set("sortOverride", event.target.value)}>
-            {["None", "Highest Price", "Lowest Price", "Latest Listings", "Baths", "Beds", "Year Built"].map((option) => <option key={option}>{option}</option>)}
-          </select>
-        </label>
-        <div className="mt-3 text-right"><Btn kind="blue" onClick={() => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || "Search settings saved.")); }}>Update</Btn></div>
       </section>
       {note ? <p className="text-[13px] text-[#1c93b5]">{note}</p> : null}
     </div>
@@ -175,14 +200,10 @@ export function DialerSettingsPanel() {
     <div className="border border-[#ddd] bg-white p-4 text-[13px]">
       <h1 className="mb-3 text-[18px] font-semibold">Dialer Settings</h1>
       <h2 className="font-bold">Dialer Account Settings</h2>
-      <div className="mt-2 border border-[#e5e5e5] bg-[#f7f7f7] p-3">
-        <p className="text-[12px] uppercase text-[#888]">Dialer plan</p>
-        <p className="text-[22px] font-semibold">$75 for 3 dialers</p>
-        <p className="text-[13px] text-[#555]">{lines.length} dialer(s) currently in use.</p>
-        <p className="text-[12px] text-[#666]">Visit Help & Training for dialer setup instructions.</p>
-      </div>
-      <p className="mt-2">{status}</p>
       <p className="mt-2 text-[13px]">Dialer Account Status: {status.startsWith("Connected") || number ? "ACTIVE" : "NOT CONNECTED"}</p>
+      <p className="mt-1 text-[22px] font-semibold">$75 for 3 dialers</p>
+      <p className="text-[13px] text-[#555]">{lines.length} dialer(s) currently in use.</p>
+      <p className="text-[12px] text-[#666]">Visit Help & Training for dialer setup instructions.</p>
       <button type="button" className="mt-2 border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setNote("A number request was saved for the office.")}>Request a number</button>
       <h2 className="mt-4 font-bold">Dialer Agent Settings</h2>
       <p className="mt-1 text-[13px] text-[#555]">Add or remove a dialer for each agent. Agents without a dialer cannot place calls from the office.</p>
@@ -208,7 +229,9 @@ export function DialerSettingsPanel() {
       </div>
       <h2 className="mt-4 font-bold">Dialer Recording Settings</h2>
       <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={summary} onChange={(event) => { setSummary(event.target.checked); void saveOfficePrefs({ dialerSettings: { agent, summary: event.target.checked, number, lines } }); }} /> Site-wide call recording</label>
+      <p className="ml-6 text-[12px] text-[#666]">Record every office call and keep the recording with the lead.</p>
       <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" defaultChecked /> Call is being recorded message</label>
+      <p className="ml-6 text-[12px] text-[#666]">Play a short notice that the call is being recorded.</p>
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>
   );
@@ -247,7 +270,7 @@ export function CustomFieldsPanel() {
     <div className="border border-[#ddd] bg-white p-4 text-[13px]">
       <h1 className="text-[18px] font-semibold">Custom Fields</h1>
       <p className="mt-2 max-w-2xl text-[#444]">Manage custom fields that are not available by default. As you create custom fields, they&apos;ll become available to each of your leads. Information can be added/deleted/edited on the Lead Details page in the Custom Field section.</p>
-      <p className="mt-2 max-w-2xl text-[12px] text-[#666]">*This site is not designed or intended to collect sensitive confidential customer information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential customer information or non-public personal information in the text fields or comment boxes on this site.</p>
+      <p className="mt-2 max-w-2xl text-[12px] text-[#666]">*This site is not designed or intended to collect sensitive confidential information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential information or non-public personal information in the text fields or comment boxes on this site.</p>
       <h2 className="mt-4 text-[16px] font-semibold">Add a New Field</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         <input className={`${inputCls} max-w-xs`} placeholder="New Field Name" value={name} onChange={(event) => setName(event.target.value)} />
@@ -413,11 +436,14 @@ export function PageEditor({ page }: { page: string }) {
         {sections.map((section) => (
           <section key={section.id} className="border border-[#e5e5e5] bg-white p-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">{section.name}</h2>
+              <h2 className="text-[14px] font-semibold">{section.name}</h2>
               <span className="flex items-center gap-2 text-[#666]">
-                <button type="button" aria-label="Drag section" className="cursor-grab">⋮⋮</button>
-                <button type="button" aria-label="Edit section" onClick={() => { const name = window.prompt("Section name", section.name); if (name) setSections((current) => current.map((item) => item.id === section.id ? { ...item, name } : item)); }}>✎</button>
-                <button type="button" aria-label="Delete section" className="text-[#d9363e]" onClick={() => setSections((current) => current.filter((item) => item.id !== section.id))}>✕</button>
+                <button type="button" aria-label="Drag section" className="cursor-grab">
+                  <svg className="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden><circle cx="5" cy="4" r="1.2" /><circle cx="11" cy="4" r="1.2" /><circle cx="5" cy="8" r="1.2" /><circle cx="11" cy="8" r="1.2" /><circle cx="5" cy="12" r="1.2" /><circle cx="11" cy="12" r="1.2" /></svg>
+                </button>
+                <button type="button" aria-label="Section menu" onClick={() => { const name = window.prompt("Section name", section.name); if (name) setSections((current) => current.map((item) => item.id === section.id ? { ...item, name } : item)); }}>
+                  <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg>
+                </button>
               </span>
             </div>
             <label className="mt-2 block"><input type="checkbox" checked={section.show} onChange={(event) => setSections((current) => current.map((item) => item.id === section.id ? { ...item, show: event.target.checked } : item))} /> Show Section</label>
@@ -429,7 +455,6 @@ export function PageEditor({ page }: { page: string }) {
                     <div className="p-2">
                       <p className="font-semibold text-[#7ec8de]">{card.address}</p>
                       <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"} | {card.beds} beds | {card.baths} baths</p>
-                      <p className="text-[11px] text-[#888]">MLS® {card.mls || card.id}</p>
                     </div>
                   </div>
                 ))}

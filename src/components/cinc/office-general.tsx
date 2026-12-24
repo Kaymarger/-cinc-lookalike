@@ -131,19 +131,23 @@ export function OfficeGeneralSettings() {
         </label>
         <Field label="Auto-Reassign leads after">
           <select className={inputCls} value={`${form.reassignAmount || "6"} ${form.reassignUnit || "minute(s)"}`} onChange={(event) => { const [amount, unit] = event.target.value.split(" "); set("reassignAmount", amount); set("reassignUnit", (unit || "minute(s)") as OfficeSettings["reassignUnit"]); }}>
-            {["1 minute(s)", "2 minute(s)", "3 minute(s)", "4 minute(s)", "5 minute(s)", "6 minute(s)", "10 minute(s)", "15 minute(s)", "30 minute(s)", "1 hour(s)", "2 hour(s)", "4 hour(s)", "8 hour(s)", "12 hour(s)", "1 day(s)", "2 day(s)", "3 day(s)", "7 day(s)"].map((item) => <option key={item}>{item}</option>)}
+            {[
+              ...Array.from({ length: 59 }, (_, index) => `${index + 1} minute(s)`),
+              ...Array.from({ length: 24 }, (_, index) => `${index + 1} hour(s)`),
+              ...Array.from({ length: 7 }, (_, index) => `${index + 1} day(s)`),
+            ].map((item) => <option key={item}>{item}</option>)}
           </select>
         </Field>
         <Field label="Auto-Reassign Timeframe">
           <select className={inputCls} value={form.reassignFrom} onChange={(event) => set("reassignFrom", event.target.value)}>{CLOCK_HOURS.map((item) => <option key={item} value={item}>{item === "12:00 PM" ? "12:00 PM (Noon)" : item}</option>)}</select>
         </Field>
-        <Field label="To">
+        <Field label=" To ">
           <select className={inputCls} value={form.reassignTo} onChange={(event) => set("reassignTo", event.target.value)}>{CLOCK_HOURS.filter((item) => item !== "12:00 AM (Midnight)").map((item) => <option key={item} value={item}>{item === "12:00 PM" ? "12:00 PM (Noon)" : item}</option>)}</select>
         </Field>
       </Box>
       <Box title="AI & SEO">
         <p className="mb-2 text-[13px] text-[#555]">Manage AI discoverability and SEO settings for your consumer site.</p>
-        <a href="/account/ai-seo" className="inline-flex h-8 items-center bg-[#1c93b5] px-3 text-[13px] text-white">Open AI & SEO Settings</a>
+        <a href="/dashboard/settings/ai-seo" className="inline-flex h-8 items-center bg-[#1c93b5] px-3 text-[13px] text-white">Open AI & SEO Settings</a>
       </Box>
     </div>
   );

@@ -17,6 +17,7 @@ const OFFICE_PAGES = [
   "/dashboard/landing",
   "/dashboard/settings",
   "/dashboard/pages",
+  "/account/ai-seo",
 ];
 
 function pathOf(pathname: string): string {
@@ -44,7 +45,9 @@ export const OFFICE_SHELL_PATHS = [
   "/dashboard/settings/dialer",
   "/dashboard/settings/search",
   "/dashboard/settings/theme",
+  "/dashboard/settings/ai-seo",
   "/dashboard/pages/home",
+  "/account/ai-seo",
 ] as const;
 
 /** How the auth proxy treats a request. Login stays public. Everything else in the office requires a session. */

@@ -162,7 +162,7 @@ export function LeadSearches({ leadId }: { leadId: string; leadEmail: string }) 
     <div className="mt-2 text-left">
       {searches.some((search) => savedSearchSummary(search)) ? null : (
       <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => openForm()}>
-        🔍 + Saved Search
+        <span className="inline-flex items-center gap-1"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><circle cx="7" cy="7" r="4.2" /><path d="M10.4 10.4 14 14" /></svg> + Saved Search</span>
       </button>
       )}
       {notice ? <p className="mt-1 text-[11px] text-[#8a5a00]">{notice}</p> : null}

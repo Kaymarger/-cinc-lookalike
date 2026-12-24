@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useChrome } from "./chrome-context";
+import { IconGear } from "./ui";
 
 type Vendor = {
   id: string;
@@ -96,14 +97,16 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[12px]">
         <h2 className="mr-2 text-[16px] font-bold">Vendor List</h2>
         {["Show All", "Preferred"].map((item) => (
-          <button key={item} type="button" className={`border px-2 py-1 ${filter === item ? "border-[#1c93b5] text-[#1c93b5]" : "border-[#ccc] bg-white"}`} onClick={() => setFilter(item)}>{item === "Preferred" ? "★ Preferred" : item}</button>
+          <button key={item} type="button" className={`border px-2 py-1 ${filter === item ? "border-[#1c93b5] text-[#1c93b5]" : "border-[#ccc] bg-white"}`} onClick={() => setFilter(item)}>{item}</button>
         ))}
-        <select className="h-8 border border-[#ccc] bg-white px-2 text-[13px]" aria-label="Vendor Type" value={type} onChange={(event) => setType(event.target.value)}>
-          <option value="">Vendor Type</option>
-          {types.map((item) => <option key={item}>{item}</option>)}
-        </select>
+        <label className="text-[12px] text-[#555]">Vendor Type
+          <select className="mt-1 block h-8 border border-[#ccc] bg-white px-2 text-[13px]" aria-label="Vendor Type" value={type} onChange={(event) => setType(event.target.value)}>
+            <option value="">Vendor Type</option>
+            {types.map((item) => <option key={item}>{item}</option>)}
+          </select>
+        </label>
       </div>
-      <p className="mb-3 flex items-center text-[13px] text-[#666]">ALL VENDORS • {shown.length}<button type="button" aria-label="Vendor settings" className="ml-auto text-[14px]" onClick={() => chrome.toast("Vendor settings are on this page.")}>⚙</button></p>
+      <p className="mb-3 flex items-center text-[13px] text-[#666]">ALL VENDORS • {shown.length}<button type="button" aria-label="Vendor settings" className="ml-auto grid h-7 w-7 place-items-center rounded-full bg-[#ececec] text-[#666]" onClick={() => chrome.toast("Vendor settings are on this page.")}><IconGear /></button></p>
       <div className="flex flex-wrap gap-3">
         <button type="button" className="grid h-36 w-full max-w-4xl place-items-center border-2 border-dashed border-[#bbb] text-center text-[#888]" onClick={() => setDraft(blank())}>
           <span className="block text-[13px] font-semibold tracking-wide">ADD VENDOR</span>
@@ -115,10 +118,10 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
             <p className="text-[12px] text-[#666]">{vendor.type}</p>
             <p className="truncate text-[12px]">{vendor.email}</p>
             {vendor.cell || vendor.phone ? <p className="text-[12px]">{vendor.cell || vendor.phone}</p> : null}
-            <button type="button" className="mt-1 text-[#1c93b5]" onClick={() => void save({ ...vendor, preferred: !vendor.preferred })}>{vendor.preferred ? "★ Preferred" : "Mark preferred"}</button>
+            <button type="button" className="mt-1 border border-[#ccc] bg-white px-2 py-0.5 text-[12px]" onClick={() => void save({ ...vendor, preferred: !vendor.preferred })}>{vendor.preferred ? "Preferred" : "Mark preferred"}</button>
             <div className="mt-1 flex gap-2">
               <button type="button" className="text-[#1c93b5]" onClick={() => setDraft(vendor)}>Edit</button>
-              <button type="button" className="text-[#d9363e]" onClick={(event) => { event.stopPropagation(); if (window.confirm(`Delete ${vendor.name}?`)) void remove(vendor.id); }}>Delete</button>
+              <button type="button" className="text-[#d9363e]" onClick={(event) => { event.stopPropagation(); if (window.confirm(`Delete ${vendor.name}? This cannot be undone.`)) void remove(vendor.id); }}>Delete</button>
             </div>
           </article>
         ))}
@@ -148,7 +151,7 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
           <label className="mb-2 block">Description
             <textarea className="mt-1 h-16 w-full border border-[#ccc] px-2 py-1" value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} />
           </label>
-          <label className="mb-2 block"><input type="checkbox" checked={draft.preferred} onChange={(event) => setDraft({ ...draft, preferred: event.target.checked })} /> ★ Preferred</label>
+          <label className="mb-2 block"><input type="checkbox" checked={draft.preferred} onChange={(event) => setDraft({ ...draft, preferred: event.target.checked })} /> Preferred</label>
           {formError ? <p role="alert" className="mb-2 bg-[#fde7ec] px-2 py-1 text-[#c62828]">{formError}</p> : null}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setDraft(null)}>Cancel</button>

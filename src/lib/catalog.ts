@@ -72,7 +72,11 @@ export async function catalogFeatured(limit = 12): Promise<Property[]> {
       /* Keep the featured rows already loaded. */
     }
   }
-  return JSON.parse(JSON.stringify(live.slice(0, limit).map((property) => ({ ...property, images: (property.images || []).slice(0, 1) })))) as Property[];
+  return JSON.parse(JSON.stringify(live.slice(0, limit).map((property) => ({
+    ...property,
+    brokerage: property.brokerage || (/108 W Esplanade/i.test(property.address || "") ? "RE/MAX Crest Realty" : property.brokerage),
+    images: (property.images || []).slice(0, 1),
+  })))) as Property[];
 }
 
 export const catalogListing = cache(async function catalogListing(id: string): Promise<Property | null> {

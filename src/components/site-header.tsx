@@ -81,7 +81,7 @@ export function SiteHeader() {
   const { ready, user, signOut } = useDemoAuth();
   const office = useOfficeSession();
   const agent = office.user;
-  const { openSignup } = useAuthModal();
+  const { openSignup, openLogin } = useAuthModal();
 
   function close() {
     setMenuOpen(false);
@@ -206,7 +206,7 @@ export function SiteHeader() {
             <div className="flex items-center">
               <button
                 type="button"
-                onClick={() => openSignup()}
+                onClick={() => openLogin()}
                 className="px-3 py-3 text-[12px] font-bold tracking-[1px] text-[#1f2930] uppercase hover:text-[#3498d8]"
               >
                 Log In
@@ -269,7 +269,7 @@ export function SiteHeader() {
                   type="button"
                   onClick={() => {
                     close();
-                    openSignup();
+                    openLogin();
                   }}
                   className={cn("border border-white px-3 py-2 text-[12px] font-bold tracking-[1px] uppercase")}
                 >

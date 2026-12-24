@@ -78,7 +78,7 @@ export type CincRoute =
   | { view: "seller" }
   | { view: "website"; page: string }
   | { view: "landing"; category: "all" | "buyers" | "sellers" | "contact" }
-  | { view: "settings"; tab: "profile" | "settings" | "integrations" | "advanced" | "notifications" | "customlinks" | "general" | "searchpage" | "dialer" | "fields" | "theme" | "billing" }
+  | { view: "settings"; tab: "profile" | "settings" | "integrations" | "advanced" | "notifications" | "customlinks" | "general" | "searchpage" | "dialer" | "fields" | "theme" | "billing" | "aiseo" }
   | { view: "contacts"; mode: "vendors" | "people" }
   | { view: "users"; mode: "manage" | "routing" }
   | { view: "gmail" }
@@ -110,12 +110,14 @@ export function parseRoute(pathname: string, hash: string): CincRoute {
     return { view: "deals", board };
   }
   if (pathname.startsWith("/dashboard/sellersuite")) return { view: "seller" };
+  if (pathname.startsWith("/account/ai-seo")) return { view: "settings", tab: "aiseo" };
   if (pathname.startsWith("/dashboard/settings")) {
     if (pathname.includes("/search")) return { view: "settings", tab: "searchpage" };
     if (pathname.includes("/dialer")) return { view: "settings", tab: "dialer" };
     if (pathname.includes("/customfields") || pathname.includes("/fields")) return { view: "settings", tab: "fields" };
     if (pathname.includes("/theme")) return { view: "settings", tab: "theme" };
     if (pathname.includes("/billing")) return { view: "settings", tab: "billing" };
+    if (pathname.includes("/ai-seo") || pathname.includes("/aiseo")) return { view: "settings", tab: "aiseo" };
     return { view: "settings", tab: "general" };
   }
   if (pathname.startsWith("/dashboard/landing")) {
@@ -184,7 +186,10 @@ export function parseRoute(pathname: string, hash: string): CincRoute {
   if (a === "dialer") return { view: "dialer" };
   if (a === "calendar") return { view: "calendar" };
   if (a === "tasks") return { view: "tasks" };
-  if (a === "website") return { view: "website", page: b === "theme" ? "theme" : (c || b || "home") };
+  if (a === "website") {
+    if (b === "accelerator") return { view: "website", page: c === "sites" ? "sites" : c === "mysite" ? "mysite" : "accelerator" };
+    return { view: "website", page: b === "theme" ? "theme" : (c || b || "home") };
+  }
   if (a === "marketing") return { view: "marketing" };
   if (a === "reports") return { view: "reports" };
   return { view: "launchpad" };
@@ -264,6 +269,8 @@ export function titleOf(route: CincRoute): string {
       return "Properties";
     case "seller":
     case "website":
+      if (route.view === "website" && (route.page === "accelerator" || route.page === "mysite")) return "Agent Accelerator";
+      if (route.view === "website" && route.page === "sites") return "All Sites";
       return route.view === "website" ? "Page Editor" : "";
     case "landing":
       return "Landing Pages";
@@ -273,6 +280,7 @@ export function titleOf(route: CincRoute): string {
       if (route.tab === "dialer") return "Dialer Settings";
       if (route.tab === "billing") return "Billing & Invoices";
       if (route.tab === "theme") return "Choose Your Layout";
+      if (route.tab === "aiseo") return "AI & SEO Settings";
       return "Settings";
     case "users":
       return route.mode === "routing" ? "Lead Routing" : "Agents";
@@ -285,7 +293,7 @@ export function titleOf(route: CincRoute): string {
     case "tasks":
       return "To Do";
     case "marketing":
-      return "Marketing Dashboard";
+      return "";
     case "reports":
       return "Reports";
     default:

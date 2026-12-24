@@ -39,6 +39,14 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     const next = params.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${next ? `?${next}` : ""}`);
   }, []);
+  useEffect(() => {
+    if (!mode) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMode(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode]);
 
   return (
     <AuthModalContext.Provider
@@ -180,7 +188,7 @@ function AuthDialog({
         aria-label="Close sign in"
         onClick={onClose}
       />
-      <div className="relative z-[1] w-full max-w-[460px] bg-white px-6 py-7 shadow-xl sm:px-8">
+      <div role="dialog" aria-modal="true" aria-label={mode === "login" ? "Log In" : "Free Access"} className="relative z-[1] w-full max-w-[460px] bg-white px-6 py-7 shadow-xl sm:px-8">
         <button
           type="button"
           onClick={onClose}
