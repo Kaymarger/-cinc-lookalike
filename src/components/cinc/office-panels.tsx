@@ -10,23 +10,103 @@ const LAYOUTS = ["Default", "Lucid", "Spring", "Circles", "Split", "Photo", "Vid
 const PALETTES = ["Tetra", "Marlin", "Monarch", "Lagoon", "Harbor", "Dune", "Iris", "Pebble", "Fern", "Copper", "Glacier", "Ink", "Castle", "Sand"];
 const FONTS = ["Lato", "Roboto", "Work Sans", "Merriweather", "Source Sans"];
 
+const DEFAULT_LLMS = `# Greater Vancouver Area Home Search
+> Search homes for sale across Greater Vancouver with Casey Archibald.
+
+## Site
+- Home: https://vancouverpropertysearch.ca/
+- Search: https://vancouverpropertysearch.ca/search
+- Featured: https://vancouverpropertysearch.ca/featured
+- Contact: https://vancouverpropertysearch.ca/contact
+`;
+
+const DEFAULT_JSONLD = `{
+  "@context": "https://schema.org",
+  "@type": "RealEstateAgent",
+  "name": "Casey Archibald",
+  "url": "https://vancouverpropertysearch.ca"
+}`;
+
 export function AiSeoPanel() {
   const chrome = useChrome();
   const [title, setTitle] = useState("Greater Vancouver Area Home Search");
   const [description, setDescription] = useState("Search homes for sale across Greater Vancouver.");
+  const [llms, setLlms] = useState(DEFAULT_LLMS);
+  const [schemas, setSchemas] = useState<string[]>([DEFAULT_JSONLD]);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    void loadOfficePrefs().then((prefs) => {
+      const saved = prefs.aiSeo;
+      if (!saved || typeof saved !== "object") return;
+      const row = saved as { title?: string; description?: string; llms?: string; schemas?: string[] };
+      if (row.title) setTitle(row.title);
+      if (row.description) setDescription(row.description);
+      if (typeof row.llms === "string") setLlms(row.llms);
+      if (Array.isArray(row.schemas) && row.schemas.length) setSchemas(row.schemas);
+    });
+  }, []);
+  function persist(message: string, patch?: { title?: string; description?: string; llms?: string; schemas?: string[] }) {
+    const next = { title, description, llms, schemas, ...patch };
+    void saveOfficePrefs({ aiSeo: next }).then((error) => {
+      setNote(error || message);
+      chrome.toast(error || message);
+    });
+  }
   return (
-    <div className="border border-[#ddd] bg-white p-4 text-[13px]">
-      <h1 className="text-[18px] font-semibold">AI & SEO Settings</h1>
-      <p className="mt-2 text-[#555]">Manage AI discoverability and SEO settings for your consumer site.</p>
-      <label className="mt-4 block">Site title
-        <input className={`${inputCls} mt-1`} value={title} onChange={(event) => setTitle(event.target.value)} />
-      </label>
-      <label className="mt-3 block">Meta description
-        <textarea className="mt-1 h-24 w-full border border-[#ccc] p-2" value={description} onChange={(event) => setDescription(event.target.value)} />
-      </label>
-      <div className="mt-3 text-right">
-        <Btn kind="blue" onClick={() => { void saveOfficePrefs({ aiSeo: { title, description } }).then((error) => chrome.toast(error || "AI & SEO settings updated.")); }}>Update</Btn>
+    <div className="space-y-4 text-[13px]">
+      <div className="border border-[#ddd] bg-white p-4">
+        <h1 className="text-[18px] font-semibold">AI & SEO Settings</h1>
+        <p className="mt-2 text-[#555]">Manage AI discoverability and SEO settings for your consumer site.</p>
+        <label className="mt-4 block">Site title
+          <input className={`${inputCls} mt-1`} value={title} onChange={(event) => setTitle(event.target.value)} />
+        </label>
+        <label className="mt-3 block">Meta description
+          <textarea className="mt-1 h-24 w-full border border-[#ccc] p-2" value={description} onChange={(event) => setDescription(event.target.value)} />
+        </label>
+        <div className="mt-3 text-right">
+          <Btn kind="blue" onClick={() => persist("AI & SEO settings updated.")}>Update</Btn>
+        </div>
       </div>
+      <section className="border border-[#d7e8c8] bg-[#f4fbe9] p-4">
+        <h2 className="font-semibold text-[#243238]">Start from your site&apos;s data</h2>
+        <p className="mt-1 text-[#555]">Generate draft AI and SEO copy from the public site title, featured listings, and office contact details.</p>
+        <button type="button" className="mt-3 bg-[#1c93b5] px-3 py-1.5 text-white" onClick={() => {
+          const nextTitle = "Greater Vancouver Area Home Search";
+          const nextDescription = "Search homes for sale across Greater Vancouver with Casey Archibald of Archibald Real Estate Group.";
+          const nextLlms = DEFAULT_LLMS;
+          setTitle(nextTitle);
+          setDescription(nextDescription);
+          setLlms(nextLlms);
+          persist("Drafts generated from site data.", { title: nextTitle, description: nextDescription, llms: nextLlms });
+        }}>Generate drafts</button>
+      </section>
+      <section className="border border-[#ddd] bg-white p-4">
+        <h2 className="font-semibold">llms.txt</h2>
+        <p className="mt-1 text-[#555]">This file helps AI tools understand the public site.</p>
+        <textarea className="mt-2 h-40 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={llms} onChange={(event) => setLlms(event.target.value)} aria-label="llms.txt editor" />
+        <div className="mt-2 flex justify-end gap-2">
+          <Btn onClick={() => { setLlms(""); persist("llms.txt cleared.", { llms: "" }); }}>Clear</Btn>
+          <Btn kind="blue" onClick={() => persist("llms.txt saved.")}>Save</Btn>
+        </div>
+      </section>
+      <section className="border border-[#ddd] bg-white p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold">JSON-LD Structured Data</h2>
+          <Btn kind="teal" onClick={() => setSchemas((current) => [...current, DEFAULT_JSONLD])}>Add JSON-LD</Btn>
+        </div>
+        <div className="mt-3 space-y-3">
+          {schemas.map((schema, index) => (
+            <div key={`schema-${index}`}>
+              <textarea className="h-32 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={schema} onChange={(event) => setSchemas((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} aria-label={`JSON-LD block ${index + 1}`} />
+              <button type="button" className="mt-1 text-[12px] text-[#d9363e]" onClick={() => setSchemas((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 text-right">
+          <Btn kind="blue" onClick={() => persist("JSON-LD saved.")}>Save</Btn>
+        </div>
+      </section>
+      {note ? <p className="text-[#1c93b5]">{note}</p> : null}
     </div>
   );
 }
@@ -120,7 +200,7 @@ export function SearchSettingsPanel() {
     });
   }, []);
   const set = (key: keyof SearchDefaults, value: string) => setForm((current) => ({ ...current, [key]: value }));
-  const origin = typeof window === "undefined" ? "https://vancouverpropertysearch.ca" : window.location.origin;
+  const origin = "https://vancouverpropertysearch.ca";
   const save = (message: string) => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || message)); };
   return (
     <div className="space-y-4">
@@ -245,7 +325,7 @@ const CANONICAL_FIELDS: FieldDef[] = [
   { id: "birthday", name: "Birthday", type: "Date" },
   { id: "main-birth", name: "Main Contact Birth Date", type: "Date" },
   { id: "move-in", name: "Move In Date", type: "Date" },
-  { id: "spouse-birth", name: "SpousePartner Birth Date", type: "Date" },
+  { id: "spouse-birth", name: "Spouse/Partner Birth Date", type: "Date" },
 ];
 
 export function CustomFieldsPanel() {
@@ -257,7 +337,9 @@ export function CustomFieldsPanel() {
   useEffect(() => {
     void loadOfficePrefs().then((prefs) => {
       if (Array.isArray(prefs.customFieldDefs)) {
-        const saved = (prefs.customFieldDefs as FieldDef[]).filter((field) => field.id !== "language" && field.id !== "referral");
+        const saved = (prefs.customFieldDefs as FieldDef[])
+          .filter((field) => field.id !== "language" && field.id !== "referral")
+          .map((field) => field.name === "SpousePartner Birth Date" || field.id === "spouse-birth" ? { ...field, name: "Spouse/Partner Birth Date" } : field);
         const names = new Set(saved.map((field) => field.name));
         setFields([...CANONICAL_FIELDS.filter((field) => !names.has(field.name)), ...saved]);
       }
@@ -369,7 +451,7 @@ export function PageEditor({ page }: { page: string }) {
   const [addingArea, setAddingArea] = useState(false);
   const [areaName, setAreaName] = useState("");
   useEffect(() => {
-    void fetch("/api/listings?preview=1", { cache: "no-store" }).then(async (response) => {
+    void fetch("/api/listings?featured=1", { cache: "no-store" }).then(async (response) => {
       const data = (await response.json().catch(() => null)) as { properties?: { id: string; address: string; price: number; beds: number; baths: number; image: string; mlsNumber?: string }[] } | null;
       setLiveCards((data?.properties ?? []).filter((card) => card.address && !/sample|placeholder|preview of a public/i.test(card.address)).map((card) => ({ ...card, mls: card.mlsNumber })));
     }).catch(() => setLiveCards([])).finally(() => setCardsReady(true));
@@ -416,7 +498,7 @@ export function PageEditor({ page }: { page: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[18px] font-semibold">{title}</h1>
-          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a> <button type="button" className="ml-2 inline-flex items-center gap-1 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M3 8.5 6.2 12 13 4" /></svg> Custom Meta Values</button></p>
+          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a> <button type="button" className="ml-2 inline-flex items-center gap-1 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}><span className="grid h-3.5 w-3.5 place-items-center rounded-full border border-[#1c93b5] text-[10px] leading-none">?</span> Custom Meta Values</button></p>
         </div>
         <div className="flex gap-2">
           <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => {
@@ -442,8 +524,17 @@ export function PageEditor({ page }: { page: string }) {
                 <button type="button" aria-label="Drag section" className="cursor-grab">
                   <svg className="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden><circle cx="5" cy="4" r="1.2" /><circle cx="11" cy="4" r="1.2" /><circle cx="5" cy="8" r="1.2" /><circle cx="11" cy="8" r="1.2" /><circle cx="5" cy="12" r="1.2" /><circle cx="11" cy="12" r="1.2" /></svg>
                 </button>
-                <button type="button" aria-label="Section menu" onClick={() => { const name = window.prompt("Section name", section.name); if (name) setSections((current) => current.map((item) => item.id === section.id ? { ...item, name } : item)); }}>
-                  <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg>
+                <button type="button" aria-label="Section settings" onClick={() => { const name = window.prompt("Section name", section.name); if (name) setSections((current) => current.map((item) => item.id === section.id ? { ...item, name } : item)); }}>
+                  <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><circle cx="8" cy="8" r="2.2" /><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" /></svg>
+                </button>
+                <button type="button" aria-label="Copy section" onClick={() => setSections((current) => {
+                  const index = current.findIndex((item) => item.id === section.id);
+                  const copy = { ...section, id: `sec-${Date.now()}`, name: `${section.name} copy` };
+                  const next = [...current];
+                  next.splice(index + 1, 0, copy);
+                  return next;
+                })}>
+                  <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><rect x="5" y="5" width="8" height="8" /><path d="M3 11V3h8" /></svg>
                 </button>
               </span>
             </div>

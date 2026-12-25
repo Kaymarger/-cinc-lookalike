@@ -1817,7 +1817,7 @@ function LeadCustomFields({ leadId }: { leadId: string }) {
   const [values, setValues] = useState<Record<string, string>>({});
   useEffect(() => {
     void loadOfficePrefs().then((prefs) => {
-      if (Array.isArray(prefs.customFieldDefs)) setDefs(prefs.customFieldDefs as { id: string; name: string; type: string }[]);
+      if (Array.isArray(prefs.customFieldDefs)) setDefs((prefs.customFieldDefs as { id: string; name: string; type: string }[]).map((field) => field.name === "SpousePartner Birth Date" || field.id === "spouse-birth" ? { ...field, name: "Spouse/Partner Birth Date" } : field));
     });
     void fetch(`/api/office/lead-fields/${encodeURIComponent(leadId)}`, { cache: "no-store" }).then(async (response) => {
       const data = (await response.json().catch(() => null)) as { fields?: Record<string, string> } | null;
@@ -1830,7 +1830,7 @@ function LeadCustomFields({ leadId }: { leadId: string }) {
       <p className="mb-2 border-b border-[#ddd] pb-1 font-semibold">Custom Fields</p>
       {defs.map((field) => (
         <label key={field.id} className="mb-2 block">
-          <span className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{field.name}</span>
+          <span className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{field.name === "SpousePartner Birth Date" ? "Spouse/Partner Birth Date" : field.name}</span>
           <input className={inputCls} value={values[field.id] || ""} onChange={(event) => {
             const next = { ...values, [field.id]: event.target.value };
             setValues(next);
@@ -1856,7 +1856,7 @@ function CustomFieldValues({ leadId, editing }: { leadId: string; editing: boole
         { id: "birthday", name: "Birthday", type: "Date" },
         { id: "main-birth", name: "Main Contact Birth Date", type: "Date" },
         { id: "move-in", name: "Move In Date", type: "Date" },
-        { id: "spouse-birth", name: "SpousePartner Birth Date", type: "Date" },
+        { id: "spouse-birth", name: "Spouse/Partner Birth Date", type: "Date" },
       ];
       const saved = Array.isArray(prefs.customFieldDefs) ? prefs.customFieldDefs as { id: string; name: string; type: string }[] : seeded;
       setDefs(saved);

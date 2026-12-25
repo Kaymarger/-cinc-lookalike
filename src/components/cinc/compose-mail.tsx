@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MERGE_TAGS } from "@/lib/cinc-options";
 import { fillMergeTags, SAMPLE_MERGE } from "@/lib/autotrack";
 import { DEMO_LISTINGS } from "@/lib/demo-listings";
+import { useLeads } from "@/lib/leads";
 import { useChrome } from "./chrome-context";
+import { useOfficeSession } from "./office-session";
 import { useCinc, uid } from "./store";
 
 export type MailDraft = { to: string; cc: string; bcc: string; subject: string; body: string; attachments: string[] };
@@ -16,7 +18,13 @@ const MERGE_COLUMNS = [
   ["[PARTNER FIRSTNAME]", "[PARTNER LASTNAME]", "[PARTNER CELLPHONE]", "[PARTNER EMAIL]", "[PARTNER COMPANY]", "[PARTNER WEBSITE]", "[PARTNER LICENSE]", "[DAYOFWEEK]", "[MARKETREPORTLINK]", "[CHANGE_SETTINGS_LINK]"],
 ];
 
-const SIGNATURE = `<p>Kayla Gerak<br>Archibald Real Estate Group<br>Direct: 604.363.7858<br>agent@example.com</p>`;
+function agentSignature(user: { name?: string; email?: string; cell?: string; office?: string; signature?: string } | null) {
+  if (user?.signature?.trim()) return user.signature.includes("<") ? user.signature : `<p>${user.signature.replace(/\n/g, "<br>")}</p>`;
+  const name = user?.name || "Casey Archibald";
+  const phone = user?.cell || user?.office || "604.363.7858";
+  const email = user?.email || "";
+  return `<p>${name}<br>Archibald Real Estate Group<br>Direct: ${phone}<br>${email}</p>`;
+}
 
 function Frame({
   title,
@@ -134,9 +142,13 @@ export function EmailComposer({
   onDraft: (value: MailDraft) => void;
 }) {
   const chrome = useChrome();
+  const office = useOfficeSession();
+  const { leads } = useLeads();
   const { state, update } = useCinc();
   const editor = useRef<HTMLDivElement>(null);
+  const signature = agentSignature(office.user);
   const [dest, setDest] = useState(to);
+  const [peopleOpen, setPeopleOpen] = useState(false);
   const [subject, setSubject] = useState("");
   const [templateId, setTemplateId] = useState("");
   const [menu, setMenu] = useState<"gear" | "merge" | "emoji" | "property" | null>(null);
@@ -156,6 +168,11 @@ export function EmailComposer({
   const [emojiQuery, setEmojiQuery] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const templates = state.templates.filter((item) => item.type === "Email");
+  useEffect(() => {
+    if (!editor.current || !office.user) return;
+    const current = editor.current.innerHTML;
+    if (!current.trim() || current === agentSignature(null)) editor.current.innerHTML = signature;
+  }, [office.user, signature]);
   function format(command: string, value?: string) {
     editor.current?.focus();
     document.execCommand(command, false, value);
@@ -190,13 +207,24 @@ export function EmailComposer({
   }
   return (
     <Frame title="Compose CINC Mail Message" onClose={onClose} onCancel={onClose} onTemplate={saveTemplate} onPreview={() => {
-      const raw = editor.current?.innerHTML || SIGNATURE;
+      const raw = editor.current?.innerHTML || signature;
       setPreviewHtml(raw.replace(/<p>\s*(<(?:ul|ol)[\s\S]*?<\/(?:ul|ol)>)\s*<\/p>/gi, "$1"));
     }} onSend={() => { if (!dest.trim()) { chrome.toast("Enter a recipient."); return; } onSend(payload()); }}>
-      <div className="mb-2 flex items-center gap-2">
+      <div className="relative mb-2 flex items-center gap-2">
         <span className="w-16">To *</span>
-        <span className="bg-[#e7f4f8] px-2 py-0.5">{leadName || dest || "Lead"} (lead) ×</span>
-        <button type="button" className="text-[#1c93b5]">+ People ▾</button>
+        {dest || leadName ? (
+          <span className="bg-[#e7f4f8] px-2 py-0.5">{leadName || dest} <button type="button" aria-label="Clear recipient" onClick={() => setDest("")}>×</button></span>
+        ) : (
+          <input className="h-7 flex-1 border border-[#ccc] px-2" placeholder="Select a recipient" value={dest} onChange={(event) => setDest(event.target.value)} />
+        )}
+        <button type="button" className="text-[#1c93b5]" onClick={() => setPeopleOpen((value) => !value)}>+ People ▾</button>
+        {peopleOpen ? (
+          <div className="absolute top-8 left-16 z-10 max-h-40 w-64 overflow-auto border border-[#ddd] bg-white text-[12px] shadow">
+            {leads.filter((lead) => !lead.trashed).slice(0, 12).map((lead) => (
+              <button key={lead.id} type="button" className="block w-full px-2 py-1 text-left hover:bg-[#f3fafc]" onClick={() => { setDest(lead.email || lead.name); setPeopleOpen(false); }}>{lead.name} · {lead.email}</button>
+            ))}
+          </div>
+        ) : null}
       </div>
       {showCc ? <label className="mb-2 block">Cc <input className="ml-2 h-7 w-[70%] border border-[#ccc] px-2" value={cc} onChange={(event) => setCc(event.target.value)} /></label> : null}
       {showBcc ? <label className="mb-2 block">Bcc <input className="ml-2 h-7 w-[70%] border border-[#ccc] px-2" value={bcc} onChange={(event) => setBcc(event.target.value)} /></label> : null}
@@ -207,7 +235,7 @@ export function EmailComposer({
           const chosen = templates.find((item) => item.id === id);
           if (!chosen || !editor.current) return;
           setSubject(chosen.name);
-          editor.current.innerHTML = chosen.body || SIGNATURE;
+          editor.current.innerHTML = chosen.body || signature;
         }}>
           <option value="">(None)</option>
           {templates.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -298,7 +326,7 @@ export function EmailComposer({
           <ToolButton title="Source code" onClick={() => { if (!editor.current) return; const source = window.prompt("HTML", editor.current.innerHTML); if (source != null) editor.current.innerHTML = source; }}>{"</>"}</ToolButton>
         </div>
       ) : null}
-      <RichEditor initial={SIGNATURE} editorRef={editor} />
+      <RichEditor initial={signature} editorRef={editor} />
       {previewHtml ? <div className="mt-2 border border-[#ddd] bg-[#fafafa] p-2 [&_li]:list-item [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: fillMergeTags(previewHtml, SAMPLE_MERGE) }} /> : null}
       <button type="button" className="mt-2 block text-left text-[#1c93b5]" onClick={() => fileRef.current?.click()}>📎 Attachments: ({files.length ? files.join(", ") : "none"})</button>
       <input ref={fileRef} type="file" multiple className="mt-1 block text-[12px]" onChange={(event) => { setFiles([...(event.target.files ?? [])].map((file) => file.name)); }} />
