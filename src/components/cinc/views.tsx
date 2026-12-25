@@ -1528,7 +1528,7 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
               <div className="flex gap-2 border-r border-[#e5e5e5] px-3 py-2">
                 {"image" in item && item.image ? <img src={item.image} alt="" className="h-10 w-14 object-cover" /> : null}
                 <div>
-                  <a href={`/search?q=${encodeURIComponent(item.address)}`} className="font-semibold text-[#1c93b5]">{`${item.address}${item.address.includes(",") ? "" : ", Vancouver"}, BC${"postal" in item && item.postal ? ` ${item.postal}` : ""}`}</a>
+                  <a href={`/search?q=${encodeURIComponent(item.address)}`} className="font-semibold text-[#1c93b5]">{item.address}{item.address.includes(",") ? "" : ", Vancouver"}, BC{"postal" in item && item.postal ? <span className="whitespace-nowrap">{` ${item.postal}`}</span> : null}</a>
                   <p>MLS # {item.mls}</p>
                   <p>MLS Status: {item.status}</p>
                   <button type="button" className="text-[#1c93b5] underline" onClick={() => composer.email("", () => chrome.toast("Message saved."))}>Send Message</button>

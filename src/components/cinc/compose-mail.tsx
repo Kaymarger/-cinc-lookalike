@@ -19,11 +19,15 @@ const MERGE_COLUMNS = [
 ];
 
 function agentSignature(user: { name?: string; email?: string; cell?: string; office?: string; signature?: string } | null) {
-  if (user?.signature?.trim()) return user.signature.includes("<") ? user.signature : `<p>${user.signature.replace(/\n/g, "<br>")}</p>`;
+  const email = user?.email || "";
+  if (user?.signature?.trim()) {
+    const html = user.signature.includes("<") ? user.signature : `<p>${user.signature.replace(/\n/g, "<br>")}</p>`;
+    if (email && !html.includes(email)) return html.replace(/<\/p>\s*$/i, `<br>${email}</p>`);
+    return html;
+  }
   const name = user?.name || "Casey Archibald";
   const phone = user?.cell || user?.office || "604.363.7858";
-  const email = user?.email || "";
-  return `<p>${name}<br>Archibald Real Estate Group<br>Direct: ${phone}<br>${email}</p>`;
+  return `<p>${name}<br>Archibald Real Estate Group<br>Direct: ${phone}${email ? `<br>${email}` : ""}</p>`;
 }
 
 function Frame({
