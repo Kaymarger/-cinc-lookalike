@@ -308,12 +308,30 @@ function NavIcon({ id }: { id: NavSection }) {
   );
 }
 
-function ActivityGlyph({ kind }: { kind?: string }) {
-  const tone = kind === "email" || kind === "text" ? "bg-[#1c93b5]" : kind === "call" || kind === "task" ? "bg-[#e39b2b]" : kind === "note" ? "bg-[#6b5b95]" : kind === "signup" ? "bg-[#2e9e5b]" : "bg-[#5c6b7a]";
+function ActivityGlyph({ kind, title }: { kind?: string; title?: string }) {
+  const label = `${kind || ""} ${title || ""}`.toLowerCase();
+  const event = /open/.test(label) || kind === "email"
+    ? "open"
+    : /click/.test(label)
+      ? "click"
+      : /view|propert|showing|favorit/.test(label) || kind === "showing" || kind === "inquiry"
+        ? "view"
+        : kind === "text"
+          ? "text"
+          : kind === "call"
+            ? "call"
+            : kind === "note"
+              ? "note"
+              : kind === "signup"
+                ? "signup"
+                : kind === "task"
+                  ? "task"
+                  : "other";
+  const tone = event === "open" || event === "text" ? "bg-[#1c93b5]" : event === "click" ? "bg-[#e39b2b]" : event === "view" || event === "signup" ? "bg-[#2e9e5b]" : event === "call" || event === "task" ? "bg-[#d97706]" : event === "note" ? "bg-[#6b5b95]" : "bg-[#5c6b7a]";
   return (
     <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white ${tone}`} aria-hidden>
       <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        {kind === "email" || kind === "text" ? <path d="M2 4h12v8H2zM2 5l6 4 6-4" /> : kind === "call" ? <path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /> : kind === "note" ? <path d="M4 2h8v12H4zM6 5h4M6 8h4" /> : <circle cx="8" cy="8" r="4" />}
+        {event === "open" ? <path d="M2 4h12v8H2zM2 5l6 4 6-4" /> : event === "click" ? <path d="M6.5 9.5 4 12a2.1 2.1 0 0 1-3-3l3.2-3.2a2.1 2.1 0 0 1 3 0M9.5 6.5 12 4a2.1 2.1 0 0 1 3 3L11.8 10.2a2.1 2.1 0 0 1-3 0M6 10l4-4" /> : event === "view" ? <path d="M2 7.5 8 3l6 4.5V13H2z" /> : event === "text" ? <path d="M3 3h10v8H6l-3 2z" /> : event === "call" ? <path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /> : event === "note" ? <path d="M4 2h8v12H4zM6 5h4M6 8h4" /> : event === "signup" ? <><circle cx="8" cy="6" r="2.2" /><path d="M3.5 13c.6-2 2.2-3 4.5-3s3.9 1 4.5 3" /></> : event === "task" ? <path d="M3 8.5 6.2 12 13 4" /> : <><circle cx="8" cy="6" r="2" /><path d="M4 13c.5-2 2-3 4-3s3.5 1 4 3" /></>}
       </svg>
     </span>
   );
@@ -619,7 +637,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                   End Become User
                 </button>
               ) : null}
-              <a href={process.env.NEXT_PUBLIC_GET_LEADS_URL || "https://www.cincads.com/"} target="_blank" rel="noreferrer" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase">Get Leads</a>
+              <a href={process.env.NEXT_PUBLIC_GET_LEADS_URL || "https://docs.google.com/forms/d/e/1FAIpQLSfSnHeQQQOwKpBUTYMD_4eDUlfCOA1nD0nJLrmB_a-J6rBnzA/viewform?embedded=true"} target="_blank" rel="noreferrer" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase">Get Leads</a>
               <button type="button" className="text-[12px] font-medium tracking-wide text-[#1b9cb8] uppercase" onClick={() => setHelpOpen(true)}>
                 Help
               </button>
@@ -654,6 +672,11 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                   </div>
                 ) : null}
               </div>
+              <span className="grid h-8 w-8 place-items-center text-[#1c93b5]" title="Office activity" aria-hidden>
+                <svg className="h-[18px] w-[18px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M1.5 8h2.2l1.3-3.4 2.2 7.2L9.4 6l1.3 2H14.5" />
+                </svg>
+              </span>
               <button
                 type="button"
                 title="Show the full sidebar"
@@ -680,7 +703,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                 <div className="min-h-0 flex-1 overflow-auto px-2 [scrollbar-color:#c5c5c5_transparent]">
                   {activities.length ? activities.map((item) => (
                     <a key={`${item.leadId}-${item.id}`} href={href.lead(item.leadId)} className="mb-2 flex gap-2 border border-[#e5e5e5] bg-white px-2 py-1.5 text-[12px] hover:border-[#1c93b5]">
-                      <ActivityGlyph kind={item.kind} />
+                      <ActivityGlyph kind={item.kind} title={item.title} />
                       <span className="min-w-0">
                         <span className="font-semibold text-[#1c93b5]">{item.leadName}</span>
                         <span className="mt-0.5 block text-[#333]">{activityTitle(item.title)}</span>

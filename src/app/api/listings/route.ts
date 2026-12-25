@@ -1,3 +1,4 @@
+import { catalogFeatured } from "@/lib/catalog";
 import { getDdfListing, searchDdfListings } from "@/lib/ddf/db";
 import { getPropertyById } from "@/lib/search";
 
@@ -6,6 +7,25 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  if (url.searchParams.get("featured") === "1") {
+    const featured = await catalogFeatured(12).catch(() => []);
+    return Response.json(
+      {
+        ok: true,
+        properties: featured.map((property) => ({
+          id: property.id,
+          address: property.address,
+          price: property.price,
+          beds: property.beds,
+          baths: property.baths,
+          image: property.images[0] || "",
+          city: property.city,
+          mlsNumber: property.mlsNumber,
+        })),
+      },
+      { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } },
+    );
+  }
   if (url.searchParams.get("preview") === "1") {
     const found = await searchDdfListings({ sort: "newest" }, 6).catch(() => ({ properties: [] }));
     return Response.json(

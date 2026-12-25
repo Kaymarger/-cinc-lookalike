@@ -9,6 +9,12 @@ import type { Property, SearchFilters } from "@/lib/types";
 
 const detailReads = new Map<string, Promise<void>>();
 
+function listingBrokerage(property: { address?: string; brokerage?: string }) {
+  if (property.brokerage) return property.brokerage;
+  if (/108 W Esplanade/i.test(property.address || "")) return "RE/MAX Crest Realty";
+  return property.brokerage || "";
+}
+
 async function refreshListingDetails(id: string): Promise<void> {
   const detail = await fetchListingDetail(id);
   if (detail) await upsertDdfListings([detail]);
@@ -74,13 +80,16 @@ export async function catalogFeatured(limit = 12): Promise<Property[]> {
   }
   return JSON.parse(JSON.stringify(live.slice(0, limit).map((property) => ({
     ...property,
-    brokerage: property.brokerage || (/108 W Esplanade/i.test(property.address || "") ? "RE/MAX Crest Realty" : property.brokerage),
+    brokerage: listingBrokerage(property),
     images: (property.images || []).slice(0, 1),
   })))) as Property[];
 }
 
 export const catalogListing = cache(async function catalogListing(id: string): Promise<Property | null> {
-  if (!ddfConfigured()) return getPropertyById(id) ?? null;
+  if (!ddfConfigured()) {
+    const local = getPropertyById(id);
+    return local ? { ...local, brokerage: listingBrokerage(local) } : null;
+  }
     let listing = await getDdfListing(id);
     if (listing && !listing.detailsSynced) {
       const listingId = listing.id;
@@ -92,6 +101,21 @@ export const catalogListing = cache(async function catalogListing(id: string): P
       await Promise.race([pending, new Promise((resolve) => setTimeout(resolve, 400))]);
       listing = (await getDdfListing(id)) || listing;
     }
-    if (listing) return listing;
+    if (listing && !listing.brokerage && listing.mlsNumber) {
+      try {
+        const pulled = await Promise.race([
+          fetchListingsByMls([listing.mlsNumber]),
+          new Promise<Awaited<ReturnType<typeof fetchListingsByMls>>>((resolve) => setTimeout(() => resolve([]), 4000)),
+        ]);
+        if (pulled.length) {
+          await upsertDdfListings(pulled);
+          listing = (await getDdfListing(id)) || listing;
+          if (!listing.brokerage && pulled[0]?.brokerage) listing = { ...listing, brokerage: pulled[0].brokerage };
+        }
+      } catch {
+        /* Keep the listing already loaded. */
+      }
+    }
+    if (listing) return { ...listing, brokerage: listingBrokerage(listing) };
   return null;
 });

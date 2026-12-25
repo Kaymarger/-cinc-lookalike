@@ -185,6 +185,8 @@ export function Menu({
   onFooter,
   disabled,
   className = "",
+  align = "start",
+  buttonLabel,
 }: {
   label: ReactNode;
   items: { label: string; onClick?: () => void; href?: string; danger?: boolean; disabled?: boolean }[];
@@ -193,6 +195,8 @@ export function Menu({
   onFooter?: () => void;
   disabled?: boolean;
   className?: string;
+  align?: "start" | "end";
+  buttonLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -217,13 +221,20 @@ export function Menu({
       <button
         type="button"
         disabled={disabled}
+        aria-label={buttonLabel}
+        aria-expanded={open}
+        aria-haspopup="menu"
         className="inline-flex items-center gap-1 disabled:opacity-50"
-        onClick={() => setOpen((value) => !value)}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen((value) => !value);
+        }}
       >
         {label}
       </button>
       {open ? (
-        <div className="absolute left-0 z-40 mt-1 flex max-h-[260px] min-w-[220px] flex-col border border-[#d5d5d5] bg-white text-left shadow-md">
+        <div role="menu" className={`absolute z-50 mt-1 flex max-h-[260px] min-w-[220px] flex-col border border-[#d5d5d5] bg-white text-left shadow-md ${align === "end" ? "right-0" : "left-0"}`}>
           <div className="min-h-0 flex-1 overflow-auto py-1">
             {header ? <p className="px-3 py-1 text-[11px] font-bold tracking-wide text-[#888] uppercase">{header}</p> : null}
             {items.map((item) =>

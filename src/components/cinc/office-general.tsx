@@ -138,12 +138,14 @@ export function OfficeGeneralSettings() {
             ].map((item) => <option key={item}>{item}</option>)}
           </select>
         </Field>
-        <Field label="Auto-Reassign Timeframe">
-          <select className={inputCls} value={form.reassignFrom} onChange={(event) => set("reassignFrom", event.target.value)}>{CLOCK_HOURS.map((item) => <option key={item} value={item}>{item === "12:00 PM" ? "12:00 PM (Noon)" : item}</option>)}</select>
-        </Field>
-        <Field label=" To ">
-          <select className={inputCls} value={form.reassignTo} onChange={(event) => set("reassignTo", event.target.value)}>{CLOCK_HOURS.filter((item) => item !== "12:00 AM (Midnight)").map((item) => <option key={item} value={item}>{item === "12:00 PM" ? "12:00 PM (Noon)" : item}</option>)}</select>
-        </Field>
+        <div className="mb-2 text-[12px] text-[#444]">
+          <span className="mb-1 block">Auto-Reassign Timeframe</span>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <select className={inputCls} value={form.reassignFrom} onChange={(event) => set("reassignFrom", event.target.value)} aria-label="Auto-Reassign Timeframe start">{CLOCK_HOURS.map((item) => <option key={item} value={item}>{item === "12:00 PM" ? "12:00 PM (Noon)" : item}</option>)}</select>
+            <span className="px-1 text-[13px] text-[#333]">To</span>
+            <select className={inputCls} value={form.reassignTo} onChange={(event) => set("reassignTo", event.target.value)} aria-label="Auto-Reassign Timeframe end">{CLOCK_HOURS.filter((item) => item !== "12:00 AM (Midnight)").map((item) => <option key={item} value={item}>{item === "12:00 PM" ? "12:00 PM (Noon)" : item}</option>)}</select>
+          </div>
+        </div>
       </Box>
       <Box title="AI & SEO">
         <p className="mb-2 text-[13px] text-[#555]">Manage AI discoverability and SEO settings for your consumer site.</p>

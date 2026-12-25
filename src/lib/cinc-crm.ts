@@ -91,6 +91,7 @@ export type CrmProperty = {
   updated: string;
   image: string;
   feature: string;
+  postal: string;
 };
 
 const IMG = [
@@ -533,6 +534,7 @@ export const CRM_PROPERTIES: CrmProperty[] = [
     updated: "2 hours ago",
     image: IMG[1],
     feature: "General Listing",
+    postal: "V5S 4E2",
   },
   {
     id: "p2",
@@ -546,6 +548,7 @@ export const CRM_PROPERTIES: CrmProperty[] = [
     updated: "Yesterday",
     image: IMG[0],
     feature: "General Listing",
+    postal: "V5A 1S8",
   },
   {
     id: "p3",
@@ -559,6 +562,7 @@ export const CRM_PROPERTIES: CrmProperty[] = [
     updated: "3 days ago",
     image: IMG[2],
     feature: "General Listing",
+    postal: "V3J 2Z2",
   },
   {
     id: "p4",
@@ -572,6 +576,7 @@ export const CRM_PROPERTIES: CrmProperty[] = [
     updated: "5 days ago",
     image: IMG[3],
     feature: "General Listing",
+    postal: "V5H 2P4",
   },
   {
     id: "p5",
@@ -585,6 +590,7 @@ export const CRM_PROPERTIES: CrmProperty[] = [
     updated: "Oct 21, 2026",
     image: IMG[0],
     feature: "General Listing",
+    postal: "V6B 1P2",
   },
   {
     id: "p6",
@@ -598,6 +604,7 @@ export const CRM_PROPERTIES: CrmProperty[] = [
     updated: "Oct 20, 2026",
     image: IMG[2],
     feature: "General Listing",
+    postal: "V5C 5T3",
   },
 ];
 
@@ -641,17 +648,17 @@ export const CRM_OPEN_HOUSES = [
 ];
 
 const MORE_LISTINGS = [
-  ["1188 W Pender St Unit 1204, Vancouver", "R2403301", "$2,450,000", 2, 2, 1188],
-  ["4560 Hastings St, Burnaby", "R2404412", "$1,075,000", 3, 2, 1460],
-  ["8122 No. 2 Rd, Richmond", "R2405520", "$1,688,000", 4, 3, 2280],
-  ["3333 Main St Unit 8, Vancouver", "R2406608", "$899,000", 2, 1, 890],
-  ["1500 Howe St Unit 605, Vancouver", "R2407715", "$3,250 per month", 1, 1, 640],
-  ["9091 Cook Rd, Richmond", "R2408822", "$1,429,000", 5, 3, 2610],
-  ["2601 Westview Dr, North Vancouver", "R2409930", "$2,198,000", 4, 3, 2495],
-  ["6888 Station Hill Dr, Burnaby", "R2411044", "$748,000", 2, 2, 980],
+  ["1188 W Pender St Unit 1204, Vancouver", "R2403301", "$2,450,000", 2, 2, 1188, "V6E 4A4"],
+  ["4560 Hastings St, Burnaby", "R2404412", "$1,075,000", 3, 2, 1460, "V5C 2K5"],
+  ["8122 No. 2 Rd, Richmond", "R2405520", "$1,688,000", 4, 3, 2280, "V7C 3L8"],
+  ["3333 Main St Unit 8, Vancouver", "R2406608", "$899,000", 2, 1, 890, "V5V 3M6"],
+  ["1500 Howe St Unit 605, Vancouver", "R2407715", "$3,250 per month", 1, 1, 640, "V6Z 2N1"],
+  ["9091 Cook Rd, Richmond", "R2408822", "$1,429,000", 5, 3, 2610, "V6Y 1T8"],
+  ["2601 Westview Dr, North Vancouver", "R2409930", "$2,198,000", 4, 3, 2495, "V7N 3X3"],
+  ["6888 Station Hill Dr, Burnaby", "R2411044", "$748,000", 2, 2, 980, "V3N 0E6"],
 ] as const;
 for (let i = 0; i < MORE_LISTINGS.length; i++) {
-  const [address, mls, price, beds, baths, sqft] = MORE_LISTINGS[i];
+  const [address, mls, price, beds, baths, sqft, postal] = MORE_LISTINGS[i];
   CRM_PROPERTIES.push({
     id: `p${7 + i}`,
     address,
@@ -664,6 +671,7 @@ for (let i = 0; i < MORE_LISTINGS.length; i++) {
     updated: "Oct 21, 2026",
     image: IMG[i % IMG.length],
     feature: "General Listing",
+    postal,
   });
   if (i < 6) {
     CRM_OPEN_HOUSES.push({

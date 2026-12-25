@@ -248,8 +248,8 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${showDisabled ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setShowDisabled((value) => !value)}>Show Disabled Agents</button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="inline-flex h-10 items-center gap-1 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setPond(false); startCreate(); }}><IconPlus /> Add Agent</button>
           <button type="button" className="inline-flex h-10 items-center gap-1 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}><IconPlus /> Add Pond</button>
+          <button type="button" className="inline-flex h-10 items-center gap-1 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setPond(false); startCreate(); }}><IconPlus /> Add Agent</button>
         </div>
       </div>
       {dbOff ? (
