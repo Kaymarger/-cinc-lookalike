@@ -310,28 +310,30 @@ function NavIcon({ id }: { id: NavSection }) {
 
 function ActivityGlyph({ kind, title }: { kind?: string; title?: string }) {
   const label = `${kind || ""} ${title || ""}`.toLowerCase();
-  const event = /open/.test(label) || kind === "email"
-    ? "open"
+  const event = /favorit|saved a (home|search)|saved home/.test(label)
+    ? "fav"
     : /click/.test(label)
       ? "click"
-      : /view|propert|showing|favorit/.test(label) || kind === "showing" || kind === "inquiry"
+      : /viewed|property view|viewed a|showing/.test(label) || kind === "showing"
         ? "view"
-        : kind === "text"
-          ? "text"
-          : kind === "call"
-            ? "call"
-            : kind === "note"
-              ? "note"
-              : kind === "signup"
-                ? "signup"
-                : kind === "task"
-                  ? "task"
-                  : "other";
-  const tone = event === "open" || event === "text" ? "bg-[#1c93b5]" : event === "click" ? "bg-[#e39b2b]" : event === "view" || event === "signup" ? "bg-[#2e9e5b]" : event === "call" || event === "task" ? "bg-[#d97706]" : event === "note" ? "bg-[#6b5b95]" : "bg-[#5c6b7a]";
+        : /open/.test(label) || kind === "email" || /sent a message|asked about/.test(label)
+          ? "open"
+          : kind === "text"
+            ? "text"
+            : kind === "call"
+              ? "call"
+              : kind === "note"
+                ? "note"
+                : kind === "signup" || /signed up|added by the office/.test(label)
+                  ? "signup"
+                  : kind === "task"
+                    ? "task"
+                    : "other";
+  const tone = event === "open" || event === "click" ? "bg-[#2e9e5b]" : event === "view" ? "bg-[#e39b2b]" : event === "fav" ? "bg-[#6b5b95]" : event === "text" ? "bg-[#1c93b5]" : event === "signup" ? "bg-[#2e9e5b]" : event === "call" || event === "task" ? "bg-[#d97706]" : event === "note" ? "bg-[#6b5b95]" : "bg-[#5c6b7a]";
   return (
-    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white ${tone}`} aria-hidden>
-      <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        {event === "open" ? <path d="M2 4h12v8H2zM2 5l6 4 6-4" /> : event === "click" ? <path d="M6.5 9.5 4 12a2.1 2.1 0 0 1-3-3l3.2-3.2a2.1 2.1 0 0 1 3 0M9.5 6.5 12 4a2.1 2.1 0 0 1 3 3L11.8 10.2a2.1 2.1 0 0 1-3 0M6 10l4-4" /> : event === "view" ? <path d="M2 7.5 8 3l6 4.5V13H2z" /> : event === "text" ? <path d="M3 3h10v8H6l-3 2z" /> : event === "call" ? <path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /> : event === "note" ? <path d="M4 2h8v12H4zM6 5h4M6 8h4" /> : event === "signup" ? <><circle cx="8" cy="6" r="2.2" /><path d="M3.5 13c.6-2 2.2-3 4.5-3s3.9 1 4.5 3" /></> : event === "task" ? <path d="M3 8.5 6.2 12 13 4" /> : <><circle cx="8" cy="6" r="2" /><path d="M4 13c.5-2 2-3 4-3s3.5 1 4 3" /></>}
+    <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-white ${tone}`} aria-hidden>
+      <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        {event === "open" ? <path d="M2 5.5 8 9.5 14 5.5V12H2zM2 5.5 8 2l6 3.5" /> : event === "click" ? <path d="M5 3.2 12.4 8.4 9.2 9.1 10.8 13.2 9.2 13.8 7.6 9.6 5.4 11.4z" fill="currentColor" stroke="none" /> : event === "view" ? <><ellipse cx="8" cy="8" rx="6" ry="3.6" /><circle cx="8" cy="8" r="1.7" fill="currentColor" stroke="none" /></> : event === "fav" ? <path d="M2 7.5 8 3l6 4.5V13H2z" /> : event === "text" ? <path d="M3 3h10v8H6l-3 2z" /> : event === "call" ? <path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /> : event === "note" ? <path d="M4 2h8v12H4zM6 5h4M6 8h4" /> : event === "signup" ? <><circle cx="8" cy="6" r="2.2" /><path d="M3.5 13c.6-2 2.2-3 4.5-3s3.9 1 4.5 3" /></> : event === "task" ? <path d="M3 8.5 6.2 12 13 4" /> : <><circle cx="8" cy="6" r="2" /><path d="M4 13c.5-2 2-3 4-3s3.5 1 4 3" /></>}
       </svg>
     </span>
   );
@@ -427,12 +429,21 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
     return () => document.removeEventListener("click", onClick);
   }, []);
   const activities = leads
-    .flatMap((lead) => (lead.activity ?? []).map((item) => ({ ...item, leadId: lead.id, leadName: lead.name })))
+    .flatMap((lead) => {
+      const items = (lead.activity ?? []).map((item) => ({ ...item, leadId: lead.id, leadName: lead.name }));
+      for (const [index, address] of (lead.viewedProperties ?? []).slice(0, 2).entries()) {
+        items.push({ id: `${lead.id}-view-${index}`, at: lead.updatedAt || lead.createdAt, kind: "system", title: `Viewed a property: ${address}`, leadId: lead.id, leadName: lead.name });
+      }
+      for (const [index, search] of (lead.savedSearches ?? []).slice(0, 1).entries()) {
+        items.push({ id: `${lead.id}-fav-${index}`, at: lead.updatedAt || lead.createdAt, kind: "system", title: `Favorited a search: ${search}`, leadId: lead.id, leadName: lead.name });
+      }
+      return items;
+    })
     .filter((item) => {
       if (feed === "Notes") return item.kind === "note";
-      if (feed === "Agent Actions") return item.kind === "call" || item.kind === "task" || item.kind === "system";
+      if (feed === "Agent Actions") return (item.kind === "call" || item.kind === "task" || item.kind === "system") && !/view|favorit|saved|click/i.test(item.title);
       if (feed === "Communications") return item.kind === "email" || item.kind === "text";
-      if (feed === "Views & Favorites") return item.kind === "signup";
+      if (feed === "Views & Favorites") return /view|favorit|saved|click/i.test(`${item.kind} ${item.title}`);
       return true;
     })
     .sort((a, b) => String(b.at).localeCompare(String(a.at)))
@@ -531,7 +542,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                     </span>
                     <span className="text-[13px]">{item.label}</span>
                   </a>
-                  {(active || item.id === "launchpad" || item.id === "auto") && kids.length ? (
+                  {(active || item.id === "launchpad") && kids.length ? (
                     <div className="border-l border-[#3d5160] bg-[#12161a] py-0.5 ml-6">
                       {kids.map((child) => {
                         if (child.group || !child.href) {
@@ -672,14 +683,11 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                   </div>
                 ) : null}
               </div>
-              <span className="grid h-8 w-8 place-items-center text-[#1c93b5]" title="Office activity" aria-hidden>
-                <svg className="h-[18px] w-[18px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M1.5 8h2.2l1.3-3.4 2.2 7.2L9.4 6l1.3 2H14.5" />
-                </svg>
-              </span>
               <button
                 type="button"
-                title="Show the full sidebar"
+                title="Activity"
+                aria-label="Activity"
+                aria-expanded={rail}
                 className={`grid h-8 w-8 place-items-center ${rail ? "text-[#1c93b5]" : "text-[#666]"}`}
                 onClick={() => setRail((value) => !value)}
               >
@@ -690,19 +698,21 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
               </button>
             </div>
           </header>
-          <div className="flex min-h-0 flex-1 max-md:overflow-x-hidden">
+          <div className="relative flex min-h-0 flex-1 max-md:overflow-x-hidden">
             <main className="min-w-0 flex-1 overflow-auto px-[30px] py-4 max-md:overflow-x-hidden max-md:px-3">{children}</main>
-            {(rail || route.view === "launchpad" || route.view === "broker" || route.view === "callsummary" || route.view === "marketing") && route.view !== "website" && route.view !== "settings" && route.view !== "seller" && route.view !== "landing" && route.view !== "leadsearch" ? (
-              <aside className="flex w-[220px] shrink-0 flex-col border-l border-[#e5e5e5] bg-[#f4f4f4] max-md:hidden">
-                <div className="border-b-2 border-[#1c93b5] bg-white px-3 py-2 text-[13px] font-semibold text-[#1c93b5]">Activity</div>
-                <div className="flex flex-wrap gap-1 px-2 py-2">
-                  {["All", "Notes", "Views & Favorites", "Agent Actions", "Communications"].map((option) => (
-                    <button key={option} type="button" className={`rounded px-2 py-1 text-[11px] ${feed === option ? "bg-[#1c93b5] text-white" : "bg-white text-[#333]"}`} onClick={() => setFeed(option)}>{option}</button>
-                  ))}
+            {rail && route.view !== "website" && route.view !== "settings" && route.view !== "seller" && route.view !== "landing" && route.view !== "leadsearch" ? (
+              <aside className="absolute inset-y-0 right-0 z-30 flex w-[300px] flex-col border-l border-[#e5e5e5] bg-[#f4f4f4] shadow-[-8px_0_18px_rgba(0,0,0,0.08)] max-md:hidden">
+                <div className="flex items-center justify-between border-b-2 border-[#1c93b5] bg-white px-3 py-2">
+                  <span className="text-[13px] font-semibold text-[#1c93b5]">Activity</span>
+                  <select aria-label="Activity filter" className="h-7 rounded border border-[#ccc] bg-white px-2 text-[12px] text-[#333]" value={feed} onChange={(event) => setFeed(event.target.value)}>
+                    {["All", "Notes", "Views & Favorites", "Agent Actions", "Communications"].map((option) => (
+                      <option key={option}>{option}</option>
+                    ))}
+                  </select>
                 </div>
-                <div className="min-h-0 flex-1 overflow-auto px-2 [scrollbar-color:#c5c5c5_transparent]">
+                <div className="min-h-0 flex-1 overflow-auto px-2 py-2 [scrollbar-color:#c5c5c5_transparent]">
                   {activities.length ? activities.map((item) => (
-                    <a key={`${item.leadId}-${item.id}`} href={href.lead(item.leadId)} className="mb-2 flex gap-2 border border-[#e5e5e5] bg-white px-2 py-1.5 text-[12px] hover:border-[#1c93b5]">
+                    <a key={`${item.leadId}-${item.id}`} href={href.lead(item.leadId)} className="mb-2 flex gap-2 border border-[#e5e5e5] bg-white px-3 py-3 text-[12px] hover:border-[#1c93b5]">
                       <ActivityGlyph kind={item.kind} title={item.title} />
                       <span className="min-w-0">
                         <span className="font-semibold text-[#1c93b5]">{item.leadName}</span>

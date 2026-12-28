@@ -2834,32 +2834,38 @@ export function CalendarView() {
     return item ? [item] : [];
   });
   return (
-    <div className="grid gap-[11px] bg-[#f5f5f5] p-3 lg:grid-cols-[321px_1fr]">
+    <div className="grid gap-[11px] bg-[#f5f5f5] p-3 lg:grid-cols-[360px_1fr]">
       <aside className="border border-[#e5e5e5] bg-white text-[13px]">
         <div className="flex items-center justify-between bg-[#329bb9] px-3 py-2 text-[13px] font-semibold text-white">
           Mini Calendar
           <button type="button" aria-label="Collapse mini calendar" className="grid h-6 w-6 place-items-center rounded bg-white/20"><svg className="h-3 w-3" viewBox="0 0 12 12" aria-hidden><path d="M2 8 6 4l4 4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg></button>
         </div>
-        <div className="px-3 py-2">
-          <div className="mb-1 flex items-center justify-between text-[13px]">
+        <div className="px-4 py-3">
+          <div className="mb-2 flex items-center justify-between text-[14px]">
             <button type="button" onClick={() => setCursor(new Date(year, month - 1, 1))} aria-label="Previous month"><IconPrev /></button>
             <span>{names[month]} {year}</span>
             <button type="button" onClick={() => setCursor(new Date(year, month + 1, 1))} aria-label="Next month"><IconNext /></button>
           </div>
-          <div className="grid grid-cols-7 text-center text-[12px] text-[#666]">
+          <div className="grid grid-cols-7 text-center text-[13px] text-[#666]">
             {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((label, index) => <span key={`${label}-${index}`}>{label}</span>)}
           </div>
-          <div className="grid grid-cols-7 text-center text-[13px]">
+          <div className="grid grid-cols-7 text-center text-[14px]">
             {cells.map((day, index) => (
-              <button key={`mini-${index}`} type="button" className={`h-7 ${day && isoFor(year, month + 1, day) === selected ? "rounded-full bg-[#329bb9] text-white" : ""}`} onClick={() => { if (!day) return; setSelected(isoFor(year, month + 1, day)); setMode("day"); }}>{day || ""}</button>
+              <button key={`mini-${index}`} type="button" className={`h-9 ${day && isoFor(year, month + 1, day) === selected ? "rounded-full bg-[#329bb9] text-white" : ""}`} onClick={() => { if (!day) return; setSelected(isoFor(year, month + 1, day)); setMode("day"); }}>{day || ""}</button>
             ))}
           </div>
         </div>
-        <p className="px-3 py-2 text-[12px] text-[#666]">{owner}</p>
         <details open>
           <summary className="flex cursor-pointer list-none items-center justify-between bg-[#3a3a3a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">CINC Calendars <Caret className="text-white" /></summary>
-          {[owner, "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => (
-            <div key={name} className="m-2 flex items-center gap-2 rounded border border-[#6b5b95] bg-[#efe8f7] px-2 py-2 text-[13px]">
+          <div className="m-2 flex items-center gap-2 rounded bg-[#6b5b95] px-2 py-2 text-[13px] text-white">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 text-[12px] font-semibold text-white">{(office.user?.name || "Casey Archibald").slice(0, 1)}</span>
+            <span>
+              <span className="block font-semibold">{office.user?.name || "Casey Archibald"}</span>
+              <span className="block text-[12px] text-white/90">You</span>
+            </span>
+          </div>
+          {["Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => (
+            <div key={name} className="mx-2 mb-2 flex items-center gap-2 rounded border border-[#e5e5e5] bg-white px-2 py-2 text-[13px] text-[#333]">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-[#6b5b95] text-[12px] font-semibold text-white">{name.slice(0, 1)}</span>
               <span>{name}</span>
             </div>
@@ -2903,7 +2909,12 @@ export function CalendarView() {
             {pickedAppts.length ? <button type="button" className="mb-2 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, appointments: current.appointments.filter((item) => !pickedAppts.includes(item.id)) })); setPickedAppts([]); chrome.toast("Selected events deleted."); }}>Delete selected</button> : null}
             <div className="mb-3 border border-[#e5e5e5] bg-white p-3">
               <p className="mb-2 text-[13px] font-semibold">{agendaLabel}</p>
-              <button type="button" className="mt-1 flex h-16 w-full items-center justify-center border border-dashed border-[#9aa7ad] bg-[#fafafa] text-[14px] text-[#1c93b5]" onClick={() => openNew(selected)}>+ Event</button>
+              <div className="border border-dotted border-[#b7b7b7] bg-[#f3f3f3] p-3">
+                <button type="button" className="flex h-[92px] w-[92px] flex-col items-center justify-center border border-dotted border-[#b0b0b0] bg-[#e6e6e6] text-[#8a8a8a]" onClick={() => openNew(selected)}>
+                  <span className="text-[40px] leading-none">+</span>
+                  <span className="mt-1 text-[13px]">Event</span>
+                </button>
+              </div>
             </div>
             <div className="grid gap-2">{agendaItems.map((item) => (
               <article key={item.id} className="border border-[#e5e5e5] bg-white p-3 text-[13px]">
@@ -3292,9 +3303,9 @@ function OfficePie({ rows, label, legend }: { rows: [string, number][]; label: s
     return acc;
   }, { nodes: [], angle: -Math.PI / 2 });
   return (
-    <div>
-      <svg viewBox="0 0 140 140" className="mx-auto h-36 w-36" aria-label={label}>{slices.nodes}</svg>
-      <ul className="mt-2 space-y-1 text-[12px]">
+    <div className="flex items-center gap-4">
+      <svg viewBox="0 0 140 140" className="h-44 w-44 shrink-0" aria-label={label}>{slices.nodes}</svg>
+      <ul className="min-w-0 flex-1 space-y-1 text-[12px]">
         {rows.map((row, index) => (
           <li key={row[0]} className="flex items-center justify-between gap-2">
             <span className="flex min-w-0 items-center gap-2"><span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: PIE_COLORS[index % PIE_COLORS.length] }} /><span className="truncate">{legend === "leads" ? `${row[0]} (${row[1]} leads)` : row[0]}</span></span>
@@ -3381,22 +3392,22 @@ export function BrokerLaunchpad() {
         <span className="ml-auto inline-flex h-8 items-center border border-[#ccc] bg-white px-3 text-[13px]">VIEW: All Agents</span>
         <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setRange(range)}>Refresh</button>
       </div>
-      <p className="mb-3 bg-[#fde7ec] px-4 py-3 text-[14px] text-[#8a2430]">Today your team has {open} reminder{open === 1 ? "" : "s"} due, and {state.appointments.length} task{state.appointments.length === 1 ? "" : "s"} due.</p>
+      <p className="mb-3 border-t-4 border-t-[#d9363e] bg-white px-4 py-3 text-[14px] text-[#333]">Today your team has {open} reminder{open === 1 ? "" : "s"} due, and {state.appointments.length} task{state.appointments.length === 1 ? "" : "s"} due.</p>
       {customOpen ? <p className="mb-3 bg-white px-3 py-2 text-[13px] text-[#555]">Custom range uses the leads currently in the office. Pick another range to close this note.</p> : null}
       <div className="grid gap-3 lg:grid-cols-3">
-        <article className="bg-white p-4">
-          <h2 className="mb-3 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 12V8M6 12V5M10 12V7M14 12H1" /></svg>Lead Trends</h2>
+        <article className="border-t-4 border-t-[#2e9e5b] bg-white p-4">
+          <h2 className="mb-3 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 12V8M6 12V5M10 12V7M14 12H1" /></svg>Lead Trends<span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
           <div className="grid grid-cols-2 gap-2 text-center">
             <div><p className="text-[12px] text-[#666]">Leads Registered Last Month</p><p className="mt-2 text-[36px] leading-none text-[#16324f]">{lastMonthCount}</p></div>
             <div><p className="text-[12px] text-[#666]">Leads Registered This Month</p><p className="mt-2 text-[36px] leading-none text-[#1c93b5]">{thisMonthCount}</p></div>
           </div>
         </article>
-        <article className="bg-white p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M8 2v6l4 2" /></svg>Top 10 Lead Cities <span className="text-[12px] font-normal text-[#888]">(This Month)</span></h2>
+        <article className="border-t-4 border-t-[#2e9e5b] bg-white p-4">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M8 2v6l4 2" /></svg>Top 10 Lead Cities <span className="text-[12px] font-normal text-[#888]">(This Month)</span><span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
           <OfficePie rows={top} label="Top 10 lead cities" />
         </article>
-        <article className="bg-white p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="6" cy="6" r="3" /><circle cx="11" cy="10" r="3" /></svg>Top 10 Lead Sources <span className="text-[12px] font-normal text-[#888]">(This Month)</span></h2>
+        <article className="border-t-4 border-t-[#2e9e5b] bg-white p-4">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="6" cy="6" r="3" /><circle cx="11" cy="10" r="3" /></svg>Top 10 Lead Sources <span className="text-[12px] font-normal text-[#888]">(This Month)</span><span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
           <OfficePie rows={topSources} label="Top 10 lead sources" />
         </article>
       </div>

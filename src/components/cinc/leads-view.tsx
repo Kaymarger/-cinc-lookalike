@@ -1060,17 +1060,6 @@ export function LeadsView({
                 onClick: () => applySavedFilter(label),
               }))}
             />
-            <button type="button" title="Saved filters" className="h-[22px] rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]" onClick={() => chrome.openModal(
-              <ModalFrame title="Saved filters" onClose={chrome.closeModal}>
-                {state.customFilters.length ? state.customFilters.map((name) => (
-                  <div key={name} className="mb-2 flex items-center justify-between gap-3 text-[13px]">
-                    <span>{name}</span>
-                    <button type="button" className="text-[#d9363e]" onClick={() => { update((current) => ({ ...current, customFilters: current.customFilters.filter((item) => item !== name) })); if (customFilter === name) setCustomFilter("None"); chrome.toast("Filter deleted."); }}>Delete</button>
-                  </div>
-                )) : <p className="text-[13px] text-[#666]">No saved filters yet.</p>}
-                <div className="mt-3 text-right"><Btn onClick={chrome.closeModal}>Close</Btn></div>
-              </ModalFrame>
-            )}>Filters</button>
             <button type="button" title="Save filter" className="grid h-[22px] w-[22px] place-items-center rounded-[2px] border border-[#ccc] bg-white text-[#888]" onClick={() => chrome.openModal(
               <NamePrompt title="Save filter" label="Filter name" onClose={chrome.closeModal} onSave={(name) => { saveLeadView(name); chrome.closeModal(); chrome.toast("Filter saved."); }} />
             )}>
@@ -1244,8 +1233,8 @@ export function LeadsView({
                       <button type="button" className="text-left text-[#1c93b5] underline" onClick={() => openReminder(row)}>{row.nextReminder}</button>
                     </td> : null}
                     {leadColumns.includes("Activity") ? <td className="px-2 text-[12px] leading-5" style={{ order: leadColumns.indexOf("Activity") + 1 }}>
-                      <span className="inline-flex items-center gap-1 text-[#2e9e5b]" title="Views"><MiniIcon kind="eye" />{row.views}</span> <span className="inline-flex items-center gap-1 text-[#e39b2b]" title="Saved"><MiniIcon kind="search" />{row.saved}</span><br />
-                      <span className="inline-flex items-center gap-1 text-[#d9363e]" title="Favourites"><MiniIcon kind="heart" />{row.fav}</span> <span className="inline-flex items-center gap-1 text-[#1c93b5]" title="Inquiries"><MiniIcon kind="mail" />{row.inq}</span>
+                      <span className="inline-flex items-center gap-1 text-[#2e9e5b]" title="Views"><MiniIcon kind="eye" />{row.views} Views</span> <span className="inline-flex items-center gap-1 text-[#e39b2b]" title="Saved"><MiniIcon kind="search" />{row.saved} Saved</span><br />
+                      <span className="inline-flex items-center gap-1 text-[#d9363e]" title="Favourites"><MiniIcon kind="heart" />{row.fav} Fav</span> <span className="inline-flex items-center gap-1 text-[#1c93b5]" title="Inquiries"><MiniIcon kind="mail" />{row.inq} Inq</span>
                     </td> : null}
                     {leadColumns.includes("Assigned To") ? <td className="px-2 text-[13px] leading-6" style={{ order: leadColumns.indexOf("Assigned To") + 1 }}>
                       {(["agent", "partner", "listing"] as const).map((slot) => (

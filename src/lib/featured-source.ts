@@ -52,7 +52,7 @@ export async function activeFeaturedMlsIds(): Promise<string[] | null> {
   const pages: string[] = [];
   try {
     let quietPages = 0;
-    const deadline = Date.now() + 7000;
+    const deadline = Date.now() + 2500;
     for (let page = 1; page <= 4 && Date.now() < deadline; page += 1) {
       const response = await fetch(FEATURED_PAGE(page), {
         headers: { Accept: "text/html", "User-Agent": "Mozilla/5.0" },

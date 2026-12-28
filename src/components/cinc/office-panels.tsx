@@ -445,14 +445,14 @@ export function PageEditor({ page }: { page: string }) {
   const [metaDescription, setMetaDescription] = useState("");
   const [sections, setSections] = useState<EditorSection[]>(() => starterSections(page));
   const [note, setNote] = useState("");
-  const [liveCards, setLiveCards] = useState<{ id: string; address: string; price: number; beds: number; baths: number; image: string; mls?: string }[]>([]);
+  const [liveCards, setLiveCards] = useState<{ id: string; address: string; price: number; beds: number; baths: number; image: string; mls?: string; propertyType?: string }[]>([]);
   const [cardsReady, setCardsReady] = useState(false);
   const [sectionName, setSectionName] = useState("");
   const [addingArea, setAddingArea] = useState(false);
   const [areaName, setAreaName] = useState("");
   useEffect(() => {
-    void fetch("/api/listings?featured=1", { cache: "no-store" }).then(async (response) => {
-      const data = (await response.json().catch(() => null)) as { properties?: { id: string; address: string; price: number; beds: number; baths: number; image: string; mlsNumber?: string }[] } | null;
+    void fetch("/api/listings?featured=1").then(async (response) => {
+      const data = (await response.json().catch(() => null)) as { properties?: { id: string; address: string; price: number; beds: number; baths: number; image: string; mlsNumber?: string; propertyType?: string }[] } | null;
       setLiveCards((data?.properties ?? []).filter((card) => card.address && !/sample|placeholder|preview of a public/i.test(card.address)).map((card) => ({ ...card, mls: card.mlsNumber })));
     }).catch(() => setLiveCards([])).finally(() => setCardsReady(true));
   }, []);
@@ -546,7 +546,7 @@ export function PageEditor({ page }: { page: string }) {
                     {card.image ? <img src={card.image} alt="" className="h-28 w-full object-cover" /> : <div className="grid h-28 place-items-center bg-[#f4f7f8] text-[12px] text-[#888]">No photo</div>}
                     <div className="p-2">
                       <p className="font-semibold text-[#7ec8de]">{card.address}</p>
-                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"} | {card.beds} beds | {card.baths} baths</p>
+                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"}{/land|lot/i.test(card.propertyType || "") || (card.beds <= 0 && card.baths <= 0) ? "" : ` | ${card.beds} beds | ${card.baths} baths`}</p>
                     </div>
                   </div>
                 ))}

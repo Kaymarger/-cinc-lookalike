@@ -256,7 +256,7 @@ export function titleOf(route: CincRoute): string {
     case "deals":
       return "Deals Dashboard";
     case "inbox":
-      return "Communications";
+      return "Communication";
     case "autotracks":
     case "behavioral":
     case "ai":
