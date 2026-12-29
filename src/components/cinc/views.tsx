@@ -1505,15 +1505,17 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
       </div>
       <div className="bg-[#f7f7f7] p-4">
         <div className="border border-[#d5e8ee] bg-white">
+        {visibleListings.length ? (
+          <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] border-b border-[#d5e8ee] bg-[#e7f4f8] text-[#1c93b5] text-[12px]">
+            <span className="border-r border-[#d5e8ee] px-2 py-2" />
+            <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">MLS Listing</span>
+            <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">Details</span>
+            <span className="border-r border-[#d5e8ee] px-3 py-2 text-center font-semibold">Feature</span>
+            <span className="px-3 py-2 text-center font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></span>
+          </div>
+        ) : null}
         {visibleListings.length ? visibleListings.slice(0, 12).map((item) => (
           <article key={item.id} className="border-b border-[#d5e8ee] bg-white text-[12px] last:border-b-0">
-            <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] border-b border-[#d5e8ee] bg-[#e7f4f8] text-[#1c93b5]">
-              <span className="border-r border-[#d5e8ee] px-2 py-2" />
-              <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">MLS Listing</span>
-              <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">Details</span>
-              <span className="border-r border-[#d5e8ee] px-3 py-2 text-center font-semibold">Feature</span>
-              <span className="px-3 py-2 text-center font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></span>
-            </div>
             <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] items-start">
               <div className="border-r border-[#e5e5e5] px-2 py-2"><input type="checkbox" aria-label={`Select ${item.address}`} checked={pickedListings.includes(item.id)} onChange={(event) => setPickedListings(event.target.checked ? [...pickedListings, item.id] : pickedListings.filter((id) => id !== item.id))} /></div>
               <div className="flex gap-2 border-r border-[#e5e5e5] px-3 py-2">

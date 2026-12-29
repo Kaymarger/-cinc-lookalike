@@ -10,7 +10,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params;
   const photo = await readUserPhoto(id);
   if (!photo) {
-    const avatar = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" fill="#1c93b5"/><circle cx="48" cy="38" r="16" fill="#ffffff"/><path d="M18 84c6-18 16-26 30-26s24 8 30 26" fill="#ffffff"/></svg>`;
+    const avatar = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/><circle cx="48" cy="38" r="14" fill="none" stroke="#9aa0a6" stroke-width="3"/><path d="M22 80c5-16 14-24 26-24s21 8 26 24" fill="none" stroke="#9aa0a6" stroke-width="3"/></svg>`;
     return new Response(avatar, { headers: { "content-type": "image/svg+xml", "cache-control": "private, max-age=300" } });
   }
   return new Response(new Uint8Array(photo.bytes), { headers: { "content-type": photo.contentType, "cache-control": "private, max-age=60" } });

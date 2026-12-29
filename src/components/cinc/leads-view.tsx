@@ -197,9 +197,9 @@ function friendlyWhen(at: string) {
 
 function ago(iso: string) {
   const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (mins < 60) return `${mins} min`;
+  if (mins < 60) return `${mins} Minute${mins === 1 ? "" : "s"} Ago`;
   const hours = Math.round(mins / 60);
-  if (hours < 48) return `${hours} hour${hours === 1 ? "" : "s"}`;
+  if (hours < 48) return `${hours} Hour${hours === 1 ? "" : "s"} Ago`;
   const days = Math.round(hours / 24);
   return `${days} Day${days === 1 ? "" : "s"} Ago`;
 }

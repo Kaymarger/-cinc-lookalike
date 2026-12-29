@@ -427,10 +427,10 @@ function buildTemplates(): Template[] {
 
 function buildMail(): Mail[] {
   return [
-    { id: "mail-1", folder: "inbox", kind: "email", from: "Office", to: "agent", subject: "Mailbox ready", body: "Your office mailbox is ready for sample messages.", at: "9:10 AM", unread: true },
-    { id: "mail-2", folder: "inbox", kind: "text", from: "System", to: "agent", subject: "Text", body: "A text thread was logged in the office.", at: "Yesterday", unread: false },
-    { id: "mail-3", folder: "inbox", kind: "email", from: "Alerts", to: "agent", subject: "Saved search", body: "A saved search finished with no new matches.", at: "Mon", unread: false },
-    { id: "mail-4", folder: "inbox", kind: "email", from: "Office", to: "agent", subject: "Reminder", body: "One office reminder is still open.", at: "Sun", unread: true },
+    { id: "mail-1", folder: "inbox", kind: "email", from: "Office", to: "agent", subject: "Mailbox ready", body: "Your office mailbox is ready for sample messages.", at: "Dec 29, 2026", unread: true },
+    { id: "mail-2", folder: "inbox", kind: "text", from: "System", to: "agent", subject: "Text", body: "A text thread was logged in the office.", at: "Dec 28, 2026", unread: false },
+    { id: "mail-3", folder: "inbox", kind: "email", from: "Alerts", to: "agent", subject: "Saved search", body: "A saved search finished with no new matches.", at: "Dec 27, 2026", unread: false },
+    { id: "mail-4", folder: "inbox", kind: "email", from: "Office", to: "agent", subject: "Reminder", body: "One office reminder is still open.", at: "Dec 26, 2026", unread: true },
   ];
 }
 
@@ -547,6 +547,11 @@ function load(raw: string | null): SpaState {
         return [...saved, ...DEFAULT.landingPages.filter((page) => !urls.has(page.url))];
       })(),
       notes: cleanNotes(fresh ? DEFAULT.notes : { ...DEFAULT.notes, ...parsed.notes }),
+      reminders: (() => {
+        const saved = fresh ? DEFAULT.reminders : parsed.reminders ?? DEFAULT.reminders;
+        const ids = new Set(saved.map((item) => item.id));
+        return [...saved, ...DEFAULT.reminders.filter((item) => !ids.has(item.id))];
+      })(),
       appointments: (parsed.appointments ?? []).filter((item) => !/qa audit appt/i.test(item.title || "") && !/^QA Test Event$/i.test(item.title || "")),
       deals: parsed.deals ?? [],
       leadTracks: parsed.leadTracks ?? {},
