@@ -241,11 +241,13 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
       ) : null}
       {mode === "manage" ? (
       <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[16px] text-[#243238]">{agentRoster(users, { showDisabled, pondOnly }).length} Total Agents</h1>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="mb-2 text-[16px] text-[#243238]">{agentRoster(users, { showDisabled, pondOnly }).length} Total Agents</h1>
+          <div className="flex flex-wrap items-center gap-3">
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${pondOnly ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setPondOnly((value) => !value)}>Show Only Pond Accounts</button>
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${showDisabled ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setShowDisabled((value) => !value)}>Show Disabled Agents</button>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="inline-flex h-10 items-center gap-1 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}><IconPlus /> Add Pond</button>
@@ -303,7 +305,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
               <article key={user.id} className="relative flex items-center justify-between rounded border border-[#e5e5e5] bg-white p-4 text-[14px] max-md:flex-col max-md:items-stretch max-md:gap-3">
                 <div className="flex gap-4">
                   <div className="relative h-28 w-28 shrink-0">
-                    <div className="grid h-28 w-28 place-items-center rounded-full bg-[#d9d9d9] text-[#888]"><svg className="h-14 w-14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 20c1.2-4 4-6 8-6s6.8 2 8 6" /></svg></div>
+                    <div className="grid h-28 w-28 place-items-center rounded-full border border-[#d0d0d0] bg-white text-[#9aa0a6]"><svg className="h-14 w-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="12" cy="8" r="3.4" /><path d="M5 19.2c1.1-3.4 3.6-5.2 7-5.2s5.9 1.8 7 5.2" /></svg></div>
                     <img alt="" className="absolute inset-0 h-28 w-28 rounded-full object-cover" src={`/api/office/users/${user.id}/photo`} onError={(event) => { event.currentTarget.style.display = "none"; }} />
                   </div>
                   <div>

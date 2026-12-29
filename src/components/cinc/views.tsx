@@ -865,22 +865,12 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
               return (
                 <div key={name} className={`mb-1 flex h-[30px] w-full items-center gap-1 px-2 text-left text-[13px] ${on ? "bg-[#3a97c4] text-white" : "hover:bg-[#f6f6f6]"}`}>
                   <button type="button" className="min-w-0 flex-1 truncate text-left" onClick={() => setGroup(name)}>{name} ({count})</button>
-                  <button type="button" className="px-1 text-[12px]" aria-label={`Delete ${name}`} onClick={() => {
-                    if (!window.confirm(`Delete the ${name} group? Its templates move to Uncategorized.`)) return;
-                    update((current) => ({
-                      ...current,
-                      groups: current.groups.filter((item) => item !== name),
-                      templates: current.templates.map((item) => item.group === name ? { ...item, group: "Uncategorized" } : item),
-                    }));
-                    if (group === name) setGroup("Uncategorized");
-                  }}>×</button>
                 </div>
               );
             })}
           </aside>
           <div className="min-w-0 flex-1 bg-white p-3 shadow-sm">
             <div className="mb-2 flex justify-end gap-2">
-              <button type="button" className="bg-[#1c93b5] px-2 py-1 text-[12px] text-white" onClick={() => chrome.openModal(<TemplateModal group={group} onClose={chrome.closeModal} />)}>New Template</button>
               <button type="button" className="border border-[#1c93b5] px-2 py-1 text-[12px] text-[#1c93b5]" onClick={() => {
                 if (!picked.length) { chrome.toast("Select at least one template."); return; }
                 chrome.openModal(
@@ -896,14 +886,6 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                   }} />
                 );
               }}>Move Selected to Group</button>
-              <button type="button" title="Copy" className={toolBtn} onClick={() => {
-                if (!picked.length) { chrome.toast("Select at least one template."); return; }
-                const chosen = state.templates.filter((item) => picked.includes(item.id));
-                update((current) => ({ ...current, templates: [...current.templates, ...chosen.map((item) => ({ ...item, id: uid("tpl"), name: `${item.name} copy` }))] }));
-                chrome.toast("Copied on this device.");
-              }}>Copy</button>
-              <button type="button" title="Share" className={toolBtn} onClick={() => { const link = `${window.location.origin}/dashboard/spa#inbox/templates`; navigator.clipboard?.writeText(link); chrome.toast("Share link copied."); }}>Share</button>
-              <button type="button" title="Trash" className={toolBtn} onClick={() => { if (!picked.length) { chrome.toast("Select at least one template."); return; } update((current) => ({ ...current, templates: current.templates.filter((item) => !picked.includes(item.id)) })); setPicked([]); chrome.toast(`Deleted ${picked.length} template${picked.length === 1 ? "" : "s"}.`); }}>Trash</button>
             </div>
             <table className="w-full text-left text-[12px]">
               <thead className="text-[12px] font-normal text-[#555]">
@@ -938,7 +920,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
   const composeOff = folder === "sent";
   const showCompose = folder === "inbox" || folder === "sent";
   const showFilters = folder === "inbox" || folder === "trashed";
-  const countLabel = messages.length ? `${safePage * pageSize + 1} - ${Math.min(messages.length, (safePage + 1) * pageSize)} of ${messages.length}` : "0 messages";
+  const countLabel = messages.length ? `${safePage * pageSize + 1} - ${Math.min(messages.length, (safePage + 1) * pageSize)} of ${messages.length}` : "1 - 0 of 0";
   const allPicked = slice.length > 0 && slice.every((mail) => picked.includes(mail.id));
   function needPick() {
     if (picked.length) return false;
@@ -947,7 +929,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
   }
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#e5e5e5] bg-white px-3 py-2">
+      <div className="flex min-h-[48px] flex-wrap items-center gap-2 border-b border-[#e5e5e5] bg-white px-3 py-3">
         <span className="inline-flex h-[22px] items-center border border-[#ccc] bg-white">
           <input className={checkCls} type="checkbox" checked={allPicked} onChange={(event) => setPicked(event.target.checked ? slice.map((mail) => mail.id) : [])} />
           <Menu label={<span className="px-1 text-[10px]"><Caret /></span>} items={[
@@ -1002,13 +984,12 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
             ) : null}
           </div>
         ) : null}
-        <button type="button" title="Reply" aria-label="Reply" className="grid h-8 w-8 place-items-center text-[#555]" onClick={() => { if (!opened) { chrome.toast("Open a message to reply."); return; } document.querySelector<HTMLTextAreaElement>("textarea[name=reply]")?.focus(); }}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 4 2 8l4 4M2 8h8a4 4 0 0 1 0 8" /></svg></button>
         <span className="ml-auto" />
         {showCompose ? (
-          <>
+          <span className="inline-flex overflow-hidden rounded-sm">
             <button type="button" disabled={composeOff} className="h-8 bg-[#329bb9] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => composer.email("", (sent, value) => send("email", value, sent ? "sent" : "drafts"))}>New Email</button>
-            <button type="button" disabled={composeOff} className="h-8 bg-[#329bb9] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => composer.text("", (value) => send("text", value, "sent"))}>New Text</button>
-          </>
+            <button type="button" disabled={composeOff} className="h-8 border border-l-0 border-[#329bb9] bg-white px-3 text-[13px] text-[#329bb9] disabled:opacity-40" onClick={() => composer.text("", (value) => send("text", value, "sent"))}>New Text</button>
+          </span>
         ) : null}
         <span className="text-[13px] text-[#555]">{countLabel}</span>
         <button type="button" aria-label="Previous page" className="grid h-7 w-7 place-items-center disabled:opacity-30" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}><IconPrev /></button>
@@ -1045,7 +1026,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                   </>
                 ) : (
                   <>
-                    {mail.unread ? <svg className="h-4 w-4 shrink-0 text-[#1c6fd4]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 4h12v8H2zM2 5l6 4 6-4" /></svg> : <span className={`grid h-4 w-4 shrink-0 place-items-center text-white ${mail.kind === "text" ? "bg-[#2e9e5b]" : "bg-[#b0b0b0]"}`} aria-hidden />}
+                    <svg className="h-4 w-4 shrink-0 text-[#1c6fd4]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 4h12v8H2zM2 5l6 4 6-4" /></svg>
                     <span className={`w-28 shrink-0 truncate max-md:w-full ${mail.unread ? "font-bold" : ""}`}>{mail.from || "System"}</span>
                     <span className={`w-40 shrink-0 truncate max-md:w-full ${mail.unread ? "font-bold" : "font-semibold"}`}>{mail.subject || "(no subject)"}</span>
                     <span className="min-w-0 flex-1 truncate text-[#666] max-md:w-full">{mail.body}</span>
@@ -1054,7 +1035,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                 <span className="shrink-0 font-bold">{mail.at}</span>
                 </button>
               </div>
-            )) : <p className="px-4 py-10 text-center text-[13px] text-[#666]">No messages in this folder.</p>}
+            )) : <p className="px-4 py-10 text-center text-[13px] text-[#666]">You currently have no messages.</p>}
           </div>
         )}
       </div>
@@ -1448,7 +1429,11 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
     );
   }
   const query = chrome.leadSearch.trim().toLowerCase();
-  const pocketCards = state.pocket.map((item) => ({ ...item, updated: "Just now", image: CRM_PROPERTIES[0].image, postal: "postal" in item ? String((item as { postal?: string }).postal || "") : "" }));
+  const pocketCards = state.pocket.filter((item) => !/test|qa /i.test(item.address || "") && String(item.price) !== "555000").map((item) => {
+    const raw = String(item.price || "");
+    const price = /^\$/.test(raw) ? raw : raw && !Number.isNaN(Number(raw.replace(/[^0-9.]/g, ""))) ? `$${Number(raw.replace(/[^0-9.]/g, "")).toLocaleString("en-CA")}` : raw;
+    return { ...item, price, updated: "Just now", image: CRM_PROPERTIES[0].image, postal: "postal" in item ? String((item as { postal?: string }).postal || "") : "" };
+  });
   const listings = (mode === "pocket" ? pocketCards : [...CRM_PROPERTIES.filter((item) => {
         if (office === "Featured Listings") return /feature/i.test(item.feature);
         if (office === "Listed in the past 24 hours") return item.status === "Active";
@@ -1506,22 +1491,28 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
   return (
     <div>
       {nav}
-      <div className="flex flex-wrap items-center gap-2 bg-white px-4 py-3">
-        <button type="button" className={`h-8 px-3 text-[13px] ${mode === "mls" ? "bg-[#1c93b5] text-white" : "border border-[#ccc] bg-white"}`} onClick={() => setMode("mls")}>Show MLS Listings</button>
-        <button type="button" className={`h-8 px-3 text-[13px] ${mode === "pocket" ? "bg-[#1c93b5] text-white" : "border border-[#ccc] bg-white"}`} onClick={() => setMode("pocket")}>Show Pocket Listings</button>
-        <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]">{office} <Caret /></span>} items={["All MLS Listings", "My Office/Agents Listings", "My Listings", "Featured Listings", "Listed in the past 24 hours", "Kayla Gerak", "Casey Archibald"].map((label) => ({ label, onClick: () => { setOffice(label); setListFocus(label === "My Listings" ? "agent" : label === "Listed in the past 24 hours" ? "soon" : "all"); } }))} />
-        <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]"><input type="checkbox" aria-label="Select all listings" checked={visibleListings.length > 0 && visibleListings.every((item) => pickedListings.includes(item.id))} onChange={(event) => setPickedListings(event.target.checked ? visibleListings.map((item) => item.id) : [])} onClick={(event) => event.stopPropagation()} /> Mass Actions <Caret /></span>} items={[{ label: "Advertise selected", onClick: () => chrome.toast(pickedListings.length ? `Advertising request saved for ${pickedListings.length} listings.` : "Select at least one listing.") }, { label: "Feature selected", onClick: () => { const next = { ...featureChoice }; for (const id of pickedListings) next[id] = "Feature"; setFeatureChoice(next); } }]} />
-        <button type="button" className="ml-auto h-8 border border-[#1c93b5] px-3 text-[13px] text-[#1c93b5]" onClick={() => chrome.toast("Advertising request saved.")}>Advertise Listings</button>
+      <div className="bg-white px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setMode("mls")}>Show MLS Listings</button>
+        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setMode("pocket")}>Show Pocket Listings</button>
+        <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]">{office} <Caret /></span>} items={["All MLS Listings", "My Office/Agents Listings", "Listed in the past 24 hours", "Featured Listings", "Kayla Gerak", "Casey Archibald"].map((label) => ({ label, onClick: () => { setOffice(label); setListFocus(label === "Listed in the past 24 hours" ? "soon" : "all"); } }))} />
+        <button type="button" className="ml-auto h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.toast("Advertising request saved.")}>Advertise Listings</button>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <input type="checkbox" aria-label="Select all listings" checked={visibleListings.length > 0 && visibleListings.every((item) => pickedListings.includes(item.id))} onChange={(event) => setPickedListings(event.target.checked ? visibleListings.map((item) => item.id) : [])} />
+          <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]">Mass Actions <Caret /></span>} items={[{ label: "Advertise selected", onClick: () => chrome.toast(pickedListings.length ? `Advertising request saved for ${pickedListings.length} listings.` : "Select at least one listing.") }, { label: "Feature selected", onClick: () => { const next = { ...featureChoice }; for (const id of pickedListings) next[id] = "Feature"; setFeatureChoice(next); } }]} />
+        </div>
       </div>
-      <div className="space-y-3 bg-[#f7f7f7] p-4">
+      <div className="bg-[#f7f7f7] p-4">
+        <div className="border border-[#d5e8ee] bg-white">
         {visibleListings.length ? visibleListings.slice(0, 12).map((item) => (
-          <article key={item.id} className="border border-[#e5e5e5] bg-white text-[12px]">
-            <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] border-b border-[#e5e5e5] bg-[#f6f6f6] text-[#555]">
-              <span className="border-r border-[#e5e5e5] px-2 py-2" />
-              <span className="border-r border-[#e5e5e5] px-3 py-2 font-semibold">MLS Listing</span>
-              <span className="border-r border-[#e5e5e5] px-3 py-2 font-semibold">Details</span>
-              <span className="border-r border-[#e5e5e5] px-3 py-2 font-semibold">Feature</span>
-              <span className="px-3 py-2 font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></span>
+          <article key={item.id} className="border-b border-[#d5e8ee] bg-white text-[12px] last:border-b-0">
+            <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] border-b border-[#d5e8ee] bg-[#e7f4f8] text-[#1c93b5]">
+              <span className="border-r border-[#d5e8ee] px-2 py-2" />
+              <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">MLS Listing</span>
+              <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">Details</span>
+              <span className="border-r border-[#d5e8ee] px-3 py-2 text-center font-semibold">Feature</span>
+              <span className="px-3 py-2 text-center font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></span>
             </div>
             <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] items-start">
               <div className="border-r border-[#e5e5e5] px-2 py-2"><input type="checkbox" aria-label={`Select ${item.address}`} checked={pickedListings.includes(item.id)} onChange={(event) => setPickedListings(event.target.checked ? [...pickedListings, item.id] : pickedListings.filter((id) => id !== item.id))} /></div>
@@ -1536,23 +1527,24 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
               </div>
               <div className="border-r border-[#e5e5e5] px-3 py-2">
                 <p className="font-semibold">{item.price}</p>
-                <p>{item.beds}bd | {item.baths}ba | {item.sqft ? `${item.sqft.toLocaleString()} sqft` : "sqft"}</p>
+                <p>{[item.beds ? `${item.beds}bd` : "", item.baths ? `${item.baths}ba` : "", item.sqft ? `${item.sqft.toLocaleString()} sqft` : ""].filter(Boolean).join(" | ") || "Land"}</p>
                 <p className="italic">Last updated {formatListingUpdated("updated" in item ? String(item.updated) : "")}</p>
               </div>
-              <div className="border-r border-[#e5e5e5] px-3 py-2">
+              <div className="border-r border-[#d5e8ee] px-3 py-2 text-center">
                 <select className="h-8 border border-[#ccc] bg-white px-1" aria-label={`Feature ${item.address}`} value={featureChoice[item.id] || "General Listing (default)"} onChange={(event) => setFeatureChoice((current) => ({ ...current, [item.id]: event.target.value }))}>
                   <option>General Listing (default)</option>
                   <option>Feature</option>
                   <option>Don't Feature</option>
                 </select>
               </div>
-              <div className="flex flex-col items-start gap-1 px-3 py-2">
+              <div className="flex flex-col items-center gap-1 px-3 py-2">
                 <button type="button" className="border border-[#1c93b5] px-2 py-1 text-[#1c93b5]" onClick={() => chrome.openModal(<BuyerMatchesModal address={item.address} beds={item.beds} onClose={chrome.closeModal} />)}>Buyer Matches</button>
                 <button type="button" className="border border-[#ccc] px-2 py-1" onClick={() => chrome.openModal(<TextResponderModal address={item.address} onClose={chrome.closeModal} />)}>Text Responder</button>
               </div>
             </div>
           </article>
         )) : <p className="bg-white px-4 py-8 text-center text-[14px]">No listings in {pipeline}.</p>}
+        </div>
       </div>
     </div>
   );
@@ -1972,12 +1964,12 @@ export function SettingsTabs({ active }: { active: string }) {
     ["customlinks", "Custom Links", href.customLinks],
   ];
   return (
-    <div className="mb-4 flex border border-[#c8c8c8] bg-[#f3f3f3] text-[13px]">
+    <div className="mb-4 flex justify-start gap-1 text-[13px]">
       {tabs.map(([id, label, link]) => (
         <a
           key={id}
           href={link}
-          className={`flex-1 border-r border-[#d0d0d0] py-2.5 text-center last:border-r-0 ${active === id ? "border-t-[3px] border-t-[#1c93b5] bg-white font-semibold text-[#243238]" : "text-[#555] hover:bg-white"}`}
+          className={`border border-[#c8c8c8] px-4 py-2 ${active === id ? "border-b-white bg-white font-semibold text-[#243238]" : "bg-[#f7f7f7] text-[#333] hover:bg-white"}`}
         >
           {label}
         </a>
@@ -2121,29 +2113,17 @@ function ProfileTab() {
   }
   const socials: [string, keyof typeof profile][] = [
     ["Facebook Page", "facebook"],
+    ["Google+ Page", "google"],
     ["Pinterest Page", "pinterest"],
     ["Twitter Profile", "twitter"],
     ["Instagram Profile", "instagram"],
-    ["YouTube Channel", "youtube"],
+    ["YouTube Profile", "youtube"],
     ["LinkedIn Profile", "linkedin"],
   ];
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-4">
       <Card title="Login Info">
-        <div className="mb-3 flex items-center gap-3">
-          <span className="grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-[#d7e3ea] text-[12px] text-[#5c7c8c]">{profile.photoName ? <img src={profile.photoName} alt="" className="h-full w-full object-cover" /> : "Photo"}</span>
-          <label className="text-[13px] text-[#1c93b5]">
-            Upload photo
-            <input type="file" accept="image/*" className="mt-1 block text-[12px] text-[#333]" onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (!file) return;
-              const reader = new FileReader();
-              reader.onload = () => set("photoName", String(reader.result || ""));
-              reader.readAsDataURL(file);
-            }} />
-          </label>
-        </div>
         <div className="mb-2 flex items-center justify-between text-[13px]"><span>Email</span><span>{profile.email}</span></div>
         <PasswordReset />
         {recoveryUrl ? (
@@ -2174,14 +2154,29 @@ function ProfileTab() {
       </div>
       <div className="space-y-4">
       <Card title="Personal Info" action={<Btn kind="blue" onClick={() => void persist("Personal info saved.")}>Update</Btn>}>
+        <div className="mb-3 flex items-center gap-3">
+          <span className="grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-[#d7e3ea] text-[12px] text-[#5c7c8c]">{profile.photoName ? <img src={profile.photoName} alt="" className="h-full w-full object-cover" /> : "Photo"}</span>
+          <label className="text-[13px] text-[#1c93b5]">
+            Upload photo
+            <input type="file" accept="image/*" className="mt-1 block text-[12px] text-[#333]" onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => set("photoName", String(reader.result || ""));
+              reader.readAsDataURL(file);
+            }} />
+          </label>
+        </div>
         {([
-          ["First name", "first"],
-          ["Last name", "last"],
-          ["Home phone", "home"],
-          ["Office phone", "office"],
+          ["First Name", "first"],
+          ["Last Name", "last"],
+          ["Email", "email"],
+          ["Cell Phone", "cell"],
+          ["Home Phone", "home"],
+          ["Office Phone", "office"],
           ["Title", "title"],
-          ["License number", "license"],
-          ["Loan app URL", "loan"],
+          ["License Number", "license"],
+          ["Loan App URL", "loan"],
         ] as const).map(([label, key]) => (
           <label key={key} className="mb-3 grid grid-cols-[160px_1fr] items-center gap-3 text-[14px]">
             <span className="text-right">{label}</span>
@@ -2194,7 +2189,7 @@ function ProfileTab() {
         </label>
       </Card>
       <Card title="Signature" action={<Btn kind="blue" onClick={() => void persist("Signature saved.")}>Update</Btn>}>
-        <p className="mb-1 text-[13px] text-[#888]">Paragraph · 12pt</p>
+        <p className="mb-1 text-[13px] text-[#888]">Paragraph · 10pt</p>
         <textarea className="h-24 w-full border border-[#ccc] p-2 text-[14px]" value={profile.signature} onChange={(event) => set("signature", event.target.value)} />
       </Card>
       </div>
@@ -2407,7 +2402,12 @@ function BrandLogo({ name }: { name: string }) {
     "External Email Tracking": { text: "Email Tracking", color: "#333" },
   };
   const mark = marks[name] || { text: name, color: "#333" };
-  return <span className="text-[26px] leading-none font-semibold tracking-tight" style={{ color: mark.color }}>{mark.text}</span>;
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="grid h-9 w-9 place-items-center rounded bg-[#f3f3f3] text-[13px] font-bold" style={{ color: mark.color }} aria-hidden>{mark.text.slice(0, 1).toUpperCase()}</span>
+      <span className="text-[22px] leading-none font-semibold tracking-tight" style={{ color: mark.color }}>{mark.text}</span>
+    </span>
+  );
 }
 
 function IntegrationsTab() {
@@ -2422,12 +2422,16 @@ function IntegrationsTab() {
               <BrandLogo name={name} />
               {name.startsWith("Zillow") ? <span className="text-[14px] text-[#555]">{name.replace("Zillow ", "")}</span> : null}
             </button>
-            <button type="button" className="h-8 shrink-0 border border-[#1c93b5] px-3 text-[12px] font-semibold text-[#1c93b5]" onClick={() => update((current) => ({ ...current, integrations: { ...current.integrations, [name]: !current.integrations[name] } }))}>
-              {state.integrations[name] ? "Disconnect" : "Connect"}
-            </button>
             <button type="button" aria-label={`${open === name ? "Hide" : "Show"} ${name}`} className="px-1 text-[22px] leading-none text-[#9aa0a6]" onClick={() => setOpen(open === name ? null : name)}>⌄</button>
           </div>
-          {open === name ? <p className="px-4 pb-4 text-[13px] text-[#555]">Connect {name} for this office. Nothing is sent to {name}.</p> : null}
+          {open === name ? (
+            <div className="px-4 pb-4 text-[13px] text-[#555]">
+              <p>Connect {name} for this office. Nothing is sent to {name}.</p>
+              <button type="button" className="mt-2 h-8 border border-[#1c93b5] px-3 text-[12px] font-semibold text-[#1c93b5]" onClick={() => update((current) => ({ ...current, integrations: { ...current.integrations, [name]: !current.integrations[name] } }))}>
+                {state.integrations[name] ? "Disconnect" : "Connect"}
+              </button>
+            </div>
+          ) : null}
         </section>
       ))}
     </div>
@@ -2493,8 +2497,10 @@ function NotificationsTab() {
               };
               return (
                 <article key={item.id} className="relative bg-[#f3f3f3] p-3">
-                  <button type="button" className="absolute top-2 right-2 bg-[#1c93b5] px-1 text-[10px] text-white" onClick={() => { void fetch("/api/office/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: item.id, email: item.id === "New Leads" ? true : pref.email }) }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; chrome.toast(data?.message || "Test saved in the office alert list."); loadAlerts(); }); }}>TEST</button>
-                  <p className="pr-10 text-[13px] font-bold">{item.id}</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[13px] font-bold">{item.id}</p>
+                    <button type="button" className="bg-[#1c93b5] px-1 text-[10px] text-white" onClick={() => { void fetch("/api/office/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: item.id, email: item.id === "New Leads" ? true : pref.email }) }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; chrome.toast(data?.message || "Test saved in the office alert list."); loadAlerts(); }); }}>TEST</button>
+                  </div>
                   <p className="mt-1 text-[12px] text-[#666]">{item.description}</p>
                   <div className="mt-2 flex gap-3 text-[11px]">
                     {(["cinc", "email", "text"] as const).filter((key) => !item.channels || item.channels.includes(key)).map((key) => (
@@ -3011,62 +3017,80 @@ export function CalendarView() {
   );
 }
 
+function todoDueDate(due: string) {
+  const iso = due.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  const parsed = new Date(due);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function todoWhen(due: string) {
+  const date = todoDueDate(due);
+  if (!date) return due;
+  const time = due.match(/(\d{1,2}:\d{2}\s*[AP]M)/i)?.[1]?.toUpperCase().replace(/\s+/, " ") || "9:58 AM";
+  return `${date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} at ${time}`;
+}
+
 export function TasksView() {
   const { state, update } = useCinc();
   const chrome = useChrome();
   const { leads } = useLeads();
-  const taskList = useOfficeList("tasks", "title", ["title", "due", "status", "agent"]);
   const [picked, setPicked] = useState<string[]>([]);
   const [plan, setPlan] = useState("All");
-  const [sort, setSort] = useState("Due date");
-  const [range, setRange] = useState("Any date");
-  const arranged = applyOfficeList(state.reminders.map((item) => ({
-    name: item.title,
-    email: "",
-    type: "reminder",
-    status: item.done ? "Done" : "Open",
-    agent: "Office",
-    city: "",
-    price: 0,
-    when: 0,
-    count: 1,
-    recent: item.done ? 0 : 1,
-    stage: "",
-    channel: "",
-    due: item.due,
-    title: item.title,
-    key: item.id,
-  })), OFFICE_LISTS.tasks, taskList.query);
-  const reminders = arranged.rows.flatMap((row) => {
-    const item = state.reminders.find((reminder) => reminder.id === row.key);
-    return item ? [item] : [];
+  const [sort, setSort] = useState("Oldest to Newest");
+  const [range, setRange] = useState("Due Today");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+  const rows = state.reminders.filter((item) => {
+    if (item.done) return false;
+    if (plan !== "PLAN" && plan !== "All" && !item.day.toUpperCase().includes(plan) && !item.title.toUpperCase().includes(plan)) return false;
+    const due = todoDueDate(item.due);
+    if (!due) return range === "All";
+    due.setHours(0, 0, 0, 0);
+    if (range === "Due Today") return due.getTime() === today.getTime();
+    if (range === "Due Tomorrow") return due.getTime() === tomorrow.getTime();
+    if (range === "Overdue") return due.getTime() < today.getTime();
+    if (range === "Overdue and Due Today") return due.getTime() <= today.getTime();
+    return true;
+  }).sort((a, b) => {
+    const left = todoDueDate(a.due)?.getTime() || 0;
+    const right = todoDueDate(b.due)?.getTime() || 0;
+    return sort === "Newest to Oldest" ? right - left : left - right;
   });
   return (
     <div className="p-4">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <a href={href.launchpad} className="text-[13px] text-[#1c93b5]">Back to Launchpad</a>
-        <select className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={plan} onChange={(event) => setPlan(event.target.value)} aria-label="Plan"><option>All</option><option>PLAN</option><option>CALL</option><option>EMAIL</option></select>
+      <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
+        <select className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={plan} onChange={(event) => setPlan(event.target.value)} aria-label="Plan"><option>PLAN</option><option>CALL</option><option>EMAIL</option><option>All</option></select>
         <button type="button" className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" onClick={() => { if (!picked.length) { chrome.toast("Select at least one to-do."); return; } update((current) => ({ ...current, reminders: current.reminders.map((reminder) => picked.includes(reminder.id) ? { ...reminder, done: true } : reminder) })); setPicked([]); chrome.toast("Selected to-dos completed."); }}>Mass Actions</button>
-        <select className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort"><option>Due date</option><option>Title</option></select>
-        <select className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={range} onChange={(event) => setRange(event.target.value)} aria-label="Date range"><option>Any date</option><option>Today</option><option>This week</option><option>Overdue</option></select>
-        <button type="button" className="ml-auto h-8 border border-[#ccc] bg-white px-3 text-[12px]" onClick={() => { setPicked([]); setPlan("All"); setSort("Due date"); setRange("Any date"); }}>Reset</button>
+        <label className="text-[12px] text-[#666]">SORT <select className="ml-1 h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort"><option>Oldest to Newest</option><option>Newest to Oldest</option></select></label>
+        <label className="text-[12px] text-[#666]">DATE RANGE <select className="ml-1 h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={range} onChange={(event) => setRange(event.target.value)} aria-label="Date range"><option>Overdue and Due Today</option><option>Due Today</option><option>Due Tomorrow</option><option>Overdue</option><option>All</option></select></label>
+        <span className="text-[12px] text-[#666]">{rows.length ? `1 - ${rows.length} of ${rows.length}` : "0 - 0 of 0"}</span>
+        <button type="button" className="h-8 border border-[#ccc] bg-white px-3 text-[12px]" onClick={() => { setPicked([]); setPlan("All"); setSort("Oldest to Newest"); setRange("Due Today"); }}>Reset</button>
       </div>
-      <table className="w-full bg-white text-left text-[13px]">
-        <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr>{["To Do Item", "Lead", "Due Date", "Actions"].map((column) => <th key={column} className="px-3 py-2">{column}</th>)}</tr></thead>
+      <table className="w-full border-t-2 border-t-[#d9363e] bg-white text-left text-[13px]">
+        <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="w-8 px-3 py-2" /><th className="px-3 py-2">To Do Item</th><th>Lead</th><th>Due Date</th><th className="text-right">Actions</th></tr></thead>
         <tbody>
-          {reminders.filter((item) => plan === "All" || item.day.toUpperCase().includes(plan)).filter((item) => range === "Any date" || (range === "Overdue" ? !item.done : true)).sort((a, b) => sort === "Title" ? a.title.localeCompare(b.title) : a.due.localeCompare(b.due)).map((item) => (
-            <tr key={item.id} className="border-t border-[#eee]">
-              <td className="px-3 py-2">{reminderTitle(item.title, reminderLead(item.leadId, leads, item.leadName))}</td>
-              <td><a className="text-[#1c93b5]" href={item.leadId ? href.lead(item.leadId) : href.tasks}>{reminderLead(item.leadId, leads, item.leadName)}</a></td>
-              <td>{item.due}</td>
-              <td className="space-x-2 text-[12px]">
-                <button type="button" className="text-[#1c93b5]" onClick={() => chrome.openModal(<TodoEdit item={item} onClose={chrome.closeModal} />)}>Edit</button>
-                <button type="button" className="text-[#1c93b5]" onClick={() => update((current) => ({ ...current, reminders: current.reminders.map((reminder) => reminder.id === item.id ? { ...reminder, done: !reminder.done } : reminder) }))}>{item.done ? "Reopen" : "Mark Complete"}</button>
-                <button type="button" className="text-[#d9363e]" onClick={() => chrome.openModal(<ModalFrame title="Delete this reminder?" onClose={chrome.closeModal}><p className="text-[13px]">This reminder will be removed.</p><div className="mt-3 flex justify-end gap-2"><Btn onClick={chrome.closeModal}>Cancel</Btn><Btn kind="teal" onClick={() => { update((current) => ({ ...current, reminders: current.reminders.filter((reminder) => reminder.id !== item.id) })); chrome.closeModal(); }}>Delete</Btn></div></ModalFrame>)}>Delete</button>
+          {rows.map((item) => (
+            <tr key={item.id} className="border-t border-[#eee] align-top">
+              <td className="px-3 py-3"><input type="checkbox" checked={picked.includes(item.id)} onChange={(event) => setPicked(event.target.checked ? [...picked, item.id] : picked.filter((id) => id !== item.id))} /></td>
+              <td className="px-3 py-3">
+                <p className="flex items-center gap-2 font-semibold text-[#e39b2b]"><span className="text-[#d9363e]" aria-hidden>⚠</span>{reminderTitle(item.title, reminderLead(item.leadId, leads, item.leadName))}</p>
+                <p className="mt-1 text-[12px] text-[#666]">{item.day || "Reminder"} · {reminderLead(item.leadId, leads, item.leadName) || "Office"}</p>
+              </td>
+              <td className="py-3"><a className="text-[#1c93b5]" href={item.leadId ? href.lead(item.leadId) : href.tasks}>{reminderLead(item.leadId, leads, item.leadName)}</a></td>
+              <td className="py-3">{todoWhen(item.due)}</td>
+              <td className="py-3 text-right text-[12px]">
+                <div className="flex flex-col items-end gap-1">
+                  <button type="button" className="text-[#1c93b5]" onClick={() => chrome.openModal(<TodoEdit item={item} onClose={chrome.closeModal} />)}>Edit</button>
+                  <button type="button" className="text-[#1c93b5]" onClick={() => update((current) => ({ ...current, reminders: current.reminders.map((reminder) => reminder.id === item.id ? { ...reminder, done: !reminder.done } : reminder) }))}>{item.done ? "Reopen" : "Mark Complete"}</button>
+                  <button type="button" className="text-[#d9363e]" onClick={() => chrome.openModal(<ModalFrame title="Delete this reminder?" onClose={chrome.closeModal}><p className="text-[13px]">This reminder will be removed.</p><div className="mt-3 flex justify-end gap-2"><Btn onClick={chrome.closeModal}>Cancel</Btn><Btn kind="teal" onClick={() => { update((current) => ({ ...current, reminders: current.reminders.filter((reminder) => reminder.id !== item.id) })); chrome.closeModal(); }}>Delete</Btn></div></ModalFrame>)}>Delete</button>
+                </div>
               </td>
             </tr>
           ))}
-          {!reminders.length ? <tr><td className="px-3 py-6 text-[#666]" colSpan={4}>No reminders for this range.</td></tr> : null}
+          {!rows.length ? <tr><td className="px-3 py-6 text-[#666]" colSpan={5}>No reminders for this range.</td></tr> : null}
         </tbody>
       </table>
     </div>
@@ -3144,7 +3168,7 @@ export function MarketingView() {
   const shownAreas = areaRows.length ? areaRows : officeAreas;
   const areaTotal = Math.max(listed.length ? report.totalLeads : monthLeads.length, shownAreas.reduce((sum, row) => sum + row.leads, 0));
   function exportCsv() {
-    const lines = ["LOCATION,LEADS,COST PER LEAD", ...areaRows.map((row) => `${row.location},${row.leads},${row.cost ?? ""}`), `Total,${areaTotal},`];
+    const lines = ["LOCATION,LEADS,COST PER LEAD", ...shownAreas.map((row) => `${row.location},${row.leads},${row.cost ?? ""}`), `Total,${areaTotal},`];
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -3173,32 +3197,34 @@ export function MarketingView() {
         <button type="button" className="grid h-8 w-8 place-items-center text-[#666] disabled:opacity-30" disabled={year === previous.getFullYear() && month === previous.getMonth()} onClick={() => shift(1)} aria-label="Next month"><svg className="h-4 w-4" viewBox="0 0 12 12" aria-hidden><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></button>
         <Menu className="ml-3" label={<span className="inline-flex items-center gap-1 border border-[#ccc] bg-white px-2 py-1 text-[12px]">Export All <svg className="h-2.5 w-2.5" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></span>} items={[{ label: "Excel (.csv)", onClick: exportCsv }]} />
       </div>
-      <div className="mb-4 grid gap-3 md:grid-cols-2">
-        <article className="bg-[#1c93b5] px-6 py-8 text-white">
-          <p className="flex items-center gap-2 text-[16px]">Search <span title="Buyer search budget for this month. Amounts are set with your advisor." className="grid h-4 w-4 place-items-center rounded-full border border-white text-[11px]">i</span></p>
+      <div className="mb-4 flex justify-center gap-3">
+        <article className="w-[220px] bg-[#1c93b5] px-6 py-6 text-center text-white">
+          <p className="flex items-center justify-center gap-2 text-[16px]">Search <span title="Buyer search budget for this month. Amounts are set with your advisor." className="grid h-4 w-4 place-items-center rounded-full border border-white text-[11px]">i</span></p>
           <p className="mt-3 text-[32px] font-semibold" aria-label="Search budget">${displaySearch.toLocaleString("en-CA")}</p>
         </article>
-        <article className="border border-[#e5e5e5] bg-white px-6 py-8">
-          <p className="flex items-center gap-2 text-[16px] text-[#666]">ListCast <span title="ListCast budget for this month." className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px] text-[#1c93b5]">i</span></p>
+        <article className="w-[220px] border border-[#e5e5e5] bg-white px-6 py-6 text-center">
+          <p className="flex items-center justify-center gap-2 text-[16px] text-[#666]">ListCast <span title="ListCast budget for this month." className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px] text-[#1c93b5]">i</span></p>
           <p className="mt-3 text-[32px] font-semibold text-[#243238]" aria-label="ListCast budget">${displayListcast.toLocaleString("en-CA")}</p>
         </article>
       </div>
       <h2 className="mb-2 text-[22px] font-semibold">Search Marketing</h2>
+      <p className="mb-3"><a href="/dashboard/reports/adwordsmetrics" className="text-[13px] text-[#1c93b5] underline">Google Marketing</a></p>
       <div className="grid min-w-0 gap-3 lg:grid-cols-[320px_1fr]">
         <div className="space-y-3">
-        <article className="bg-[#e7f4f8] p-4 text-[13px]">
+        <article className="mx-auto max-w-[280px] bg-[#e7f4f8] p-4 text-center text-[13px]">
           <p className="font-semibold">Budget</p>
-          <p className="mt-2 text-[28px] font-semibold text-[#1c93b5]">BUYER ${displaySearch.toLocaleString("en-CA")}</p>
+          <p className="mt-2 text-[11px] font-semibold tracking-wide text-[#666]">BUYER</p>
+          <p className="text-[28px] font-semibold text-[#243238]">${displaySearch.toLocaleString("en-CA")}</p>
           <p className="mt-3 text-[13px]">Need to discuss your campaign?</p>
           <a href="https://cincmarketingads.com" target="_blank" rel="noreferrer" className="mt-2 inline-block bg-[#1c93b5] px-3 py-1 text-[12px] text-white">Contact Us</a>
-          <div className="mt-3 bg-[#1c93b5] text-[12px] leading-5 text-white">
-            <button type="button" className="flex w-full items-center justify-between px-3 py-2 font-semibold tracking-wide uppercase" onClick={() => setDisclaimerOpen((value) => !value)}>Disclaimer <Caret className="text-white" /></button>
+          <div className="mt-3 bg-[#d7eef3] text-[12px] leading-5 text-[#245066]">
+            <button type="button" className="flex w-full items-center justify-between px-3 py-2 font-semibold tracking-wide uppercase" onClick={() => setDisclaimerOpen((value) => !value)}>Disclaimer <Caret /></button>
             {disclaimerOpen ? <p className="px-3 pb-3">If you wish to reduce your lead advertising budget, please inform your Client Advisor in the month prior to your upcoming invoice.</p> : null}
           </div>
         </article>
         <article className="border border-[#e5e5e5] bg-white p-4">
           <h3 className="flex items-center gap-2 font-semibold">Target Areas <span title="The areas with the most buyer and seller leads this month." className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px] text-[#1c93b5]">i</span></h3>
-          <p className="text-[12px] text-[#666]">These are your top 6 areas for buyer and seller leads ({(areaRows.length ? areaRows : officeAreas).slice(0, 6).reduce((sum, row) => sum + row.leads, 0)} leads).</p>
+          <p className="text-[12px] text-[#666]">These are your top 6 areas for buyer and seller leads ({areaTotal} leads).</p>
           {(() => {
             const rows = areaRows.length ? areaRows : officeAreas;
             const total = rows.reduce((sum, row) => sum + row.leads, 0);
@@ -3208,8 +3234,9 @@ export function MarketingView() {
         </article>
         </div>
         <div className="overflow-x-auto">
+        <h3 className="mb-2 text-[16px] font-semibold">Search</h3>
         <table className="w-full min-w-0 border border-[#e5e5e5] bg-white text-left text-[13px]">
-          <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>Cost per lead</th></tr></thead>
+          <thead className="text-[12px] text-[#1c93b5]"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>Cost per lead</th></tr></thead>
           <tbody>
             {shownAreas.length ? shownAreas.slice(0, 6).map((row) => {
               const cost = row.leads > 0 && displaySearch > 0 ? displaySearch / row.leads : 0;
@@ -3459,6 +3486,23 @@ export function BrokerLaunchpad() {
 }
 
 export function ReportsView() {
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "";
+  if (pathname.includes("/adwordsmetrics")) {
+    return (
+      <div className="p-4">
+        <h1 className="text-[22px] font-semibold">Google Marketing</h1>
+        <p className="mt-2 text-[13px] text-[#555]">AdWords metrics for the office search campaign.</p>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {[["Impressions", "1,248"], ["Clicks", "86"], ["Leads", "12"]].map(([label, value]) => (
+            <article key={label} className="border border-[#e5e5e5] bg-white p-4">
+              <p className="text-[12px] text-[#666]">{label}</p>
+              <p className="mt-2 text-[28px] font-semibold text-[#243238]">{value}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  }
   const { leads } = useLeads();
   const { state } = useCinc();
   const chrome = useChrome();

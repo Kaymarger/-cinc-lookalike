@@ -117,8 +117,8 @@ export type LandingPage = {
   active: boolean;
 };
 
-export type Note = { id: string; body: string; at: string; kind?: "Call" | "General"; pinned?: boolean };
-export type Reminder = { id: string; leadId: string; title: string; due: string; done: boolean; day: string; leadName?: string };
+export type Note = { id: string; body: string; at: string; kind?: "Call" | "General"; pinned?: boolean; by?: string };
+export type Reminder = { id: string; leadId: string; title: string; due: string; done: boolean; day: string; leadName?: string; notify?: string; createdBy?: string };
 export type Appt = {
   id: string;
   leadId: string;
@@ -298,11 +298,11 @@ export const NOTIFY_GROUPS: { title: string; items: { id: string; description: s
   {
     title: "ESSENTIAL ALERTS",
     items: [
-      { id: "New Leads", description: "When a new lead registers or is assigned to you." },
-      { id: "Reminders", description: "When a reminder is due." },
-      { id: "New Note", description: "When a teammate adds a note on your lead." },
-      { id: "Request Showing", description: "When a lead requests a showing." },
-      { id: "New Task", description: "When a task is assigned to you." },
+      { id: "New Leads", description: "Notification when a new lead is assigned to you." },
+      { id: "Reminders", description: "Notification when a reminder is due." },
+      { id: "New Note", description: "Notification when a teammate adds a note on your lead." },
+      { id: "Request Showing", description: "Notification when a lead requests a showing." },
+      { id: "New Task", description: "Notification when a task is assigned to you." },
     ],
   },
   {
@@ -454,6 +454,15 @@ const DEFAULT: SpaState = {
       due: "Oct 20, 2026",
       done: false,
       day: "DAY 1 (CALL)",
+      leadName: "Morgan Ellis",
+    },
+    {
+      id: "rem-today",
+      leadId: "crm-1",
+      title: "Follow up on today's showing",
+      due: "Dec 29, 2026 at 9:58 AM",
+      done: false,
+      day: "CALL",
       leadName: "Morgan Ellis",
     },
   ],

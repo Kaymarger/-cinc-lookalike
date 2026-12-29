@@ -201,7 +201,7 @@ function ago(iso: string) {
   const hours = Math.round(mins / 60);
   if (hours < 48) return `${hours} hour${hours === 1 ? "" : "s"}`;
   const days = Math.round(hours / 24);
-  return `${days} day${days === 1 ? "" : "s"}`;
+  return `${days} Day${days === 1 ? "" : "s"} Ago`;
 }
 
 function tidyTime(value: string) {
@@ -796,7 +796,7 @@ export function LeadsView({
     if (kind === "note") {
       update((current) => ({
         ...current,
-        notes: { ...current.notes, [row.id]: [...(current.notes[row.id] ?? []), { id: uid("note"), body: noteText(body || title), at: nowLabel(), kind: noteKind, pinned: Boolean(pinned) }] },
+        notes: { ...current.notes, [row.id]: [...(current.notes[row.id] ?? []), { id: uid("note"), body: noteText(body || title), at: nowLabel(), kind: noteKind, pinned: Boolean(pinned), by: office.user?.name || "QA Audit" }] },
       }));
     }
     if (kind === "call" || kind === "text" || kind === "email") {
@@ -1381,7 +1381,7 @@ function LeadDetail({
   const next = rows[index + 1];
   const site = leads.find((lead) => lead.id === row.id);
   const crm = CRM_LEADS.find((lead) => lead.id === row.id);
-  const notes = [...(state.notes[row.id] ?? []), ...(site?.activity.filter((item) => item.kind === "note").map((item) => ({ id: item.id, body: item.body || item.title, at: item.at, kind: undefined, pinned: false })) ?? [])];
+  const notes = [...(state.notes[row.id] ?? []), ...(site?.activity.filter((item) => item.kind === "note").map((item) => ({ id: item.id, body: item.body || item.title, at: item.at, kind: undefined, pinned: false, by: office.user?.name || "QA Audit" })) ?? [])];
   const deals = state.deals.filter((deal) => deal.client === row.name);
   const reminders = state.reminders.filter((item) => item.leadId === row.id);
   const appts = state.appointments.filter((item) => item.leadId === row.id);
@@ -1431,12 +1431,12 @@ function LeadDetail({
     )],
   ] as const;
   return (
-    <div className={`${expanded ? "relative flex min-w-0 flex-1" : "absolute top-0 left-[180px] z-30 flex h-full w-[calc(100%-180px)]"} max-md:static max-md:left-0 max-md:z-auto max-md:flex max-md:h-auto max-md:w-full max-md:max-w-full max-md:translate-x-0 max-md:flex-col max-md:overflow-x-hidden bg-[#f5f5f5] shadow-lg`}>
+    <div className={`${expanded ? "relative flex min-w-0 flex-1" : `fixed right-0 bottom-0 z-40 flex w-3/4 ${office.impersonating ? "top-[100px]" : "top-[60px]"}`} max-md:static max-md:left-0 max-md:z-auto max-md:flex max-md:h-auto max-md:w-full max-md:max-w-full max-md:translate-x-0 max-md:flex-col max-md:overflow-x-hidden bg-[#f5f5f5] shadow-lg`}>
       {!expanded ? (
         <div className="z-20 flex w-[72px] shrink-0 flex-col items-center gap-2 bg-[#f5f5f5] pt-3 max-md:h-auto max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:px-2">
           {rail.map(([label, , action]) => (
-            <button key={label} type="button" title={label === "Email" ? "Email Lead" : label === "Text" ? "Text Lead" : label} className="grid place-items-center text-[#1c93b5]" onClick={action}>
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#329bb9] text-white"><RailIcon name={label} /></span>
+            <button key={label} type="button" title={label === "Email" ? "Email Lead" : label === "Text" ? "Text Lead" : label} className={`grid place-items-center ${label === "Dialer" && !office.canDial ? "text-[#999]" : "text-[#1c93b5]"}`} onClick={action}>
+              <span className={`grid h-11 w-11 place-items-center rounded-full text-white ${label === "Dialer" && !office.canDial ? "bg-[#bdbdbd]" : "bg-[#329bb9]"}`}><RailIcon name={label} /></span>
               <span className="text-[12px] leading-tight">{label}</span>
             </button>
           ))}
@@ -1462,7 +1462,7 @@ function LeadDetail({
                 />,
               ) },
               { label: "Refer Lead to PROLINC", onClick: () => chrome.openModal(<ModalFrame title="Refer Lead to PROLINC" onClose={chrome.closeModal}><p className="text-[13px]">Send {row.name} to a PROLINC partner. The referral is saved on this lead.</p><div className="mt-3 text-right"><Btn kind="teal" onClick={() => { onLog(row, "note", "PROLINC referral", `Referred ${row.name}.`); chrome.closeModal(); chrome.toast("Referral saved."); }}>Refer</Btn></div></ModalFrame>) },
-              { label: "SkySlope Forms", onClick: () => chrome.openModal(<ModalFrame title="SkySlope Forms" onClose={chrome.closeModal}><p className="text-[13px]">Open a SkySlope packet for {row.name}.</p><div className="mt-3 text-right"><Btn onClick={() => { onLog(row, "note", "SkySlope", `Packet requested for ${row.name}.`); chrome.closeModal(); }}>Close</Btn></div></ModalFrame>) },
+              { label: "SkySlope Forms", onClick: () => chrome.openModal(<SkySlopeModal leadName={row.name} onClose={chrome.closeModal} onOpen={(packet) => { onLog(row, "note", "SkySlope", `${packet} opened for ${row.name}.`); chrome.closeModal(); chrome.toast(`${packet} opened.`); }} />) },
             ]}
           />
         </div>
@@ -1475,9 +1475,11 @@ function LeadDetail({
             <button type="button" aria-label="Previous lead" className={prev ? "px-1 text-[#1c93b5]" : "px-1 opacity-30"} disabled={!prev} onClick={() => prev && go(href.lead(prev.id, tab))}><IconPrev className="h-4 w-4" /></button>
             <button type="button" aria-label="Next lead" className={next ? "px-1 text-[#1c93b5]" : "px-1 opacity-30"} disabled={!next} onClick={() => next && go(href.lead(next.id, tab))}><IconNext className="h-4 w-4" /></button>
           </div>
-          <div className="px-3 py-3 text-center">
-            <span className="mx-auto grid h-7 w-7 place-items-center rounded-full border border-[#2f6fed] text-[11px] font-bold">{row.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span>
-            <div className="mt-2 flex items-center justify-center gap-1 text-[20px] font-semibold">
+          <div className="px-3 py-3 text-left">
+            <div className="flex items-start gap-3">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#2d3e4c] text-[16px] font-bold text-white">{row.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span>
+            <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1 text-[20px] font-semibold">
               {row.name}
               <span className="inline-flex h-4 w-4 text-[#2f6fed]" title={verify}>{verify === "locked" ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="7" width="8" height="6" rx="1" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5 6.2 12 13 4" /></svg>}</span>
               <Menu
@@ -1501,15 +1503,19 @@ function LeadDetail({
               />
             </div>
             <p className="text-[15px]">{row.email} <span className="inline-flex align-middle text-[#2e9e5b]"><ValidityIcon ok /></span></p>
-            <div className="mt-2 space-y-1 text-left text-[11px]">
+            </div>
+            </div>
+            <div className="mt-2 flex flex-wrap items-start gap-3 text-left text-[11px]">
+              <div className="flex flex-wrap gap-2">
               {["Buyer", "Seller", "Partial", "Recruit"].map((type) => (
-                <label key={type} className="flex items-center gap-1">
-                  <input type="radio" name={`type-${row.id}`} checked={row.type === type} onChange={() => update((current) => ({ ...current, leadType: { ...current.leadType, [row.id]: type } }))} />
+                <label key={type} className="inline-flex items-center gap-1">
+                  <input type="checkbox" className="size-3" checked={row.type === type} onChange={() => update((current) => ({ ...current, leadType: { ...current.leadType, [row.id]: type } }))} />
                   {type}
                 </label>
               ))}
+              </div>
+              <div className="min-w-[140px] flex-1"><LeadSearches leadId={row.id} leadEmail={row.email} /></div>
             </div>
-            <LeadSearches leadId={row.id} leadEmail={row.email} />
             <p className="mt-3 flex justify-center gap-4 text-[13px] text-[#555]">
               <span className="inline-flex items-center gap-1" title="Views"><MiniIcon kind="eye" />{row.views}</span><span className="inline-flex items-center gap-1" title="Saved"><MiniIcon kind="search" />{row.saved}</span><span className="inline-flex items-center gap-1" title="Favourites"><MiniIcon kind="heart" />{row.fav}</span><span className="inline-flex items-center gap-1" title="Inquiries"><MiniIcon kind="mail" />{row.inq}</span><span className="inline-flex items-center gap-1" title="Files"><MiniIcon kind="clip" />0</span>
             </p>
@@ -1540,17 +1546,18 @@ function LeadDetail({
               <button type="button" className="font-normal text-[#1c93b5]" onClick={() => chrome.openModal(<LeadDealModal client={row.name} onClose={chrome.closeModal} />)}>+ Add Deal</button>
             </div>
             {deals.length ? deals.map((deal) => <p key={deal.id} className="text-left text-[12px]">{deal.address}</p>) : <p className="text-left text-[11px] text-[#888]">Track the revenue opportunities associated with this lead.</p>}
-            <div className="mt-3 bg-[#a7d3df] px-2 py-1 text-left text-[12px] font-bold">Communication</div>
+            <p className="mt-1 text-left text-[11px] text-[#888]">Recently added deals? Try to refresh.</p>
+            <div className="mt-3 bg-[#d7eef3] px-2 py-1 text-left text-[12px] font-bold">Communication</div>
             <div className="grid grid-cols-2 bg-[#e7f4f8] text-center text-[12px]">
               <div className="border border-[#d5e8ee] p-2"><p className="text-[14px]">{tidyTime(row.lastTouch)}</p><p>Last Touch</p></div>
               <div className="border border-[#d5e8ee] p-2"><p className="text-[14px]">{tidyTime(row.lastLogin)}</p><p>Last Login</p></div>
             </div>
             <div className="grid grid-cols-4 bg-[#e7f4f8] text-center text-[11px]">
               {([["Calls", String(calls), "phone"], ["Texts", String(texts), "text"], ["Alerts", String(state.alertFreq[row.id] ? 1 : 0), "search"], ["Emails", String(emails), "mail"]] as const).map(([label, value, icon]) => (
-                <div key={label} className="border border-[#d5e8ee] p-2"><p className="inline-flex items-center justify-center gap-1 text-[14px]"><MiniIcon kind={icon} />{value}</p><p>{label}</p></div>
+                <div key={label} className="border border-[#d5e8ee] p-2"><p className="text-[14px]">{value}</p><p>{label}</p></div>
               ))}
             </div>
-            <div className="mt-2 bg-[#a7d3df] px-2 py-1 text-left text-[12px] font-bold">Email Information</div>
+            <div className="mt-2 bg-[#d7eef3] px-2 py-1 text-left text-[12px] font-bold">Email Information</div>
             <div className="grid grid-cols-3 bg-[#e7f4f8] text-center text-[11px]">
               <p className="border border-[#d5e8ee] p-2">0%<br />Email Clicks</p><p className="border border-[#d5e8ee] p-2">0%<br />Email Opens</p><p className="border border-[#d5e8ee] p-2">0%<br />Alert Opens</p>
             </div>
@@ -1571,21 +1578,15 @@ function LeadDetail({
           </div>
         ) : null}
         <NoteComposer onSave={(body, pinned, noteKind) => { onLog(row, "note", "Note added", body, noteKind, pinned); chrome.toast(pinned ? "Note pinned." : "Note added."); }} />
-        <div className="mb-3 flex max-w-full gap-5 overflow-x-auto border-b border-[#e5e5e5] bg-white px-3 max-md:gap-3">
+        <div className="mb-3 grid grid-cols-6 border-b border-[#e5e5e5] bg-white">
           {tabs.map((item) => (
-            <a key={item.id} href={href.lead(row.id, item.id)} className={`py-2 text-[13px] ${tab === item.id ? "border-b-2 border-[#329bb9] font-semibold text-[#329bb9]" : "text-[#666]"}`}>
+            <a key={item.id} href={href.lead(row.id, item.id)} className={`py-2 text-center text-[13px] ${tab === item.id ? "border-b-2 border-[#329bb9] font-semibold text-[#329bb9]" : "text-[#666]"}`}>
               {item.label}
             </a>
           ))}
         </div>
         {tab === "activity" ? (
           <div>
-            <article className="mb-3 border border-[#e5e5e5] bg-white p-4 shadow-sm">
-              <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-[15px] font-semibold">Notes</h3>
-              </div>
-              <p className="bg-[#f7f7f7] p-3 text-[13px] text-[#444]">{notes.map((note) => note.body).filter(Boolean).join("\n\n") || site?.notes?.trim() || "No note yet."}</p>
-            </article>
             <div className="relative mb-2 flex items-center gap-3">
               <button type="button" className="text-[12px] font-bold" onClick={() => setFiltersOpen((value) => !value)}>Filters</button>
               <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setSubsOpen((value) => !value)}>Subscriptions</button>
@@ -1643,27 +1644,28 @@ function LeadDetail({
                   ))}
                 </div>
               ) : null}
-              <span className="ml-auto text-[12px] text-[#888]">Pinned · {activityChecks.join(", ")}</span>
             </div>
             {activityChecks.includes("Notes") && notes.find((note) => note.pinned) ? (
               <article className="mb-3 rounded-md border border-[#d5e8ee] bg-[#e7f6fb] p-4 text-[15px] shadow-md">
                 <p className="text-[15px] font-semibold">Pinned note</p>
-                <p className="text-[11px] text-[#888]">{friendlyWhen(notes.find((note) => note.pinned)!.at)} by {CRM_AGENT.name}</p>
+                <p className="text-[11px] text-[#888]">{friendlyWhen(notes.find((note) => note.pinned)!.at)} by {notes.find((note) => note.pinned)?.by || office.user?.name || "QA Audit"}</p>
                 <p className="mt-2 bg-[#f3f3f3] p-2 text-[13px]">{noteText(notes.find((note) => note.pinned)!.body)}</p>
                 <div className="mt-2 flex justify-end gap-3"><button type="button" className="text-[12px] text-[#d9363e]" onClick={() => { const pinned = notes.find((note) => note.pinned); if (!pinned) return; update((current) => ({ ...current, notes: { ...current.notes, [row.id]: (current.notes[row.id] ?? []).filter((note) => note.id !== pinned.id) } })); chrome.toast("Note deleted."); }}>Delete</button><button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => { const pinned = notes.find((note) => note.pinned); if (!pinned) return; chrome.openModal(<NoteModal initial={pinned.body} onClose={chrome.closeModal} onSave={(body) => { update((current) => ({ ...current, notes: { ...current.notes, [row.id]: current.notes[row.id].map((note) => note.id === pinned.id ? { ...note, body } : note) } })); chrome.closeModal(); chrome.toast("Note updated."); }} />); }}>Edit Note</button></div>
               </article>
             ) : null}
             <p className="my-2 border-t border-dotted border-[#ccc] pt-2 text-[11px] font-semibold text-[#888]">Most Recent</p>
-            <div className="ml-2 border-l border-[#ddd] pl-4">
+            <div>
             {activityChecks.includes("Notes") ? notes.filter((note) => !note.pinned).map((note) => (
-              <article key={note.id} className="relative mb-3 rounded border border-[#e5e5e5] bg-white p-4 text-[14px] shadow-sm">
-                <span className="absolute top-3 -left-[22px] h-2 w-2 rounded-full bg-[#1c93b5]" />
+              <article key={note.id} className="mb-3 flex w-full gap-3 border border-[#e5e5e5] bg-white p-4 text-[14px] shadow-sm">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#d9d9d9] text-[#666]" aria-hidden><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M4 2h8v12H4zM6 5h4M6 8h4" /></svg></span>
+                <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-semibold">Note added</p>
-                <p className="text-[11px] text-[#888]">{friendlyWhen(note.at)} by {CRM_AGENT.name}</p>
+                <p className="text-[11px] text-[#888]">{friendlyWhen(note.at)} by {note.by || office.user?.name || "QA Audit"}</p>
                 <p className="mt-1 text-[13px]">{visibleActivity(noteText(note.body))}</p>
                 <div className="mt-2 flex justify-end gap-3">
                   <button type="button" className="text-[12px] text-[#d9363e]" onClick={() => update((current) => ({ ...current, notes: { ...current.notes, [row.id]: (current.notes[row.id] ?? []).filter((item) => item.id !== note.id) } }))}>Delete</button>
                   <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => chrome.openModal(<NoteModal initial={note.body} onClose={chrome.closeModal} onSave={(body) => { update((current) => ({ ...current, notes: { ...current.notes, [row.id]: (current.notes[row.id] ?? []).map((item) => item.id === note.id ? { ...item, body } : item) } })); chrome.closeModal(); chrome.toast("Note updated."); }} />)}>Edit Note</button>
+                </div>
                 </div>
               </article>
             )) : null}
@@ -1673,22 +1675,25 @@ function LeadDetail({
               if (call.kind === "text") return activityChecks.includes("Text Conversations");
               return activityChecks.includes("Calls");
             }).map((call) => (
-              <article key={call.id} className="relative mb-2 border border-[#e5e5e5] bg-white p-3 shadow-sm">
-                <span className="absolute top-3 -left-[22px] h-2 w-2 rounded-full bg-[#2e9e5b]" />
+              <article key={call.id} className="mb-2 flex w-full gap-3 border border-[#e5e5e5] bg-white p-3 shadow-sm">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#d9d9d9] text-[#666]" aria-hidden><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M3 3h10v8H6l-3 2z" /></svg></span>
+                <div>
                 <p className="text-[15px] font-semibold">{call.body || call.kind}</p>
-                <p className="text-[11px] text-[#999]">{call.at} by {CRM_AGENT.name}</p>
+                <p className="text-[11px] text-[#999]">{friendlyWhen(call.at)} by {office.user?.name || "QA Audit"}</p>
+                </div>
               </article>
             ))}
             {activityChecks.some((item) => ["Assigned Agent", "Pipeline", "Label", "Appointments", "Reminders", "Lead Info Updates"].includes(item)) ? (crm?.activity ?? site?.activity ?? []).map((item) => (
-              <article key={item.id} className="relative mb-2 border border-[#e5e5e5] bg-white p-3 shadow-sm">
-                <span className="absolute top-3 -left-[22px] h-2 w-2 rounded-full bg-[#bbb]" />
+              <article key={item.id} className="mb-2 flex w-full gap-3 border border-[#e5e5e5] bg-white p-3 shadow-sm">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#d9d9d9] text-[#666]" aria-hidden><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><circle cx="8" cy="6" r="2.2" /><path d="M3.5 13c.6-2 2.2-3 4.5-3s3.9 1 4.5 3" /></svg></span>
+                <div>
                 <p className="text-[15px] font-semibold">{item.title}</p>
                 {"body" in item && item.body ? <p className="text-[12px]">{visibleActivity(item.body)}</p> : null}
                 <p className="text-[11px] text-[#999]">{friendlyWhen(item.at)}{"actor" in item && item.actor ? ` by ${item.actor}` : ""}</p>
+                </div>
               </article>
             )) : null}
             </div>
-            <p className="py-4 text-center text-[12px] text-[#999]">That&apos;s Everything!</p>
           </div>
         ) : null}
         {tab === "info" ? <InfoTab row={row} assignChoices={assignChoices} onAssign={onAssign} onTrash={() => { update((current) => ({ ...current, trashed: [...new Set([...current.trashed, row.id])] })); go(href.leadsReturn); chrome.toast("Lead moved to trash."); }} /> : null}
@@ -1701,10 +1706,9 @@ function LeadDetail({
             {!ready ? <p className="text-[13px] text-[#888]">Loading reminders…</p> : reminders.filter((item) => item.day !== "PLAN").length ? reminders.filter((item) => item.day !== "PLAN").map((item) => (
               <article key={item.id} className={`mb-2 flex border border-[#eee] border-l-4 bg-white p-3 shadow-sm ${item.done ? "border-l-[#2e9e5b] opacity-80" : "border-l-[#e39b2b]"}`}>
                 <div className="flex-1">
-                  <p className="text-[11px] font-bold tracking-wide text-[#e39b2b] uppercase">{item.day}</p>
                   <p className="text-[12px] text-[#1c93b5]">{row.name}</p>
-                  <p className="text-[11px] text-[#888]">Assigned to {item.title.match(/\(([^,]+),/)?.[1] || "the agent you chose"}</p>
-                  <p className="text-[11px] text-[#888]">Due {item.due.includes("-") && item.due.slice(0, 4) > "2000" ? item.due : item.due}</p>
+                  <p className="text-[11px] text-[#888]">Assigned to {item.notify || office.user?.name || "QA Audit"} (Created by {item.createdBy || office.user?.name || "QA Audit"})</p>
+                  <p className="text-[11px] text-[#888]">Notifying {item.notify || office.user?.name || "QA Audit"} @ {item.due}</p>
                   <p className={`text-[13px] ${item.done ? "text-[#888] line-through" : ""}`}>{noteText(item.title).replace(/ \([^)]+\)$/, "")}</p>
                   {item.done ? <p className="mt-1 text-[12px] font-semibold text-[#2e9e5b]">Completed</p> : null}
                   <label className="mt-1 flex items-center gap-2 text-[12px]">
@@ -1955,40 +1959,36 @@ function InfoTab({
           setEdit((value) => !value);
         }}>{edit ? "Save" : "Edit"}</Btn>
       </div>
-      <div className="grid gap-6 grid-cols-2">
+      <div className="space-y-4 text-[12px]">
         <div>
-          <p className="mb-2 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Key Info</p>
+          <p className="mb-2 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Details</p>
+          <div className="grid gap-x-6 md:grid-cols-2">
           {fields.map(([label, key]) => (
             <div key={key} className="mb-2">
               <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
-              {edit ? <input className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /> : <p className="text-[13px]">{key === "timezone" ? (form.timezone === "America/Vancouver" || form.timezone === "America/Edmonton" ? form.timezone === "America/Edmonton" ? "MST" : "PST" : "N/A") : (form[key] || "-")}</p>}
+              {edit ? <input className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /> : <p className="text-[13px]">{key === "timezone" ? (form.timezone === "America/Vancouver" || form.timezone === "America/Edmonton" ? form.timezone === "America/Edmonton" ? "MST" : "PST" : "-") : (form[key] || "-")}</p>}
             </div>
           ))}
-          <button type="button" className="mt-2 inline-flex items-center gap-1 bg-[#eee] px-2 py-1 text-[12px] text-[#555]" onClick={onTrash}><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M3 4h10M6 4V3h4v1M5 4l.6 9h4.8L11 4" /></svg> Trash</button>
-          <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Secondary Contact</p>
-          <p className="mt-1 text-[12px]">{form.email2 || "No secondary contact."}</p>
-          <div className="mt-1 flex gap-2">
-            <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setEdit(true)}>Edit</button>
-            <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setForm({ ...form, email2: "" })}>Clear</button>
           </div>
-          <LeadCustomFields leadId={row.id} />
-          <p className="mt-2 text-[11px] text-[#888]">*This site is not designed or intended to collect sensitive confidential customer information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential customer information or non-public personal information in the text fields or comment boxes on this site.</p>
+          <button type="button" className="mt-2 inline-flex items-center gap-1 bg-[#eee] px-2 py-1 text-[12px] text-[#555]" onClick={onTrash}><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M3 4h10M6 4V3h4v1M5 4l.6 9h4.8L11 4" /></svg> Trash</button>
         </div>
-        <div className="text-[12px]">
+        <div>
           <p className="mb-2 border-b border-[#ddd] pb-1 font-semibold">Assignment</p>
           {(["agent", "partner", "listing"] as const).map((slot) => (
             <div key={slot} className="mb-1">
+              <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{slot === "agent" ? "AGENT ASSIGNED" : slot === "partner" ? "PARTNER ASSIGNED" : "LISTING AGENT ASSIGNED"}</p>
               <Menu
-                label={<span className="inline-flex h-7 items-center rounded border border-[#ccc] bg-white px-2 text-[12px] text-[#1c93b5]">{slot === "agent" ? "Agent Assigned" : slot === "partner" ? "Partner Assigned" : "Listing Agent Assigned"}</span>}
+                label={<span className="inline-flex h-7 items-center rounded border border-[#ccc] bg-white px-2 text-[12px] text-[#1c93b5]">{row.assigned[slot] || "-"}</span>}
                 items={(slot === "listing" ? assignChoices.listing : slot === "partner" ? assignChoices.partners : assignChoices.agents).map((name) => ({
                   label: name,
                   onClick: () => onAssign(row.id, { ...row.assigned, [slot]: name }),
                 }))}
-              />{" "}
-              {row.assigned[slot]}
+              />
             </div>
           ))}
-          <p className="mt-3 border-b border-[#ddd] pb-1 font-semibold">User Data</p>
+        </div>
+        <div>
+          <p className="mb-2 border-b border-[#ddd] pb-1 font-semibold">User Data</p>
           {([
             ["Timeframe to Buy", "timeframe", TIMEFRAMES],
             ["Secondary contact relation", "relation", CONTACT_RELATIONS],
@@ -2000,23 +2000,23 @@ function InfoTab({
                 <select className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })}>
                   {options.map((item) => <option key={item}>{item}</option>)}
                 </select>
-              ) : <p>{form[key] || "-"}</p>}
+              ) : <p>{form[key] || "Not specified"}</p>}
             </div>
           ))}
           {[
-            ["Registered", row.registered],
+            ["Registered", row.registered || "-"],
             ["Inquiry Count", String(row.inq)],
-            ["Last Login", row.lastLogin],
+            ["Last Login", row.lastLogin || "-"],
             ["Login Count", String(row.logins)],
-            ["Last Touch", row.lastTouch],
-            ["DISC Profile", "N/A"],
-            ["Favorite City", row.city],
-            ["Pre-Qualified", "N/A"],
-            ["Source Page", row.source || "N/A"],
+            ["Last Touch", row.lastTouch || "-"],
+            ["DISC Profile", "-"],
+            ["Favorite City", row.city || "-"],
+            ["Pre-Qualified", "Not specified"],
+            ["Source Page", row.source || "-"],
             ["House to Sell", "No · View/Edit"],
-            ["Timeframe to Sell", "N/A"],
-            ["First Time Buyer", "N/A"],
-            ["IP Address", "N/A"],
+            ["Timeframe to Sell", "Not specified"],
+            ["First Time Buyer", "Not specified"],
+            ["IP Address", "-"],
           ].map(([label, value]) => (
             <div key={label} className="mb-1">
               <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
@@ -2024,6 +2024,16 @@ function InfoTab({
             </div>
           ))}
         </div>
+        <div>
+          <p className="mt-3 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Secondary Contact</p>
+          <p className="mt-1 text-[12px]">{form.email2 || "No secondary contact."}</p>
+          <div className="mt-1 flex gap-2">
+            <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setEdit(true)}>Edit</button>
+            <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setForm({ ...form, email2: "" })}>Clear</button>
+          </div>
+        </div>
+        <LeadCustomFields leadId={row.id} />
+        <p className="mt-2 text-[11px] text-[#888]">*This site is not designed or intended to collect sensitive confidential customer information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential customer information or non-public personal information in the text fields or comment boxes on this site.</p>
       </div>
     </div>
   );
@@ -2050,18 +2060,18 @@ function Conversation({
         <textarea ref={box} className="h-16 w-full border border-[#eee] px-2 py-2 text-[13px] outline-none focus:border-[#1c93b5]" placeholder="Enter message" maxLength={320} value={body} onChange={(event) => setBody(event.target.value)} />
         <div className="mt-2 flex items-center gap-2 bg-[#f6f6f6] p-2">
           <span className="text-[12px] text-[#888]">{body.length}/320</span>
-          <button type="button" className={`ml-auto px-3 py-1 text-[12px] ${muted ? "bg-[#1c93b5] text-white" : "bg-[#ddd] text-[#555]"}`} onClick={() => { setMuted((value) => !value); chrome.toast(muted ? "Unmuted." : "Muted."); }}>Mute</button>
-          <button type="button" className="bg-[#1c93b5] px-3 py-1 text-[12px] text-white" onClick={() => {
+          <button type="button" className="ml-auto bg-[#1c93b5] px-3 py-1 text-[12px] text-white" onClick={() => {
             if (!body.trim()) return;
             if (muted) { chrome.toast("This conversation is muted."); return; }
             onLog(row, "text", "Text sent", body.trim());
             setBody("");
             chrome.toast("Reply sent.");
           }}>Reply</button>
+          <button type="button" className={`px-3 py-1 text-[12px] ${muted ? "bg-[#1c93b5] text-white" : "bg-[#ddd] text-[#555]"}`} onClick={() => { setMuted((value) => !value); chrome.toast(muted ? "Unmuted." : "Muted."); }}>Mute</button>
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-[#999]">Images shown below were sent directly by a lead via SMS/MMS. <button type="button" className="text-[#1c93b5]" onClick={() => setMore((value) => !value)}>{more ? "See less" : "See more"}</button></p>
-      {more ? <p className="text-[11px] text-[#888]">Picture messages are not downloaded.</p> : null}
+      <p className="mt-2 text-[11px] text-[#999]">Images shown below were sent directly by a lead via SMS/MMS. These images have not been reviewed by CINC and may contain inappropriate content. <button type="button" className="text-[#1c93b5]" onClick={() => setMore((value) => !value)}>{more ? "See less" : "See more"}</button></p>
+      {more ? <p className="text-[11px] text-[#888]">Review picture messages before forwarding them. CINC does not scan SMS/MMS images.</p> : null}
       {texts.length ? texts.map((text) => (
         <article key={text.id} className="mt-2 border border-[#eee] bg-white p-3">
           <p className="text-[12px] text-[#888]">{text.at.replace(", ", " at ")}</p>
@@ -2232,14 +2242,10 @@ function NoteModal({ onClose, onSave, initial = "" }: { onClose: () => void; onS
 }
 
 function NoteComposer({ onSave }: { onSave: (body: string, pinned?: boolean, noteKind?: "Call" | "General") => void }) {
-  const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
   const [kind, setKind] = useState("Call");
   const [pinned, setPinned] = useState(false);
   const [people, setPeople] = useState<string[]>([]);
-  if (!open) {
-    return <button type="button" className="mb-3 h-10 w-full rounded border border-[#d5d5d5] bg-white px-3 text-left text-[15px] text-[#888] shadow-sm" onClick={() => setOpen(true)}>Add a note...</button>;
-  }
   return (
     <div className="mb-2 border border-[#d5d5d5] bg-white p-2 text-[12px]">
       <textarea className="h-20 w-full border border-[#ccc] p-2" placeholder="Add a note..." value={body} onChange={(event) => setBody(event.target.value)} />
@@ -2256,8 +2262,8 @@ function NoteComposer({ onSave }: { onSave: (body: string, pinned?: boolean, not
       <p className="text-[11px] text-[#888]">Listing Agents: Casey Archibald · Partner</p>
       <div className="mt-2 flex justify-end gap-2">
         <button type="button" onClick={() => { setBody(""); setPinned(false); setPeople([]); setKind("Call"); }}>Clear</button>
-        <button type="button" disabled={!body.trim()} className="text-[#1c93b5] disabled:opacity-40" onClick={() => { onSave(noteText(body, people), pinned, kind === "General" ? "General" : "Call"); setBody(""); setOpen(false); }}>Save & Next</button>
-        <button type="button" disabled={!body.trim()} className="text-[#1c93b5] disabled:opacity-40" onClick={() => { onSave(noteText(body, people), pinned, kind === "General" ? "General" : "Call"); setBody(""); setOpen(false); }}>Save</button>
+        <button type="button" disabled={!body.trim()} className="text-[#1c93b5] disabled:opacity-40" onClick={() => { onSave(noteText(body, people), pinned, kind === "General" ? "General" : "Call"); setBody(""); }}>Save & Next</button>
+        <button type="button" disabled={!body.trim()} className="text-[#1c93b5] disabled:opacity-40" onClick={() => { onSave(noteText(body, people), pinned, kind === "General" ? "General" : "Call"); setBody(""); }}>Save</button>
       </div>
     </div>
   );
@@ -2395,9 +2401,28 @@ function NamePrompt({ title, label, onClose, onSave }: { title: string; label: s
   );
 }
 
+function SkySlopeModal({ leadName, onClose, onOpen }: { leadName: string; onClose: () => void; onOpen: (packet: string) => void }) {
+  const packets = ["Buyer Representation Agreement", "Listing Agreement", "Disclosure Statement", "Offer to Purchase"];
+  return (
+    <ModalFrame title="SkySlope Forms" onClose={onClose}>
+      <p className="mb-2 text-[13px]">Choose a SkySlope packet for {leadName}.</p>
+      <ul className="text-[13px]">
+        {packets.map((packet) => (
+          <li key={packet} className="flex items-center justify-between border-t border-[#eee] py-2">
+            <span>{packet}</span>
+            <button type="button" className="text-[#1c93b5]" onClick={() => onOpen(packet)}>Open</button>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 text-right"><Btn onClick={onClose}>Close</Btn></div>
+    </ModalFrame>
+  );
+}
+
 function ReminderModal({ leadId, onClose, reminderId, initialTitle = "Call", initialDue = "" }: { leadId: string; onClose: () => void; reminderId?: string; initialTitle?: string; initialDue?: string }) {
   const { update } = useCinc();
   const chrome = useChrome();
+  const office = useOfficeSession();
   const { leads } = useLeads();
   const lead = leads.find((item) => item.id === leadId);
   const parsed = initialTitle.match(/^(Call|Email|Other): (.*?)(?: — (.*))? \(([^,]+), ([^)]+)\)$/);
@@ -2409,7 +2434,7 @@ function ReminderModal({ leadId, onClose, reminderId, initialTitle = "Call", ini
   const [time, setTime] = useState(dueParts?.[2] || "12:00");
   const [meridiem, setMeridiem] = useState(dueParts?.[3] || "AM");
   const [anytime, setAnytime] = useState(initialDue.includes("Anytime"));
-  const [notify, setNotify] = useState(parsed?.[4] || "Casey Archibald");
+  const [notify, setNotify] = useState(parsed?.[4] || office.user?.name || "QA Audit");
   const [timing, setTiming] = useState(parsed?.[5] || "On Time");
   const [error, setError] = useState("");
   return (
@@ -2452,8 +2477,8 @@ function ReminderModal({ leadId, onClose, reminderId, initialTitle = "Call", ini
           update((current) => ({
             ...current,
             reminders: reminderId
-              ? current.reminders.map((item) => item.id === reminderId ? { ...item, title, due, day: kind.toUpperCase(), leadName: leadName || item.leadName } : item)
-              : [...current.reminders, { id: uid("rem"), leadId, title, due, done: false, day: kind.toUpperCase(), leadName }],
+              ? current.reminders.map((item) => item.id === reminderId ? { ...item, title, due, day: kind.toUpperCase(), leadName: leadName || item.leadName, notify, createdBy: item.createdBy || office.user?.name || "QA Audit" } : item)
+              : [...current.reminders, { id: uid("rem"), leadId, title, due, done: false, day: kind.toUpperCase(), leadName, notify, createdBy: office.user?.name || "QA Audit" }],
           }));
           chrome.toast(reminderId ? "Reminder updated." : "Reminder saved.");
           onClose();

@@ -617,9 +617,9 @@ export const CRM_OPEN_HOUSES = [
     beds: 3,
     baths: 3,
     sqft: 1215,
-    updated: "Oct 21, 2026",
+    updated: "Dec 28, 2026",
     image: IMG[1],
-    when: "Wednesday, October 21, 12:00 PM to 05:00 PM",
+    when: "Saturday, January 3, 2027, 12:00 PM to 2:00 PM",
   },
   {
     id: "oh2",
@@ -629,9 +629,9 @@ export const CRM_OPEN_HOUSES = [
     beds: 3,
     baths: 3,
     sqft: 1840,
-    updated: "Oct 20, 2026",
+    updated: "Dec 28, 2026",
     image: IMG[0],
-    when: "Saturday, October 24, 1:00 PM to 3:00 PM",
+    when: "Sunday, January 4, 2027, 1:00 PM to 3:00 PM",
   },
   {
     id: "oh3",
@@ -641,9 +641,9 @@ export const CRM_OPEN_HOUSES = [
     beds: 4,
     baths: 3,
     sqft: 2100,
-    updated: "Oct 19, 2026",
+    updated: "Dec 28, 2026",
     image: IMG[2],
-    when: "Sunday, October 25, 2:00 PM to 4:00 PM",
+    when: "Saturday, January 10, 2027, 2:00 PM to 4:00 PM",
   },
 ];
 
@@ -682,9 +682,9 @@ for (let i = 0; i < MORE_LISTINGS.length; i++) {
       beds,
       baths,
       sqft,
-      updated: "Oct 21, 2026",
+      updated: "Dec 28, 2026",
       image: IMG[i % IMG.length],
-      when: "Saturday, October 24, 1:00 PM to 4:00 PM",
+      when: "Sunday, January 11, 2027, 1:00 PM to 4:00 PM",
     });
   }
 }

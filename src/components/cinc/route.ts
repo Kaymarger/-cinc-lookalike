@@ -111,6 +111,7 @@ export function parseRoute(pathname: string, hash: string): CincRoute {
   }
   if (pathname.startsWith("/dashboard/sellersuite")) return { view: "seller" };
   if (pathname.startsWith("/account/ai-seo")) return { view: "settings", tab: "aiseo" };
+  if (pathname.startsWith("/dashboard/reports/adwordsmetrics")) return { view: "reports" };
   if (pathname.startsWith("/dashboard/settings")) {
     if (pathname.includes("/search")) return { view: "settings", tab: "searchpage" };
     if (pathname.includes("/dialer")) return { view: "settings", tab: "dialer" };
@@ -281,6 +282,7 @@ export function titleOf(route: CincRoute): string {
       if (route.tab === "billing") return "Billing & Invoices";
       if (route.tab === "theme") return "Choose Your Layout";
       if (route.tab === "aiseo") return "AI & SEO Settings";
+      if (route.tab === "fields") return "Custom Fields";
       return "Settings";
     case "users":
       return route.mode === "routing" ? "Lead Routing" : "Agents";
@@ -291,7 +293,7 @@ export function titleOf(route: CincRoute): string {
     case "calendar":
       return "Calendar";
     case "tasks":
-      return "To Do";
+      return "Agent Launchpad";
     case "marketing":
       return "";
     case "reports":

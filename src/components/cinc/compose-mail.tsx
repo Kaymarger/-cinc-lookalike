@@ -50,7 +50,7 @@ function Frame({
   const [min, setMin] = useState(false);
   const [wide, setWide] = useState(false);
   return (
-    <div className={`fixed right-4 bottom-4 z-[80] flex flex-col border border-[#cfcfcf] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.25)] ${wide ? "h-[86vh] w-[760px]" : "w-[560px]"} max-w-[calc(100vw-2rem)]`}>
+    <div className={`fixed right-4 bottom-4 z-[80] flex flex-col border border-[#cfcfcf] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.25)] ${wide ? "h-[90vh] w-[860px]" : "h-[78vh] w-[720px]"} max-w-[calc(100vw-2rem)]`}>
       <header className="flex items-center gap-2 bg-[#3a3a3a] px-3 py-2 text-[13px] text-white">
         <span className="flex-1">{title}</span>
         <button type="button" aria-label="Minimize" className="px-1" onClick={() => setMin((value) => !value)}>–</button>
@@ -214,14 +214,10 @@ export function EmailComposer({
       const raw = editor.current?.innerHTML || signature;
       setPreviewHtml(raw.replace(/<p>\s*(<(?:ul|ol)[\s\S]*?<\/(?:ul|ol)>)\s*<\/p>/gi, "$1"));
     }} onSend={() => { if (!dest.trim()) { chrome.toast("Enter a recipient."); return; } onSend(payload()); }}>
-      <div className="relative mb-2 flex items-center gap-2">
-        <span className="w-16">To *</span>
-        {dest || leadName ? (
-          <span className="bg-[#e7f4f8] px-2 py-0.5">{leadName || dest} <button type="button" aria-label="Clear recipient" onClick={() => setDest("")}>×</button></span>
-        ) : (
-          <input className="h-7 flex-1 border border-[#ccc] px-2" placeholder="Select a recipient" value={dest} onChange={(event) => setDest(event.target.value)} />
-        )}
-        <button type="button" className="text-[#1c93b5]" onClick={() => setPeopleOpen((value) => !value)}>+ People ▾</button>
+      <div className="relative mb-2 grid grid-cols-[88px_1fr_auto] items-center gap-2">
+        <span className="text-right">To *</span>
+        <input className="h-7 w-full border border-[#ccc] px-2" placeholder="Select a recipient" value={leadName || leads.find((lead) => lead.email === dest)?.name || dest} onChange={(event) => setDest(event.target.value)} />
+        <button type="button" className="h-7 bg-[#1c93b5] px-2 text-[12px] text-white" onClick={() => setPeopleOpen((value) => !value)}>+ People</button>
         {peopleOpen ? (
           <div className="absolute top-8 left-16 z-10 max-h-40 w-64 overflow-auto border border-[#ddd] bg-white text-[12px] shadow">
             {leads.filter((lead) => !lead.trashed).slice(0, 12).map((lead) => (
@@ -232,8 +228,9 @@ export function EmailComposer({
       </div>
       {showCc ? <label className="mb-2 block">Cc <input className="ml-2 h-7 w-[70%] border border-[#ccc] px-2" value={cc} onChange={(event) => setCc(event.target.value)} /></label> : null}
       {showBcc ? <label className="mb-2 block">Bcc <input className="ml-2 h-7 w-[70%] border border-[#ccc] px-2" value={bcc} onChange={(event) => setBcc(event.target.value)} /></label> : null}
-      <label className="mb-2 flex items-center gap-2">Template
-        <select className="h-7 flex-1 border border-[#ccc] px-1" value={templateId} onChange={(event) => {
+      <label className="mb-2 grid grid-cols-[88px_auto] items-center gap-2">
+        <span className="text-right">Template</span>
+        <select className="h-7 w-[180px] border border-[#ccc] px-1" value={templateId} onChange={(event) => {
           const id = event.target.value;
           setTemplateId(id);
           const chosen = templates.find((item) => item.id === id);
@@ -245,17 +242,18 @@ export function EmailComposer({
           {templates.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       </label>
-      <label className="mb-2 flex items-center gap-2">Subject
-        <input className="h-7 flex-1 border border-[#ccc] px-2" value={subject} onChange={(event) => setSubject(event.target.value)} />
+      <label className="mb-2 grid grid-cols-[88px_1fr] items-center gap-2">
+        <span className="text-right">Subject</span>
+        <input className="h-7 w-full border border-[#ccc] px-2" value={subject} onChange={(event) => setSubject(event.target.value)} />
       </label>
       <div className="mb-1 flex items-center gap-2 text-[#1c93b5]">
         <span>Your message *</span>
         <span className="relative">
-          <button type="button" title="Options" onClick={() => setMenu(menu === "gear" ? null : "gear")}>⚙</button>
+          <button type="button" title="Options" onClick={() => setMenu(menu === "gear" ? null : "gear")}>Options</button>
           {menu === "gear" ? <GearMenu mode={mode} setMode={setMode} cc={showCc} setCc={setShowCc} bcc={showBcc} setBcc={setShowBcc} sec={sec} setSec={setSec} unbranded={unbranded} setUnbranded={setUnbranded} /> : null}
         </span>
         <span className="relative">
-          <button type="button" title="Merge tags" onClick={() => setMenu(menu === "merge" ? null : "merge")}>🏷</button>
+          <button type="button" title="Merge tags" onClick={() => setMenu(menu === "merge" ? null : "merge")}>Merge</button>
           {menu === "merge" ? (
             <div className="absolute top-7 left-0 z-10 grid w-[520px] grid-cols-3 gap-2 border border-[#ddd] bg-white p-2 text-[11px] text-[#333] shadow">
               {MERGE_COLUMNS.map((column) => (
@@ -265,7 +263,7 @@ export function EmailComposer({
           ) : null}
         </span>
         <span className="relative">
-          <button type="button" title="Emoji" onClick={() => setMenu(menu === "emoji" ? null : "emoji")}>🙂</button>
+          <button type="button" title="Emoji" onClick={() => setMenu(menu === "emoji" ? null : "emoji")}>Emoji</button>
           {menu === "emoji" ? (
             <div className="absolute top-7 left-0 z-10 w-56 border border-[#ddd] bg-white p-2 shadow">
               <input className="mb-1 h-7 w-full border border-[#ccc] px-1 text-[12px] text-[#333]" placeholder="Search Emoji by Description" value={emojiQuery} onChange={(event) => setEmojiQuery(event.target.value)} />
@@ -274,7 +272,7 @@ export function EmailComposer({
           ) : null}
         </span>
         <span className="relative">
-          <button type="button" title="Insert listing" onClick={() => setMenu(menu === "property" ? null : "property")}>🏠</button>
+          <button type="button" title="Insert listing" onClick={() => setMenu(menu === "property" ? null : "property")}>Listing</button>
           {menu === "property" ? (
             <div className="absolute top-7 left-0 z-10 max-h-40 w-64 overflow-auto border border-[#ddd] bg-white text-[12px] text-[#333] shadow">
               {DEMO_LISTINGS.slice(0, 8).map((listing) => (
@@ -283,7 +281,7 @@ export function EmailComposer({
             </div>
           ) : null}
         </span>
-        <button type="button" title="Video" onClick={() => setVideoOpen(true)}>🎥</button>
+        <button type="button" title="Video" onClick={() => setVideoOpen(true)}>Video</button>
       </div>
       {videoOpen ? (
         <div className="mb-2 flex gap-2 border border-[#ddd] bg-[#f8fbfc] p-2">
@@ -293,47 +291,53 @@ export function EmailComposer({
         </div>
       ) : null}
       {mode !== "Plain Text Email" && mode !== "Text Message" ? (
-        <div className="flex flex-wrap items-center border border-[#ddd] bg-[#fafafa] text-[#444]">
-          <ToolButton title="Undo" onClick={() => format("undo")}>↺</ToolButton>
-          <ToolButton title="Redo" onClick={() => format("redo")}>↻</ToolButton>
-          <select title="Block" className="h-6 border-0 bg-transparent text-[12px]" defaultValue="p" onChange={(event) => format("formatBlock", event.target.value)}>
-            <option value="p">Paragraph</option>
-            <option value="h2">Heading</option>
-          </select>
-          <ToolButton title="Bold" onClick={() => format("bold")}><b>B</b></ToolButton>
-          <ToolButton title="Italic" onClick={() => format("italic")}><i>I</i></ToolButton>
-          <select title="Font size" className="h-6 border-0 bg-transparent text-[12px]" defaultValue="3" onChange={(event) => format("fontSize", event.target.value)}>
-            <option value="2">10pt</option>
-            <option value="3">12pt</option>
-            <option value="5">18pt</option>
-          </select>
-          <label title="Text color" className="px-1">A<input type="color" className="h-4 w-4" defaultValue="#243238" onChange={(event) => format("foreColor", event.target.value)} /></label>
-          <label title="Background color" className="px-1">▮<input type="color" className="h-4 w-4" defaultValue="#ffffff" onChange={(event) => format("hiliteColor", event.target.value)} /></label>
-          <ToolButton title="Align left" onClick={() => format("justifyLeft")}>⬅</ToolButton>
-          <ToolButton title="Align center" onClick={() => format("justifyCenter")}>↔</ToolButton>
-          <ToolButton title="Align right" onClick={() => format("justifyRight")}>➡</ToolButton>
-          <ToolButton title="Justify" onClick={() => format("justifyFull")}>☰</ToolButton>
-          <span className="relative inline-flex">
-            <ToolButton title="Bullet list" onClick={() => format("insertUnorderedList")}>•</ToolButton>
-            <button type="button" className="px-0.5 text-[10px]" onClick={() => setListMenu(listMenu === "bullet" ? "none" : "bullet")}>▾</button>
-            {listMenu === "bullet" ? <span className="absolute top-6 left-0 z-10 border border-[#ddd] bg-white text-[12px] shadow"><button type="button" className="block px-2 py-1" onClick={() => { format("insertHTML", "<ul><li></li></ul>"); setListMenu("none"); }}>Disc</button><button type="button" className="block px-2 py-1" onClick={() => { format("insertHTML", "<ul style='list-style:circle'><li></li></ul>"); setListMenu("none"); }}>Circle</button></span> : null}
-          </span>
-          <span className="relative inline-flex">
-            <ToolButton title="Numbered list" onClick={() => format("insertOrderedList")}>1.</ToolButton>
-            <button type="button" className="px-0.5 text-[10px]" onClick={() => setListMenu(listMenu === "number" ? "none" : "number")}>▾</button>
-            {listMenu === "number" ? <span className="absolute top-6 left-0 z-10 border border-[#ddd] bg-white text-[12px] shadow"><button type="button" className="block px-2 py-1" onClick={() => { format("insertHTML", "<ol><li></li></ol>"); setListMenu("none"); }}>1. 2. 3.</button><button type="button" className="block px-2 py-1" onClick={() => { format("insertHTML", "<ol type='a'><li></li></ol>"); setListMenu("none"); }}>a. b. c.</button></span> : null}
-          </span>
-          <ToolButton title="Decrease indent" onClick={() => format("outdent")}>⇤</ToolButton>
-          <ToolButton title="Increase indent" onClick={() => format("indent")}>⇥</ToolButton>
-          <ToolButton title="Insert/edit link" onClick={() => { const href = window.prompt("Link"); if (href) format("createLink", href); }}>🔗</ToolButton>
-          <ToolButton title="Insert/edit image" onClick={() => { const src = window.prompt("Image URL"); if (src) format("insertImage", src); }}>🖼</ToolButton>
-          <ToolButton title="Source code" onClick={() => { if (!editor.current) return; const source = window.prompt("HTML", editor.current.innerHTML); if (source != null) editor.current.innerHTML = source; }}>{"</>"}</ToolButton>
+        <div className="border border-[#ddd] bg-[#fafafa] text-[#444]">
+          <div className="flex flex-wrap items-center border-b border-[#eee]">
+            <ToolButton title="Undo" onClick={() => format("undo")}>Undo</ToolButton>
+            <ToolButton title="Redo" onClick={() => format("redo")}>Redo</ToolButton>
+            <select title="Block" className="h-6 border-0 bg-transparent text-[12px]" defaultValue="p" onChange={(event) => format("formatBlock", event.target.value)}>
+              <option value="p">Paragraph</option>
+              <option value="h2">Heading</option>
+            </select>
+            <select title="Font size" className="h-6 border-0 bg-transparent text-[12px]" defaultValue="3" onChange={(event) => format("fontSize", event.target.value)}>
+              <option value="2">10pt</option>
+              <option value="3">12pt</option>
+              <option value="5">18pt</option>
+            </select>
+          </div>
+          <div className="flex flex-wrap items-center border-b border-[#eee]">
+            <ToolButton title="Bold" onClick={() => format("bold")}><b>B</b></ToolButton>
+            <ToolButton title="Italic" onClick={() => format("italic")}><i>I</i></ToolButton>
+            <label title="Text color" className="px-1">A<input type="color" className="h-4 w-4" defaultValue="#243238" onChange={(event) => format("foreColor", event.target.value)} /></label>
+            <label title="Background color" className="px-1">Highlight<input type="color" className="h-4 w-4" defaultValue="#ffffff" onChange={(event) => format("hiliteColor", event.target.value)} /></label>
+          </div>
+          <div className="flex flex-wrap items-center">
+            <ToolButton title="Align left" onClick={() => format("justifyLeft")}>Left</ToolButton>
+            <ToolButton title="Align center" onClick={() => format("justifyCenter")}>Center</ToolButton>
+            <ToolButton title="Align right" onClick={() => format("justifyRight")}>Right</ToolButton>
+            <ToolButton title="Justify" onClick={() => format("justifyFull")}>Justify</ToolButton>
+            <span className="relative inline-flex">
+              <ToolButton title="Bullet list" onClick={() => format("insertUnorderedList")}>Bullets</ToolButton>
+              <button type="button" className="px-0.5 text-[10px]" onClick={() => setListMenu(listMenu === "bullet" ? "none" : "bullet")}>▾</button>
+              {listMenu === "bullet" ? <span className="absolute top-6 left-0 z-10 border border-[#ddd] bg-white text-[12px] shadow"><button type="button" className="block px-2 py-1" onClick={() => { format("insertHTML", "<ul><li></li></ul>"); setListMenu("none"); }}>Disc</button><button type="button" className="block px-2 py-1" onClick={() => { format("insertHTML", "<ul style='list-style:circle'><li></li></ul>"); setListMenu("none"); }}>Circle</button></span> : null}
+            </span>
+            <span className="relative inline-flex">
+              <ToolButton title="Numbered list" onClick={() => format("insertOrderedList")}>Numbers</ToolButton>
+              <button type="button" className="px-0.5 text-[10px]" onClick={() => setListMenu(listMenu === "number" ? "none" : "number")}>▾</button>
+              {listMenu === "number" ? <span className="absolute top-6 left-0 z-10 border border-[#ddd] bg-white text-[12px] shadow"><button type="button" className="block px-2 py-1" onClick={() => { format("insertHTML", "<ol><li></li></ol>"); setListMenu("none"); }}>1. 2. 3.</button><button type="button" className="block px-2 py-1" onClick={() => { format("insertHTML", "<ol type='a'><li></li></ol>"); setListMenu("none"); }}>a. b. c.</button></span> : null}
+            </span>
+            <ToolButton title="Decrease indent" onClick={() => format("outdent")}>Outdent</ToolButton>
+            <ToolButton title="Increase indent" onClick={() => format("indent")}>Indent</ToolButton>
+            <ToolButton title="Insert/edit link" onClick={() => { const href = window.prompt("Link"); if (href) format("createLink", href); }}>Link</ToolButton>
+            <ToolButton title="Insert/edit image" onClick={() => { const src = window.prompt("Image URL"); if (src) format("insertImage", src); }}>Image</ToolButton>
+            <ToolButton title="Source code" onClick={() => { if (!editor.current) return; const source = window.prompt("HTML", editor.current.innerHTML); if (source != null) editor.current.innerHTML = source; }}>HTML</ToolButton>
+          </div>
         </div>
       ) : null}
       <RichEditor initial={signature} editorRef={editor} />
       {previewHtml ? <div className="mt-2 border border-[#ddd] bg-[#fafafa] p-2 [&_li]:list-item [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: fillMergeTags(previewHtml, SAMPLE_MERGE) }} /> : null}
-      <button type="button" className="mt-2 block text-left text-[#1c93b5]" onClick={() => fileRef.current?.click()}>📎 Attachments: ({files.length ? files.join(", ") : "none"})</button>
-      <input ref={fileRef} type="file" multiple className="mt-1 block text-[12px]" onChange={(event) => { setFiles([...(event.target.files ?? [])].map((file) => file.name)); }} />
+      <button type="button" className="mt-2 block text-left text-[#1c93b5]" onClick={() => fileRef.current?.click()}>Attachments: ({files.length ? files.join(", ") : "none"})</button>
+      <input ref={fileRef} type="file" multiple className="hidden" onChange={(event) => { setFiles([...(event.target.files ?? [])].map((file) => file.name)); }} />
       <p>🏠 Properties: ({property || "none"})</p>
       <p>🎥 Video: ({video || "none"})</p>
       <p className="hidden">{MERGE_TAGS.length}{sec ? "" : ""}{unbranded ? "" : ""}{dest}</p>
