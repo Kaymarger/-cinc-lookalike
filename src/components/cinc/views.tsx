@@ -3022,7 +3022,12 @@ export function CalendarView() {
 function todoDueDate(due: string) {
   const iso = due.match(/(\d{4})-(\d{2})-(\d{2})/);
   if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
-  const parsed = new Date(due);
+  const named = due.match(/([A-Za-z]{3,9})\s+(\d{1,2}),\s+(\d{4})/);
+  if (named) {
+    const parsed = new Date(`${named[1]} ${named[2]}, ${named[3]}`);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+  const parsed = new Date(due.replace(/\s+at\s+/i, " "));
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
