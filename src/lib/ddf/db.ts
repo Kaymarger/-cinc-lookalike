@@ -85,7 +85,7 @@ function jsonList<T>(value: T[] | string | null | undefined): T[] {
 }
 
 function photos(value: ListingRow["photos"]): DdfPhoto[] {
-  if (Array.isArray(value)) return value;
+  if (Array.isArray(value)) return value.filter((photo) => photo && typeof photo === "object");
   if (typeof value === "string") {
     try {
       const parsed = JSON.parse(value) as DdfPhoto[];
@@ -105,7 +105,9 @@ function daysAgo(value: Date | string | null): number {
 }
 
 export function propertyFromRow(row: ListingRow): Property {
-  const images = photos(row.photos).map((photo) => photo.url).filter((url) => url.startsWith("http"));
+  const images = photos(row.photos)
+    .map((photo) => (photo && typeof photo.url === "string" ? photo.url : ""))
+    .filter((url) => url.startsWith("http"));
   const baths = Number(row.baths ?? 0) || 0;
   const openHouses = jsonList<DdfOpenHouse>(row.open_houses);
   const floorPlans = jsonList<DdfFloorPlan>(row.floor_plans);
@@ -115,25 +117,25 @@ export function propertyFromRow(row: ListingRow): Property {
     id: row.listing_key,
     mlsNumber: row.listing_id,
     price: Number(row.list_price ?? 0) || 0,
-    address: row.address,
-    city: row.city,
+    address: row.address || "",
+    city: row.city || "",
     province: "BC",
-    postalCode: row.postal_code,
+    postalCode: row.postal_code || "",
     beds: Number(row.beds ?? 0) || 0,
     baths,
     sqft: Number(row.sqft ?? 0) || 0,
     propertyType: displayHomeType({
       propertyType: row.property_type,
       buildingType: row.building_type || "",
-      description: row.public_remarks,
+      description: row.public_remarks || "",
     }),
     yearBuilt: 0,
-    description: row.public_remarks,
+    description: row.public_remarks || "",
     features: [],
     images,
     status: "Active",
     listedDaysAgo: row.listed_at ? daysAgo(row.listed_at) : 100000 + daysAgo(row.modification_timestamp),
-    brokerage: row.brokerage_name,
+    brokerage: row.brokerage_name || "",
     lat: Number(row.latitude ?? 0) || 0,
     lng: Number(row.longitude ?? 0) || 0,
     feed: "ddf",

@@ -4,6 +4,7 @@ import { preload } from "react-dom";
 import { PropertyDetail } from "@/components/property-detail";
 import { catalogListing } from "@/lib/catalog";
 import { creaPhotoUrl } from "@/lib/crea-photo";
+import { listingMetadataDescription } from "@/lib/listing-safe";
 import { propertyHref, propertySlug } from "@/lib/listing-url";
 import { formatPrice } from "@/lib/search";
 import { properties } from "@/lib/properties";
@@ -35,7 +36,7 @@ export async function generateMetadata({
   if (!property) return { title: "Listing not found" };
   const canonical = propertyHref(property);
   const title = `${property.address}, ${property.city} ${property.province} ${property.postalCode} Home for Sale`;
-  const description = `${formatPrice(property.price)} · ${property.beds} beds · ${property.baths} baths · ${property.description.slice(0, 140)}`;
+  const description = `${formatPrice(property.price)} · ${listingMetadataDescription(property)}`;
   const image = property.images?.[0] ? creaPhotoUrl(property.images[0], "med") : "/brand/hero.jpg";
   return {
     title,

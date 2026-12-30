@@ -5,6 +5,7 @@ import { ddfConfigured } from "@/lib/ddf/credentials";
 import { featuredDdfListingsByMls, getDdfListing, searchDdfListings, upsertDdfListings } from "@/lib/ddf/db";
 import { activeFeaturedMlsIds } from "@/lib/featured-source";
 import { getPropertyById } from "@/lib/search";
+import { normalizeListing } from "@/lib/listing-safe";
 import type { Property, SearchFilters } from "@/lib/types";
 
 const detailReads = new Map<string, Promise<void>>();
@@ -98,20 +99,21 @@ export async function catalogFeatured(limit = 12, quick = false): Promise<Proper
 }
 
 export const catalogListing = cache(async function catalogListing(id: string): Promise<Property | null> {
-  if (!ddfConfigured()) {
-    const local = getPropertyById(id);
-    return local ? { ...local, brokerage: listingBrokerage(local) } : null;
-  }
+  try {
+    if (!ddfConfigured()) {
+      const local = getPropertyById(id);
+      return local ? normalizeListing({ ...local, brokerage: listingBrokerage(local) }) : null;
+    }
     let listing = await getDdfListing(id);
     if (listing && !listing.detailsSynced) {
       const listingId = listing.id;
       let pending = detailReads.get(listingId);
       if (!pending) {
-        pending = refreshListingDetails(listingId).finally(() => detailReads.delete(listingId));
+        pending = refreshListingDetails(listingId).catch(() => undefined).finally(() => detailReads.delete(listingId));
         detailReads.set(listingId, pending);
       }
       await Promise.race([pending, new Promise((resolve) => setTimeout(resolve, 400))]);
-      listing = (await getDdfListing(id)) || listing;
+      listing = (await getDdfListing(id).catch(() => null)) || listing;
     }
     if (listing && !listing.brokerage && listing.mlsNumber) {
       try {
@@ -128,6 +130,9 @@ export const catalogListing = cache(async function catalogListing(id: string): P
         /* Keep the listing already loaded. */
       }
     }
-    if (listing) return { ...listing, brokerage: listingBrokerage(listing) };
-  return null;
+    if (!listing) return null;
+    return normalizeListing({ ...listing, brokerage: listingBrokerage(listing) });
+  } catch {
+    return null;
+  }
 });
