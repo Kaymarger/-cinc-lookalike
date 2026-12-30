@@ -29,6 +29,12 @@ export type Deal = {
   agent?: string;
   contractDate?: string;
   closingDate?: string;
+  dealType?: string;
+  owner?: string;
+  mls?: string;
+  commission?: string;
+  closeDate?: string;
+  description?: string;
   activity?: { id: string; kind: string; text: string; at: string }[];
 };
 
@@ -539,7 +545,7 @@ function load(raw: string | null): SpaState {
       templates: fresh ? DEFAULT.templates : parsed.templates ?? DEFAULT.templates,
       groups: (fresh ? DEFAULT.groups : parsed.groups ?? DEFAULT.groups).filter((name) => !/QA 1125/i.test(name)),
       campaigns: fresh ? DEFAULT.campaigns : parsed.campaigns ?? DEFAULT.campaigns,
-      customFilters: (parsed.customFilters ?? []).filter((name) => !/QA 1125/i.test(name)),
+      customFilters: (parsed.customFilters ?? []).filter((name) => !/QA 1125|QA 1215/i.test(name)),
       pocket: (parsed.pocket ?? []).filter((item) => !/QA 1125/i.test(item.address || "")),
       landingPages: (() => {
         const saved = (fresh ? DEFAULT.landingPages : parsed.landingPages ?? DEFAULT.landingPages).filter((page) => !/QA 1125/i.test(page.name || ""));

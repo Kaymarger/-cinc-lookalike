@@ -235,7 +235,6 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
     <div className="p-4">
       {mode === "routing" ? (
         <div>
-          <h1 className="mb-3 text-[18px] font-semibold">Lead Routing</h1>
           {office.canManageUsers ? <RoutingPanel users={users} /> : <p className="text-[13px] text-[#666]">Only an admin or broker can change lead routing.</p>}
         </div>
       ) : null}
@@ -348,45 +347,38 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
         </ModalFrame>
       ) : null}
       {creating || editing ? (
-        <ModalFrame title={editing ? "Edit user" : "Add Agent"} onClose={() => { setCreating(false); setEditing(null); }}>
+        <ModalFrame title={editing ? "Edit user" : "Add Agent"} onClose={() => { setCreating(false); setEditing(null); }} width="max-w-[560px]">
         <form
           onSubmit={(event) => {
             event.preventDefault();
             void save();
           }}
         >
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Field label="First Name*">
-              <input className={inputCls} placeholder="Enter the agent's name…" value={draft.firstName} onChange={(event) => setDraft({ ...draft, firstName: event.target.value })} />
-            </Field>
-            <Field label="Last Name*">
-              <input className={inputCls} placeholder="Last name" value={draft.lastName} onChange={(event) => setDraft({ ...draft, lastName: event.target.value })} />
-            </Field>
-            <Field label="Email*">
-              <input className={inputCls} type="email" required placeholder="Enter the agent's email…" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
-            </Field>
-            <Field label="Cell phone">
-              <input className={inputCls} placeholder="Enter the agent's cell phone…" value={draft.cell} onChange={(event) => setDraft({ ...draft, cell: event.target.value })} />
-            </Field>
-            <Field label="Company Name">
-              <input className={inputCls} placeholder="Enter the agent's company…" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
-            </Field>
-            <Field label="User Level*">
-              <select className={inputCls} value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value as OfficeRole })}>
-                {ROLES.map((role) => (
-                  <option key={role} value={role}>{roleLabel(role)}</option>
-                ))}
-              </select>
-            </Field>
+          <div className="grid grid-cols-[140px_1fr] items-center gap-x-3 gap-y-3 text-[13px]">
+            <span className="text-right font-bold">First Name*</span>
+            <input className={inputCls} placeholder="Enter the agent's name…" value={draft.firstName} onChange={(event) => setDraft({ ...draft, firstName: event.target.value })} />
+            <span className="text-right font-bold">Last Name*</span>
+            <input className={inputCls} placeholder="Enter the agent's name…" value={draft.lastName} onChange={(event) => setDraft({ ...draft, lastName: event.target.value })} />
+            <span className="text-right font-bold">Email*</span>
+            <input className={inputCls} type="email" required placeholder="Enter the agent's email…" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
+            <span className="text-right font-bold">Cell Phone</span>
+            <input className={inputCls} placeholder="Enter the agent's cell…" value={draft.cell} onChange={(event) => setDraft({ ...draft, cell: event.target.value })} />
+            <span className="text-right font-bold">Company Name</span>
+            <input className={inputCls} placeholder="Enter the agent's company name…" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
+            <span className="text-right font-bold">User Level*</span>
+            <select className={inputCls} value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value as OfficeRole })}>
+              {ROLES.map((role) => (
+                <option key={role} value={role}>{roleLabel(role)}</option>
+              ))}
+            </select>
           </div>
-          <label className="mt-3 flex items-center gap-2 text-[13px]">
+          <label className="mt-4 flex items-center gap-2 text-[13px]">
             <input type="checkbox" defaultChecked />
             Send Welcome Email
-            {!editing ? <span className="text-[12px] text-[#666]">Agent cannot log in until Welcome Email is sent.</span> : null}
           </label>
-          <div className="mt-3 flex justify-end gap-2">
-            <Btn onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Btn>
-            <Btn kind="blue" onClick={() => void save()}>Save</Btn>
+          <div className="mt-4 flex justify-end gap-2">
+            <button type="button" className="h-9 min-w-[88px] bg-[#333] px-4 text-[13px] text-white" onClick={() => { setCreating(false); setEditing(null); }}>Cancel</button>
+            <button type="button" className="h-9 min-w-[88px] bg-[#1c93b5] px-4 text-[13px] text-white" onClick={() => void save()}>Save</button>
           </div>
         </form>
         </ModalFrame>

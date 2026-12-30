@@ -51,11 +51,17 @@ function Frame({
   const [wide, setWide] = useState(false);
   return (
     <div className={`fixed right-4 bottom-4 z-[80] flex flex-col border border-[#cfcfcf] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.25)] ${wide ? "h-[90vh] w-[860px]" : "h-[78vh] w-[720px]"} max-w-[calc(100vw-2rem)]`}>
-      <header className="flex items-center gap-2 bg-[#3a3a3a] px-3 py-2 text-[13px] text-white">
+      <header className="flex h-11 items-center gap-2 bg-[#3a3a3a] px-3 text-[13px] text-white">
         <span className="flex-1">{title}</span>
-        <button type="button" aria-label="Minimize" className="px-1" onClick={() => setMin((value) => !value)}>–</button>
-        <button type="button" aria-label="Expand" className="px-1" onClick={() => setWide((value) => !value)}>▢</button>
-        <button type="button" aria-label="Close" className="px-1" onClick={onClose}>×</button>
+        <button type="button" aria-label="Minimize" className="grid h-6 w-6 place-items-center" onClick={() => setMin((value) => !value)}>
+          <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M3 8h10" /></svg>
+        </button>
+        <button type="button" aria-label="Expand" className="grid h-6 w-6 place-items-center" onClick={() => setWide((value) => !value)}>
+          <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M4 12V4h8" /><path d="M12 4 4 12" /></svg>
+        </button>
+        <button type="button" aria-label="Close" className="grid h-6 w-6 place-items-center" onClick={onClose}>
+          <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </button>
       </header>
       {min ? null : (
         <>
@@ -348,11 +354,13 @@ export function EmailComposer({
 export function TextComposer({
   to = "",
   leadName = "",
+  invalid = false,
   onClose,
   onSend,
 }: {
   to?: string;
   leadName?: string;
+  invalid?: boolean;
   onClose: () => void;
   onSend: (value: { to: string; body: string }) => void;
 }) {
@@ -372,7 +380,8 @@ export function TextComposer({
   const [video, setVideo] = useState("");
   const [videoOpen, setVideoOpen] = useState(false);
   const [preview, setPreview] = useState(false);
-  const texts = state.templates.filter((item) => item.type === "Text");
+  const texts = state.templates;
+  const [warn, setWarn] = useState(invalid);
   function insert(value: string) {
     const el = box.current;
     const start = el?.selectionStart ?? body.length;
@@ -395,7 +404,7 @@ export function TextComposer({
     >
       <div className="mb-2 flex items-center gap-2">
         <span className="w-16">To *</span>
-        {to ? <span className="bg-[#e7f4f8] px-2 py-0.5">{leadName || dest} (lead)</span> : <input className="h-7 flex-1 border border-[#ccc] px-2" placeholder="Recipient email or phone" value={dest} onChange={(event) => setDest(event.target.value)} />}
+        {to || leadName ? <span className="inline-flex items-center gap-1 bg-[#e7f4f8] px-2 py-0.5">{leadName || dest} (lead)<button type="button" aria-label="Remove recipient" onClick={() => { setDest(""); }}>×</button></span> : <input className="h-7 flex-1 border border-[#ccc] px-2" placeholder="Recipient email or phone" value={dest} onChange={(event) => setDest(event.target.value)} />}
         <button type="button" className="text-[#1c93b5]">+ People ▾</button>
       </div>
       <label className="mb-2 flex items-center gap-2">Template
@@ -406,19 +415,19 @@ export function TextComposer({
           if (chosen) setBody((chosen.body || chosen.name).slice(0, 320));
         }}>
           <option value="">(None)</option>
-          {texts.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          {texts.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.type} · {item.createdBy}{item.type === "Text" ? " · 320" : ""}</option>)}
         </select>
       </label>
       <div className="mb-1 flex items-center gap-2 text-[#1c93b5]">
         <span>Your message *</span>
         <span className="relative">
-          <button type="button" title="Options" onClick={() => setMenu(menu === "gear" ? null : "gear")}>⚙</button>
+          <button type="button" title="Options" onClick={() => setMenu(menu === "gear" ? null : "gear")}><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="2" /><path d="M8 2v2M8 12v2M2 8h2M12 8h2" /></svg></button>
           {menu === "gear" ? <GearMenu mode={mode} setMode={setMode} cc={showCc} setCc={setShowCc} bcc={showBcc} setBcc={setShowBcc} sec={sec} setSec={setSec} unbranded={unbranded} setUnbranded={setUnbranded} /> : null}
         </span>
-        <button type="button" title="Merge tags" onClick={() => insert("[FIRSTNAME]")}>🏷</button>
-        <button type="button" title="Emoji" onClick={() => insert("😊")}>🙂</button>
-        <button type="button" title="Insert listing" onClick={() => { const listing = DEMO_LISTINGS[0]; setProperty(listing.address); insert(`${listing.address}, ${listing.city}`); }}>🏠</button>
-        <button type="button" title="Video" onClick={() => setVideoOpen(true)}>🎥</button>
+        <button type="button" title="Merge tags" onClick={() => insert("[FIRSTNAME]")}><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M3 3h7l3 3v7H3z" /><path d="M10 3v3h3" /></svg></button>
+        <button type="button" title="Emoji" onClick={() => insert("😊")}><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="5.5" /><path d="M6 7h.1M10 7h.1M6 10c.6.8 1.4 1.2 2 1.2s1.4-.4 2-1.2" /></svg></button>
+        <button type="button" title="Insert listing" onClick={() => { const listing = DEMO_LISTINGS[0]; setProperty(listing.address); insert(`${listing.address}, ${listing.city}`); }}><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 7.5 8 3l6 4.5V13H2z" /></svg></button>
+        <button type="button" title="Video" onClick={() => setVideoOpen(true)}><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="2" y="4" width="9" height="8" /><path d="M11 7l3-2v6l-3-2z" /></svg></button>
       </div>
       <textarea ref={box} className="h-28 w-full border border-[#ddd] p-2 outline-none" maxLength={320} value={body} onChange={(event) => setBody(event.target.value)} />
       <p className="text-right text-[11px] text-[#888]">{body.length}/320</p>
@@ -429,8 +438,17 @@ export function TextComposer({
           <button type="button" className="bg-[#1c93b5] px-2 text-[12px] text-white" onClick={() => { if (video.trim()) insert(video.trim()); setVideoOpen(false); }}>Insert</button>
         </div>
       ) : null}
-      <p>🏠 Properties: ({property || "none"})</p>
-      <p>🎥 Video: ({video || "none"})</p>
+      <p className="inline-flex items-center gap-1"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 7.5 8 3l6 4.5V13H2z" /></svg> Properties: ({property || "none"})</p>
+      <p className="inline-flex items-center gap-1"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="2" y="4" width="9" height="8" /><path d="M11 7l3-2v6l-3-2z" /></svg> Video: ({video || "none"})</p>
+      {warn ? (
+        <div className="fixed inset-0 z-[90] grid place-items-center bg-black/30">
+          <div role="alertdialog" aria-label="Text warning" className="w-[420px] border border-[#e5e5e5] bg-white p-4 shadow-lg">
+            <p className="text-[14px] font-semibold text-[#333]">Texts cannot be sent</p>
+            <p className="mt-2 text-[13px] text-[#555]">This lead&apos;s cell phone is marked invalid, so a text cannot be sent.</p>
+            <div className="mt-3 text-right"><button type="button" className="bg-[#333] px-3 py-1.5 text-[13px] text-white" onClick={() => setWarn(false)}>OK</button></div>
+          </div>
+        </div>
+      ) : null}
     </Frame>
   );
 }

@@ -143,11 +143,15 @@ export function ModalFrame({
   children,
   onClose,
   wide,
+  width,
+  tone = "navy",
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
+  width?: string;
+  tone?: "navy" | "charcoal" | "light";
 }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -162,12 +166,12 @@ export function ModalFrame({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`max-h-[86vh] w-full overflow-auto rounded-md border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white shadow-lg ${wide ? "max-w-[960px]" : "max-w-[480px]"}`}
+        className={`max-h-[86vh] w-full overflow-auto rounded-md border border-[#e5e5e5] bg-white shadow-lg ${width || (wide ? "max-w-[960px]" : "max-w-[480px]")} ${tone === "light" ? "border-t-4 border-t-[#d8d8d8]" : "border-t-4 border-t-[#c8c8c8]"}`}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between bg-[#24384a] px-4 py-3 text-white">
-          <h2 className="text-[16px] font-semibold text-white">{title}</h2>
-          <button type="button" className="text-[20px] leading-none text-white" onClick={onClose} aria-label="Close">
+        <div className={`flex items-center justify-between px-4 py-3 ${tone === "light" ? "border-b border-[#eee] bg-white text-[#333]" : tone === "charcoal" ? "bg-[#3a3a3a] text-white" : "bg-[#24384a] text-white"}`}>
+          <h2 className={`text-[16px] font-semibold ${tone === "light" ? "text-[#333]" : "text-white"}`}>{title}</h2>
+          <button type="button" className={`text-[20px] leading-none ${tone === "light" ? "text-[#666]" : "text-white"}`} onClick={onClose} aria-label="Close">
             ×
           </button>
         </div>
@@ -181,6 +185,8 @@ export function Menu({
   label,
   items,
   header,
+  header2,
+  splitAt,
   footer,
   onFooter,
   disabled,
@@ -191,6 +197,8 @@ export function Menu({
   label: ReactNode;
   items: { label: string; onClick?: () => void; href?: string; danger?: boolean; disabled?: boolean }[];
   header?: string;
+  header2?: string;
+  splitAt?: number;
   footer?: string;
   onFooter?: () => void;
   disabled?: boolean;
@@ -237,8 +245,10 @@ export function Menu({
         <div role="menu" className={`absolute z-50 mt-1 flex max-h-[260px] min-w-[220px] flex-col border border-[#d5d5d5] bg-white text-left shadow-md ${align === "end" ? "right-0" : "left-0"}`}>
           <div className="min-h-0 flex-1 overflow-auto py-1">
             {header ? <p className="px-3 py-1 text-[11px] font-bold tracking-wide text-[#888] uppercase">{header}</p> : null}
-            {items.map((item) =>
-              item.href ? (
+            {items.map((item, index) =>
+              <span key={item.label}>
+              {header2 && splitAt === index ? <p className="mt-1 border-t border-[#eee] px-3 py-1 text-[11px] font-bold tracking-wide text-[#888] uppercase">{header2}</p> : null}
+              {item.href ? (
                 <a
                   key={item.label}
                   href={item.href}
@@ -260,7 +270,8 @@ export function Menu({
                 >
                   {item.label}
                 </button>
-              ),
+              )}
+              </span>
             )}
           </div>
           {footer ? (
@@ -300,10 +311,12 @@ export function useComposer() {
         />,
       );
     },
-    text(to: string, onDone: (value: { to: string; body: string }) => boolean | Promise<boolean | void> | void) {
+    text(to: string, onDone: (value: { to: string; body: string }) => boolean | Promise<boolean | void> | void, leadName = "", invalid = false) {
       chrome.openModal(
         <TextComposer
           to={to}
+          leadName={leadName}
+          invalid={invalid}
           onClose={chrome.closeModal}
           onSend={async (value) => {
             const ok = await onDone(value);

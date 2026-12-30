@@ -338,13 +338,13 @@ export function CallSummaryView() {
     else { setSortKey(key); setDir(1); }
   }
   const factor = frame === "Last 7 Days" ? 3 : frame === "Last 30 Days" || frame === "This Month" ? 6 : frame === "Custom" ? customDays : 4;
-  const visibleRows = frame === "Today" ? [] : rows;
+  const visibleRows = rows;
   return (
     <div className="p-4">
       <div className="border border-[#e5e5e5] bg-white p-3 shadow-sm">
-        <div className="inline-flex overflow-hidden rounded-full border border-[#ccc] bg-white text-[13px]">
+        <div className="flex flex-wrap gap-2 text-[13px]">
         <Menu
-          label={<span className="inline-flex h-8 items-center gap-1 px-3">Timeframe: <b>{frame}</b> <Caret /></span>}
+          label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3">Timeframe: <b>{frame}</b> <Caret /></span>}
           items={["Today", "Last 7 Days", "Last 30 Days", "This Month", "Last Month", "Custom"].map((label) => ({
             label,
             onClick: () => {
@@ -359,12 +359,12 @@ export function CallSummaryView() {
           }))}
         />
         <Menu
-          label={<span className="inline-flex h-8 items-center gap-1 border-l border-[#ccc] px-3">Agent: <b>{agentFilter}</b> <Caret /></span>}
+          label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3">Agent: <b>{agentFilter}</b> <Caret /></span>}
           items={["All", ...CALL_ROWS.map((row) => row[0])].map((label) => ({ label, onClick: () => setAgentFilter(label) }))}
         />
         </div>
         <table className="mt-3 w-full border-collapse text-left text-[12px]">
-          <thead className="bg-[#f6f6f6] text-[12px] font-bold text-black">
+          <thead className="bg-white text-[12px] font-bold text-black">
             <tr>
               {([["Agent", "agent"], ["Last Login", "login"], ["Call Logs", ""], ["Calls", "calls"], ["Voicemails", "vm"]] as const).map(([label, key]) => (
                 <th key={label} className="border-b border-[#e5e5e5] px-2 py-2">
@@ -596,7 +596,7 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
           <a href={href.dealsListings} className={board === "listings" ? "border-b-[3px] border-[#329bb9] px-1 pb-3 font-semibold text-[#329bb9]" : "px-1 pb-3 text-[#666]"}>Listings</a>
         </div>
         <div className="mb-2 flex gap-2">
-          <button type="button" className="inline-flex h-10 items-center rounded border border-[#c8c8c8] bg-white px-4 text-[15px] shadow-sm" onClick={() => chrome.openModal(<ModalFrame title="Advertise Listings" onClose={chrome.closeModal}><Field label="Subject"><input className={inputCls} defaultValue="Listings to advertise" /></Field><Field label="Message"><textarea className="h-20 w-full border border-[#ccc] p-2 text-[14px]" defaultValue="Share the current deal listings with matching leads." /></Field><div className="mt-3 text-right"><Btn kind="teal" onClick={() => { chrome.toast("Advertising request saved."); chrome.closeModal(); }}>Send</Btn></div></ModalFrame>)}>Advertise Listings</button>
+          <button type="button" className="inline-flex h-10 items-center rounded border border-[#1c93b5] bg-white px-4 text-[15px] text-[#1c93b5] shadow-sm" onClick={() => chrome.openModal(<ModalFrame title="Advertise Listings" onClose={chrome.closeModal}><Field label="Subject"><input className={inputCls} defaultValue="Listings to advertise" /></Field><Field label="Message"><textarea className="h-20 w-full border border-[#ccc] p-2 text-[14px]" defaultValue="Share the current deal listings with matching leads." /></Field><div className="mt-3 text-right"><Btn kind="teal" onClick={() => { chrome.toast("Advertising request saved."); chrome.closeModal(); }}>Send</Btn></div></ModalFrame>)}>Advertise Listings</button>
           <button type="button" className="inline-flex h-10 items-center gap-2 rounded bg-[#329bb9] px-4 text-[16px] text-white shadow-sm" onClick={() => chrome.openModal(<DealModal board={board} onClose={chrome.closeModal} />)}>
             <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M8 3v10M3 8h10" /></svg>
             Add Deal
@@ -604,9 +604,9 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
         </div>
       </div>
       <div className="mb-3 flex w-full items-center gap-3 px-4 text-[15px]">
-        <Menu className="w-[130px]" label={<span className={`${toolBtn} w-[130px] justify-between`}>Status: <b>{status}</b> <Caret /></span>} items={["Active", "Archived", "All"].map((label) => ({ label, onClick: () => setStatus(label) }))} />
-        <Menu className="w-[150px]" label={<span className={`${toolBtn} w-[150px] justify-between`}>Created: <b>{created}</b> <Caret /></span>} items={["Anytime", "Last 7 Days", "Last 30 Days"].map((label) => ({ label, onClick: () => setCreated(label) }))} />
-        <Menu className="w-[180px]" label={<span className={`${toolBtn} w-[180px] justify-between`}>Assigned Agent: <b>{agent}</b> <Caret /></span>} items={agents.map((label) => ({ label, onClick: () => setAgent(label) }))} />
+        <Menu className="w-[180px]" label={<span className={`${toolBtn} w-[180px] justify-between`}>Status: <b>{status}</b> <Caret /></span>} items={["Active", "Archived", "All"].map((label) => ({ label, onClick: () => setStatus(label) }))} />
+        <Menu className="w-[190px]" label={<span className={`${toolBtn} w-[190px] justify-between`}>Created: <b>{created}</b> <Caret /></span>} items={["Anytime", "Last 7 Days", "Last 30 Days"].map((label) => ({ label, onClick: () => setCreated(label) }))} />
+        <Menu className="w-[230px]" label={<span className={`${toolBtn} w-[230px] justify-between`}>Assigned Agent: <b>{agent}</b> <Caret /></span>} items={agents.map((label) => ({ label, onClick: () => setAgent(label) }))} />
         <Menu className="ml-auto" label={<span className={`${toolBtn} min-w-[180px] justify-between`}><svg className="h-3 w-3" viewBox="0 0 12 12" aria-hidden><path d="M6 1v10M3 4l3-3 3 3M3 8l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg> Sort By: <b>{sort}</b> <Caret /></span>} items={["Reminder Due Date", "Newest", "Price"].map((label) => ({ label, onClick: () => setSort(label) }))} />
       </div>
       {pickedDeals.length ? <button type="button" className="mb-2 ml-4 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, deals: current.deals.filter((deal) => !pickedDeals.includes(deal.id)) })); setPickedDeals([]); chrome.toast("Selected deals deleted."); }}>Delete selected</button> : null}
@@ -614,11 +614,11 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
         {stages.map((stage) => {
           const cards = visibleDeals.filter((deal) => deal.stage === stage.id);
           return (
-            <section key={stage.id} className="flex min-h-[460px] flex-col bg-[#f3f3f3]">
+            <section key={stage.id} className="flex min-h-[calc(100vh-220px)] flex-col border border-[#ddd] bg-[#f3f3f3]">
               <header className="bg-white px-3 py-3">
-                <div className="text-[16px] font-bold tracking-wide text-black uppercase">
-                  <span className="block">{stage.label}</span>
-                  <span className="block text-[20px] font-semibold">{cards.length}</span>
+                <div className="flex items-baseline gap-2 text-[16px] font-bold tracking-wide text-black uppercase">
+                  <span>{stage.label}</span>
+                  <span className="text-[20px] font-semibold">{cards.length}</span>
                 </div>
                 <p className="text-[12px] text-[#777]">{money(cards.reduce((sum, deal) => sum + (Number(String(deal.price).replace(/[^0-9.]/g, "")) || 0), 0))} | <span className="underline decoration-dotted">{money(cards.reduce((sum, deal) => sum + (Number(String(deal.potential).replace(/[^0-9.]/g, "")) || 0), 0))} Potential</span></p>
               </header>
@@ -626,7 +626,7 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
                 {cards.map((deal) => (
                   <article key={deal.id} className="border border-[#eee] bg-white p-3">
                     <div className="flex items-start justify-between gap-2">
-                      <a href={href.deal(deal.id)} className="text-[13px] font-semibold text-[#243238]">{deal.address ? ( /V\d[A-Z]\s?\d[A-Z]\d/i.test(deal.address) ? deal.address : `${deal.address}, BC`) : "--"}</a>
+                      <a href={href.deal(deal.id)} className="text-[13px] font-semibold text-[#243238]">{deal.address || "--"}</a>
                       <Menu label={<span className="grid h-6 w-6 place-items-center text-[#888]" aria-label="Deal menu"><IconMore /></span>} items={[
                         { label: "Open", href: href.deal(deal.id) },
                         { label: "Delete", danger: true, onClick: () => { if (window.confirm(`Delete the deal for ${deal.client || deal.address}?`)) update((current) => ({ ...current, deals: current.deals.filter((item) => item.id !== deal.id) })); } },
@@ -634,7 +634,7 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
                     </div>
                     <p className="mt-1 flex items-center gap-1 text-[12px] text-[#555]"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="5" r="2.4" /><path d="M3.5 13c.6-2.4 2.2-3.6 4.5-3.6s3.9 1.2 4.5 3.6" /></svg>{deal.client || "--"}</p>
                     <p className="flex items-center gap-1 text-[12px] text-[#1c93b5]"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2v12M5.5 5.2c.6-1 1.6-1.5 2.6-1.5 1.5 0 2.6.8 2.6 2s-1.1 2-2.6 2-2.6.8-2.6 2 1.1 2 2.6 2c1 0 2-.5 2.6-1.5" /></svg>{deal.price && deal.price !== "$0" ? (String(deal.price).startsWith("$") ? deal.price : `$${deal.price}`) : "$--"}</p>
-                    <p className="flex items-center gap-1 text-[12px] text-[#888]"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /></svg>{deal.agent || "No contact"}</p>
+                    <p className="mt-1 flex items-center gap-2 text-[12px] text-[#555]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#d9d9d9] text-[10px] text-[#555]">{(deal.agent || deal.owner || "A").slice(0, 1)}</span>{deal.agent || deal.owner || "Unassigned"}</p>
                     <p className="mt-2 border-t border-[#eee] pt-2 text-[11px] text-[#888]">No current upcoming tasks assigned</p>
                   </article>
                 ))}
@@ -717,39 +717,56 @@ function DealActionModal({ kind, onClose, onSave }: { kind: string; onClose: () 
 function DealModal({ board, onClose }: { board: "purchases" | "listings"; onClose: () => void }) {
   const { update } = useCinc();
   const chrome = useChrome();
+  const { leads } = useLeads();
   const stages = board === "listings" ? LISTING_STAGES : PURCHASE_STAGES;
-  const [form, setForm] = useState({ client: "", address: "", price: "", potential: "", stage: stages[0].id });
-  const [priceError, setPriceError] = useState("");
-  const [clientError, setClientError] = useState("");
-  const [addressError, setAddressError] = useState("");
+  const [dealType, setDealType] = useState(board === "listings" ? "Listing" : "Purchase");
+  const [stage, setStage] = useState(stages[0].id);
+  const [leadQuery, setLeadQuery] = useState("");
+  const [client, setClient] = useState("");
+  const [owner, setOwner] = useState("Casey Archibald");
+  const [mls, setMls] = useState("");
+  const [address, setAddress] = useState("");
+  const [manual, setManual] = useState(false);
+  const [noAddress, setNoAddress] = useState(false);
+  const [commission, setCommission] = useState("3");
+  const [price, setPrice] = useState("");
+  const [closeDate, setCloseDate] = useState("");
+  const [description, setDescription] = useState("");
+  const ready = Boolean(dealType && stage && client && owner && (noAddress || address.trim() || mls.trim()));
+  const matches = leads.filter((lead) => lead.name.toLowerCase().includes(leadQuery.toLowerCase())).slice(0, 6);
   return (
-    <ModalFrame title="Add Deal" onClose={onClose}>
-      <Field label="Client"><input className={inputCls} value={form.client} onChange={(event) => { setForm({ ...form, client: event.target.value }); setClientError(""); }} /></Field>
-      {clientError ? <p role="alert" className="mb-2 text-[12px] text-[#d9363e]">{clientError}</p> : null}
-      <Field label="Address"><input className={inputCls} value={form.address} onChange={(event) => { setForm({ ...form, address: event.target.value }); setAddressError(""); }} /></Field>
-      {addressError ? <p role="alert" className="mb-2 text-[12px] text-[#d9363e]">{addressError}</p> : null}
-      <Field label="Price"><input className={inputCls} value={form.price} onChange={(event) => { setForm({ ...form, price: event.target.value }); setPriceError(""); }} /></Field>
-      {priceError ? <p role="alert" className="mb-2 text-[12px] text-[#d9363e]">{priceError}</p> : null}
-      <Field label="Potential"><input className={inputCls} value={form.potential} onChange={(event) => setForm({ ...form, potential: event.target.value })} /></Field>
-      <Field label="Stage">
-        <select className={inputCls} value={form.stage} onChange={(event) => setForm({ ...form, stage: event.target.value as DealStage })}>
-          {stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}
-        </select>
-      </Field>
-      <div className="flex justify-end gap-2">
-        <Btn onClick={onClose}>Cancel</Btn>
-        <Btn kind="teal" onClick={() => {
-          const client = form.client.trim();
-          const address = form.address.trim();
-          const price = Number(String(form.price).replace(/[^0-9.]/g, ""));
-          if (!client) { setClientError("Enter a client name."); return; }
-          if (!address) { setAddressError("Enter an address."); return; }
-          if (!price) { setPriceError("Enter a price."); return; }
-          const deal: Deal = { id: uid("deal"), board, status: "Active", createdAt: Date.now(), ...form, client, address, price: `$${price.toLocaleString("en-CA")}` };
+    <ModalFrame title="Add Deal" onClose={onClose} width="max-w-[720px]" tone="light">
+      <div className="grid gap-3 text-[13px]">
+        <label>Deal Type*<select className={`${inputCls} mt-1`} value={dealType} onChange={(event) => setDealType(event.target.value)}><option>Purchase</option><option>Listing</option></select></label>
+        <label>Deal Stage*<select className={`${inputCls} mt-1`} value={stage} onChange={(event) => setStage(event.target.value as DealStage)}>{stages.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+        <label>Lead*
+          <input className={`${inputCls} mt-1`} placeholder="Search leads" value={leadQuery} onChange={(event) => { setLeadQuery(event.target.value); setClient(event.target.value); }} />
+          {leadQuery && matches.length ? <span className="mt-1 block border border-[#eee] bg-white">{matches.map((lead) => <button key={lead.id} type="button" className="block w-full px-2 py-1 text-left hover:bg-[#f4f4f4]" onClick={() => { setClient(lead.name); setLeadQuery(lead.name); }}>{lead.name}</button>)}</span> : null}
+        </label>
+        <label>Deal Owner*<select className={`${inputCls} mt-1`} value={owner} onChange={(event) => setOwner(event.target.value)}>{["Casey Archibald", "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => <option key={name}>{name}</option>)}</select></label>
+        <div>
+          <p>MLS Number or Address*</p>
+          {!manual && !noAddress ? <input className={`${inputCls} mt-1`} placeholder="Search MLS or address" value={mls} onChange={(event) => { setMls(event.target.value); setAddress(event.target.value); }} /> : null}
+          {manual ? <input className={`${inputCls} mt-1`} placeholder="Address" value={address} onChange={(event) => setAddress(event.target.value)} /> : null}
+          <div className="mt-1 flex gap-3 text-[#1c93b5]">
+            <button type="button" onClick={() => { setManual(true); setNoAddress(false); }}>Add Address Manually</button>
+            <button type="button" onClick={() => { setNoAddress(true); setManual(false); setAddress(""); setMls(""); }}>No Address</button>
+          </div>
+        </div>
+        <label>Commission<input className={`${inputCls} mt-1`} value={commission} onChange={(event) => setCommission(event.target.value)} /></label>
+        <label>Price<input className={`${inputCls} mt-1`} value={price} onChange={(event) => setPrice(event.target.value)} /></label>
+        <label>Close Date<input className={`${inputCls} mt-1`} type="date" value={closeDate} onChange={(event) => setCloseDate(event.target.value)} /></label>
+        <label>Description<textarea className="mt-1 h-20 w-full border border-[#ccc] p-2" maxLength={1000} value={description} onChange={(event) => setDescription(event.target.value)} /><span className="text-[11px] text-[#888]">{description.length}/1000</span></label>
+      </div>
+      <div className="mt-4 flex items-center justify-end gap-3">
+        <button type="button" className="text-[13px] text-[#1c93b5]" onClick={onClose}>Cancel</button>
+        <button type="button" disabled={!ready} className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => {
+          const amount = Number(String(price).replace(/[^0-9.]/g, "")) || 0;
+          const deal: Deal = { id: uid("deal"), board, status: "Active", createdAt: Date.now(), client, address: noAddress ? "" : (address || mls), price: amount ? `$${amount.toLocaleString("en-CA")}` : "$--", potential: commission ? `${commission}%` : "", stage, agent: owner, owner, dealType, mls, commission, closeDate, description };
           update((current) => ({ ...current, deals: [...current.deals, deal] }));
           chrome.toast("Deal added.");
           onClose();
-        }}>Save</Btn>
+        }}>Add Deal</button>
       </div>
     </ModalFrame>
   );
@@ -1149,28 +1166,30 @@ export function AutoTracksView() {
   const paused = shown.filter((track) => track.status === "paused").length;
   return (
     <div className="p-4">
-      <div className="mb-3 flex items-end justify-between gap-3">
-        <div className="flex items-end divide-x divide-[#ddd] border-b border-[#e5e5e5]">
-          {[
-            [String(shown.length), "Total"],
-            [String(active), "Active"],
-            [String(paused), "Paused"],
-          ].map(([value, label]) => (
-            <div key={label} className="min-w-[72px] px-4 pb-1 text-center">
-              <p className="text-[28px] leading-none font-light text-[#1c93b5]">{value}</p>
-              <p className="mt-1 text-[12px] text-[#777]">{label}</p>
-            </div>
+      <div className="mb-3 border border-[#ddd] bg-white">
+        <div className="flex items-end justify-between gap-3 px-3 pt-3">
+          <div className="flex items-end">
+            {[
+              [String(shown.length), "Total", ""],
+              [String(active), "Active", "▶"],
+              [String(paused), "Paused", "❚❚"],
+            ].map(([value, label, mark]) => (
+              <div key={label} className="min-w-[88px] px-4 pb-2 text-center">
+                <p className="text-[32px] leading-none font-light text-[#1c93b5]">{mark ? <span className="mr-1 text-[16px]">{mark}</span> : null}{value}</p>
+                <p className="mt-1 text-[12px] text-[#777]">{label}</p>
+              </div>
+            ))}
+          </div>
+          <button type="button" className="mb-2 inline-flex h-8 items-center gap-1 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.openModal(<AutoTrackWizard onClose={chrome.closeModal} onSaved={setCat} />)}><IconPlus /> Start/Edit an AutoTrack</button>
+        </div>
+        <div className="flex border-t border-[#eee]">
+          {["General", "Buyer", "Listing", "Nurture", "Past Client", "My AutoTracks"].map((label) => (
+            <button key={label} type="button" className={`border-r border-[#eee] px-4 py-2 text-[13px] ${cat === label ? "bg-white font-semibold text-[#1c93b5]" : "bg-[#f7f7f7] text-[#555]"}`} onClick={() => setCat(label)}>{label}</button>
           ))}
         </div>
-        <button type="button" className="inline-flex h-8 items-center gap-1 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.openModal(<AutoTrackWizard onClose={chrome.closeModal} onSaved={setCat} />)}><IconPlus /> Start/Edit an Auto Track</button>
-      </div>
-      <div className="mb-3 flex flex-wrap gap-1">
-        {["General", "Buyer", "Listing", "Nurture", "Past Client", "My AutoTracks"].map((label) => (
-          <button key={label} type="button" className={`rounded border px-3 py-1 text-[12px] ${cat === label ? "border-[#1c93b5] bg-[#f3fbfd] font-semibold text-[#1c93b5]" : "border-[#ddd] bg-white text-[#555]"}`} onClick={() => setCat(label)}>{label}</button>
-        ))}
       </div>
       {pickedTracks.length ? <button type="button" className="mb-2 h-8 bg-[#329bb9] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, tracks: current.tracks.map((track) => pickedTracks.includes(track.id) ? { ...track, status: "paused" as const } : track) })); setPickedTracks([]); chrome.toast("Selected AutoTracks paused."); }}>Pause selected</button> : null}
-      <div className="grid gap-3">
+      <div className="border border-[#ddd] bg-white">
         {shown.map((track) => {
           const stat = stats[track.id];
           const steps = track.steps ?? [];
@@ -1185,9 +1204,9 @@ export function AutoTracksView() {
             ["Steps", String(steps.length)],
           ];
           return (
-            <article key={track.id} className="border border-[#ddd] bg-white">
-              <div className="flex items-start justify-between gap-3 px-4 pt-3">
-                <button type="button" className="text-[15px] font-semibold text-[#243238]" onClick={() => chrome.openModal(
+            <article key={track.id} className="border-b border-[#eee] bg-white">
+              <div className="bg-[#f3f3f3] px-4 py-2">
+                <button type="button" className="text-[15px] font-semibold text-[#1c93b5] underline" onClick={() => chrome.openModal(
                   <ModalFrame title="AutoTrack Review" wide onClose={chrome.closeModal}>
                     <span className="inline-block rounded bg-[#e7f4f8] px-2 py-0.5 text-[11px] text-[#1c93b5]">{cat}</span>
                     <p className="mt-2 text-[16px] font-semibold">{track.name}</p>
@@ -1222,6 +1241,12 @@ export function AutoTracksView() {
                 )}>
                   {track.name}
                 </button>
+              </div>
+              <div className="flex items-start justify-between gap-3 bg-[#f7f7f7] px-4 py-3">
+                <div>
+                <p className="text-[12px] italic text-[#666]">Duration: {days} Day{days === 1 ? "" : "s"}</p>
+                <p className="inline-flex items-center gap-1 text-[12px] text-[#666]">{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>}{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? "Private" : "Public"} ({track.owner === "CINC" || /cinc template/i.test(track.name) ? "CINC" : track.owner || CRM_AGENT.name})</p>
+                </div>
                 <div className="flex items-center gap-3">
                   <div className="w-16 text-center">
                     <div className={`mx-auto grid h-12 w-12 place-items-center rounded-full border-2 ${track.status === "active" ? "border-[#1c93b5] bg-white text-[#1c93b5]" : "border-[#bbb] text-[#999]"}`}>
@@ -1229,8 +1254,19 @@ export function AutoTracksView() {
                     </div>
                     <p className={`mt-1 text-[11px] ${track.status === "active" ? "font-semibold text-[#1c93b5]" : "text-[#666]"}`}>{statusLabel(track.status)}</p>
                   </div>
-                  <div className="flex gap-3">
-                    {statsRow.map(([label, value]) => (
+                  <div className="flex items-end gap-3">
+                    <div className="text-center">
+                      <p className="mb-1 text-[11px] font-semibold text-[#555]">Email</p>
+                      <div className="flex gap-3">
+                        {statsRow.slice(0, 2).map(([label, value]) => (
+                          <div key={label} className="w-16 text-center">
+                            <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border-2 border-[#d5e8ee] bg-white text-[12px] text-[#7aa]">{value}</div>
+                            <p className="mt-1 text-[10px] leading-tight text-[#888]">{label}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    {statsRow.slice(2).map(([label, value]) => (
                       <div key={label} className="w-14 text-center">
                         <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border-2 border-[#d5e8ee] bg-white text-[12px] text-[#7aa]">{value}</div>
                         <p className="mt-1 text-[10px] leading-tight text-[#888]">{label}</p>
@@ -1239,14 +1275,13 @@ export function AutoTracksView() {
                   </div>
                 </div>
               </div>
-              <div className="px-4 pb-3">
-                <p className="text-[12px] italic text-[#666]">Duration: {days} Day{days === 1 ? "" : "s"}</p>
-                <p className="inline-flex items-center gap-1 text-[12px] text-[#666]">{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>}{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? "Private" : "Public"} ({track.owner === "CINC" || /cinc template/i.test(track.name) ? "CINC" : track.owner || CRM_AGENT.name})</p>
-              </div>
             </article>
           );
         })}
         {!shown.length ? <p className="px-4 py-8 text-center text-[13px] text-[#888]">No AutoTracks match this search and these filters.</p> : null}
+        <div className="border-t border-[#eee] bg-[#f7f7f7] px-4 py-3 text-right">
+          <button type="button" className="inline-flex h-8 items-center gap-1 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.openModal(<AutoTrackWizard onClose={chrome.closeModal} onSaved={setCat} />)}><IconPlus /> Start/Edit an AutoTrack</button>
+        </div>
       </div>
     </div>
   );
@@ -1272,8 +1307,6 @@ const BEHAVIORS: { group: string; items: string[] }[] = [
     items: [
       "Lead in the sold pipeline returns to the site after a year or more.",
       "Lead in the contacted pipeline returns to the site after 30 days, and there have been no call notes applied and no appointments set.",
-      "Lead moved to Appointment Set.",
-      "Lead became an Active Client.",
     ],
   },
 ];
@@ -1285,9 +1318,10 @@ export function BehavioralView() {
   return (
     <div className="p-4">
       <div className="border border-[#e5e5e5] bg-white p-5 shadow-sm">
-        <h2 className="text-[20px] font-bold text-[#243238]">Behavioral Messaging</h2>
+        <h2 className="text-[20px] font-bold text-[#243238]">Behavioral Comms</h2>
         <div className="my-3 border-t border-dotted border-[#ccc]" />
-        <p className="mb-4 text-[13px] text-[#333]">Automated Behavioral Messages are text + email communications sent to your leads when they take an action on your site. When a lead performs the action identified below, we will send them a text message. If they do not have a subscribed phone number, then we will send an email. We will only send one per day and only one of each type every two weeks.</p>
+        <p className="mb-3 text-[13px] leading-6 text-[#333]">Automated Behavioral Messages are text + email communications sent to your leads when they take an action on your site. When a lead performs the action identified below, we will send them a text message. If they do not have a subscribed phone number, then we will send an email.</p>
+        <p className="mb-4 text-[13px] leading-6 text-[#333]">We will only send one behavioral message per day and only one of each type every two weeks, so a lead is not overwhelmed by automated follow-up after they browse, inquire, or return to the site.</p>
         {BEHAVIORS.map((group) => {
           const items = group.items.filter((item) => !query || item.toLowerCase().includes(query));
           if (!items.length) return null;
@@ -1323,28 +1357,48 @@ export function AiView() {
   const chrome = useChrome();
   const { update } = useCinc();
   const query = chrome.leadSearch.trim().toLowerCase();
-  const ask = () => {
-    update((current) => ({ ...current, integrations: { ...current.integrations, "CINC AI": true }, mail: [queuedMail({ kind: "email", to: "agent@example.com", subject: "CINC AI request", body: `Request received for ${CRM_AGENT.name}. Nothing is sent to a live model.` }), ...current.mail] }));
-    chrome.openModal(<ModalFrame title="Get CINC AI" onClose={chrome.closeModal}><p className="text-[13px]">Request received for {CRM_AGENT.name}. A copy is in Sent. This demo does not call a live model.</p><div className="mt-3 text-right"><Btn kind="teal" onClick={chrome.closeModal}>Close</Btn></div></ModalFrame>);
+  const confirmAsk = () => {
+    chrome.openModal(
+      <ModalFrame title="Get CINC AI" onClose={chrome.closeModal}>
+        <p className="text-[13px] text-[#333]">Send a CINC AI demo request for {CRM_AGENT.name}? This demo does not call a live model.</p>
+        <div className="mt-3 flex justify-end gap-2">
+          <Btn onClick={chrome.closeModal}>Cancel</Btn>
+          <Btn kind="teal" onClick={() => {
+            update((current) => ({ ...current, integrations: { ...current.integrations, "CINC AI": true }, mail: [queuedMail({ kind: "email", to: "agent@example.com", subject: "CINC AI request", body: `Request received for ${CRM_AGENT.name}. Nothing is sent to a live model.` }), ...current.mail] }));
+            chrome.openModal(<ModalFrame title="Get CINC AI" onClose={chrome.closeModal}><p className="text-[13px]">Request received for {CRM_AGENT.name}. A copy is in Sent. This demo does not call a live model.</p><div className="mt-3 text-right"><Btn kind="teal" onClick={chrome.closeModal}>Close</Btn></div></ModalFrame>);
+          }}>Send request</Btn>
+        </div>
+      </ModalFrame>,
+    );
   };
   const cards = [
-    ["Behavioral Learning", "Adaptive conversations based on lead behavior captured within CINC CRM. The next message follows what the lead actually did."],
+    ["Behavioral Learning", "Adaptive conversations based on lead behavior captured within CINC CRM."],
     ["Tested & Proven Scripts", "Uses scripts that have already been tried with similar leads."],
     ["Industry Leader", "Built for real estate teams that live in their CRM."],
   ].filter(([title, body]) => !query || `${title} ${body}`.toLowerCase().includes(query));
   return (
-    <div className="bg-white px-8 py-8">
-      <div className="grid gap-6 md:grid-cols-3">
+    <div className="bg-white">
+      <div className="bg-gradient-to-r from-[#16324f] to-[#1c93b5] px-8 py-10 text-white">
+        <p className="text-[12px] font-semibold tracking-[0.2em] uppercase">CINC AI</p>
+        <h1 className="mt-2 text-[32px] font-light">Conversations that follow the lead</h1>
+        <p className="mt-2 max-w-2xl text-[15px] text-white/90">CINC AI reads what a lead does in your CRM and drafts the next text or email from that activity.</p>
+        <button type="button" className="mt-5 bg-white px-4 py-2 text-[14px] font-semibold text-[#1c93b5]" onClick={confirmAsk}>Get CINC AI</button>
+      </div>
+      <div className="grid gap-6 px-8 py-8 md:grid-cols-3">
         {cards.map(([title, body]) => (
-          <article key={title} className="border border-[#e5e5e5] p-4">
+          <article key={title} className="p-2">
+            <span className="mb-2 grid h-10 w-10 place-items-center rounded-full bg-[#e7f4f8] text-[#1c93b5]">
+              <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="5.5" /></svg>
+            </span>
             <h3 className="font-bold text-[#1c93b5]">{title}</h3>
             <p className="mt-2 text-[13px] text-[#555]">{body}</p>
           </article>
         ))}
       </div>
-      <p className="mt-8 max-w-3xl text-[15px] leading-6 text-[#333]">CINC AI follows what a lead does in your CRM and drafts the next text or email from that activity.</p>
-      <p className="mt-3 max-w-3xl text-[15px] leading-6 text-[#333]">Your team reviews the message before it sends, using scripts that have already been tried with similar leads.</p>
-      <button type="button" className="mt-6 bg-[#1c93b5] px-4 py-2 text-[14px] font-semibold text-white" onClick={ask}>Get CINC AI</button>
+      <div className="mx-8 mb-8 max-w-xl space-y-2">
+        <p className="ml-auto w-fit rounded-2xl bg-[#1c93b5] px-3 py-2 text-[13px] text-white">Are you still looking in Kitsilano?</p>
+        <p className="w-fit rounded-2xl bg-[#f1f1f1] px-3 py-2 text-[13px] text-[#333]">Yes, 2 beds if possible.</p>
+      </div>
     </div>
   );
 }
@@ -2744,24 +2798,24 @@ function CalendarAppointmentForm({
   const [isPrivate, setPrivate] = useState(Boolean(existing?.isPrivate));
   const [error, setError] = useState("");
   return (
-    <ModalFrame title={existing ? "Edit Appointment" : `Appointment on ${dayLabel}`} onClose={onClose}>
-      <Field label="Title"><input className={inputCls} value={title} onChange={(event) => setTitle(event.target.value)} /></Field>
-      <Field label="Agent"><input className={inputCls} value={agent} onChange={(event) => setAgent(event.target.value)} /></Field>
-      <Field label="Event type">
-        <select className={inputCls} value={eventType} onChange={(event) => setEventType(event.target.value)}>
-          {["Showing", "Listing appointment", "Meeting", "Call", "Other"].map((item) => <option key={item}>{item}</option>)}
+    <ModalFrame title={existing ? "Edit Appointment" : "Add Appointment"} onClose={onClose} width="max-w-[860px]" tone="charcoal">
+      <p className="sr-only">{dayLabel}</p>
+      <Field label="Send To"><input className={inputCls} value={attendees || title} onChange={(event) => setAttendees(event.target.value)} /></Field>
+      <Field label="Agent">
+        <select className={inputCls} value={agent} onChange={(event) => setAgent(event.target.value)}>
+          {["Casey Archibald", "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((item) => <option key={item}>{item}</option>)}
         </select>
       </Field>
-      <Field label="Location"><input className={inputCls} value={location} onChange={(event) => setLocation(event.target.value)} /></Field>
+      <Field label="Event"><input className={inputCls} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Event Title" /></Field>
+      <Field label="Location"><input className={inputCls} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Event Location" /></Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label="Start"><input className={inputCls} type="date" value={start.slice(0, 10)} onChange={(event) => setStart(event.target.value)} /></Field>
         <Field label="Start time"><input className={inputCls} type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} /></Field>
         <Field label="End"><input className={inputCls} type="date" value={end.slice(0, 10)} onChange={(event) => setEnd(event.target.value)} /></Field>
         <Field label="End time"><input className={inputCls} type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} /></Field>
       </div>
-      <Field label="Attendees"><input className={inputCls} value={attendees} onChange={(event) => setAttendees(event.target.value)} placeholder="Casey Archibald, Kayla Gerak" /></Field>
       <Field label="Message"><textarea className="h-20 w-full border border-[#ccc] p-2 text-[13px]" value={message} onChange={(event) => setMessage(event.target.value)} /></Field>
-      <label className="mb-2 block text-[13px]"><input type="checkbox" checked={isPrivate} onChange={(event) => setPrivate(event.target.checked)} /> Private</label>
+      <label className="mb-2 block text-[13px]"><input type="checkbox" checked={isPrivate} onChange={(event) => setPrivate(event.target.checked)} /> Set as private event</label>
       {error ? <p role="alert" className="mb-2 bg-[#fde7ec] px-2 py-1 text-[12px] text-[#c62828]">{error}</p> : null}
       <div className="flex justify-end gap-2">
         {existing ? <Btn onClick={() => {
@@ -2839,7 +2893,7 @@ export function CalendarView() {
   })), OFFICE_LISTS.calendar, agendaList.query);
   const agendaItems = arrangedAgenda.rows.flatMap((row) => {
     const item = appointments.find((entry) => entry.id === row.key);
-    return item ? [item] : [];
+    return item && apptDay(item.when) === selected ? [item] : [];
   });
   return (
     <div className="grid gap-[11px] bg-[#f5f5f5] p-3 lg:grid-cols-[360px_1fr]">
@@ -2854,30 +2908,25 @@ export function CalendarView() {
             <span>{names[month]} {year}</span>
             <button type="button" onClick={() => setCursor(new Date(year, month + 1, 1))} aria-label="Next month"><IconNext /></button>
           </div>
-          <div className="grid grid-cols-7 text-center text-[13px] text-[#666]">
+          <div className="grid grid-cols-7 text-center text-[14px] text-[#666]">
             {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((label, index) => <span key={`${label}-${index}`}>{label}</span>)}
           </div>
           <div className="grid grid-cols-7 text-center text-[14px]">
             {cells.map((day, index) => (
-              <button key={`mini-${index}`} type="button" className={`h-9 ${day && isoFor(year, month + 1, day) === selected ? "rounded-full bg-[#329bb9] text-white" : ""}`} onClick={() => { if (!day) return; setSelected(isoFor(year, month + 1, day)); setMode("day"); }}>{day || ""}</button>
+              <button key={`mini-${index}`} type="button" className={`h-9 ${day && isoFor(year, month + 1, day) === selected ? "rounded-full bg-[#329bb9] text-white" : ""}`} onClick={() => { if (!day) return; setSelected(isoFor(year, month + 1, day)); }}>{day || ""}</button>
             ))}
           </div>
         </div>
         <details open>
-          <summary className="flex cursor-pointer list-none items-center justify-between bg-[#3a3a3a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">CINC Calendars <Caret className="text-white" /></summary>
-          <div className="m-2 flex items-center gap-2 rounded bg-[#6b5b95] px-2 py-2 text-[13px] text-white">
+          <summary className="flex cursor-pointer list-none items-center justify-between bg-[#3a3a3a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase"><span className="inline-flex items-center gap-1"><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> CINC Calendars</span> <Caret className="text-white" /></summary>
+          <label className="m-2 flex items-center gap-2 rounded bg-[#6b5b95] px-2 py-2 text-[13px] text-white">
+            <input type="checkbox" defaultChecked className="size-3.5" />
             <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 text-[12px] font-semibold text-white">{(office.user?.name || "Casey Archibald").slice(0, 1)}</span>
             <span>
               <span className="block font-semibold">{office.user?.name || "Casey Archibald"}</span>
               <span className="block text-[12px] text-white/90">You</span>
             </span>
-          </div>
-          {["Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => (
-            <div key={name} className="mx-2 mb-2 flex items-center gap-2 rounded border border-[#e5e5e5] bg-white px-2 py-2 text-[13px] text-[#333]">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#6b5b95] text-[12px] font-semibold text-white">{name.slice(0, 1)}</span>
-              <span>{name}</span>
-            </div>
-          ))}
+          </label>
         </details>
         <details open>
           <summary className="flex cursor-pointer list-none items-center justify-between bg-[#3a3a3a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">Event Calendars <Caret className="text-white" /></summary>
@@ -2890,50 +2939,43 @@ export function CalendarView() {
         </details>
       </aside>
       <div className="min-w-0 bg-[#f5f5f5]">
-        <div className="flex h-16 items-center rounded bg-[#4a4a4a] px-4 text-[38px] font-bold text-white shadow-sm">
-          <span>{agendaLabel}</span>
-          <button type="button" className="ml-3 grid h-8 w-8 place-items-center rounded-full bg-[#333] text-[18px]" aria-label="Previous day" onClick={() => {
+        <div className="flex h-16 items-center rounded bg-[#4a4a4a] px-4 text-[28px] font-bold whitespace-nowrap text-white shadow-sm">
+          <span className="inline-flex items-center gap-2">{agendaLabel} <svg width="12" height="10" viewBox="0 0 12 10" aria-hidden><path d="M0 0h12L6 10z" fill="currentColor" /></svg></span>
+          <button type="button" className="ml-3 grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] text-[#333]" aria-label="Previous day" onClick={() => {
             const next = new Date(`${selected}T12:00:00`);
             next.setDate(next.getDate() - 1);
             setSelected(isoFor(next.getFullYear(), next.getMonth() + 1, next.getDate()));
-            setMode("day");
-          }}><IconPrev className="h-4 w-4 text-white" /></button>
-          <button type="button" className="ml-1 grid h-8 w-8 place-items-center rounded-full bg-[#333] text-[18px]" aria-label="Next day" onClick={() => {
+          }}><IconPrev className="h-4 w-4" /></button>
+          <button type="button" className="ml-1 grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] text-[#333]" aria-label="Next day" onClick={() => {
             const next = new Date(`${selected}T12:00:00`);
             next.setDate(next.getDate() + 1);
             setSelected(isoFor(next.getFullYear(), next.getMonth() + 1, next.getDate()));
-            setMode("day");
-          }}><IconNext className="h-4 w-4 text-white" /></button>
+          }}><IconNext className="h-4 w-4" /></button>
           <div className="ml-auto flex items-center gap-1 text-[14px] font-normal">
             {([["agenda", "my agenda"], ["week", "week"], ["month", "month"], ["day", "day"]] as const).map(([item, label]) => (
               <button key={item} type="button" className={`rounded px-2 py-1 ${mode === item ? "bg-[#1c93b5] text-white" : "text-white"}`} onClick={() => setMode(item)}>{label}</button>
             ))}
-            <button type="button" aria-label="Print calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => window.print()}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" /></svg></button>
-            <button type="button" aria-label="Refresh calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => chrome.toast("Calendar refreshed.")}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
+            <button type="button" aria-label="Print calendar" className="grid h-8 w-8 place-items-center bg-white text-[#333]" onClick={() => window.print()}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" /></svg></button>
+            <button type="button" aria-label="Refresh calendar" className="grid h-8 w-8 place-items-center bg-white text-[#333]" onClick={() => chrome.toast("Calendar refreshed.")}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
           </div>
         </div>
         {mode === "agenda" ? (
           <div className="mt-3">
             {pickedAppts.length ? <button type="button" className="mb-2 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, appointments: current.appointments.filter((item) => !pickedAppts.includes(item.id)) })); setPickedAppts([]); chrome.toast("Selected events deleted."); }}>Delete selected</button> : null}
-            <div className="mb-3 border border-[#e5e5e5] bg-white p-3">
-              <p className="mb-2 text-[13px] font-semibold">{agendaLabel}</p>
-              <div className="border border-dotted border-[#b7b7b7] bg-[#f3f3f3] p-3">
-                <button type="button" className="flex h-[92px] w-[92px] flex-col items-center justify-center border border-dotted border-[#b0b0b0] bg-[#e6e6e6] text-[#8a8a8a]" onClick={() => openNew(selected)}>
-                  <span className="text-[40px] leading-none">+</span>
-                  <span className="mt-1 text-[13px]">Event</span>
-                </button>
-              </div>
-            </div>
             <div className="grid gap-2">{agendaItems.map((item) => (
-              <article key={item.id} className="border border-[#e5e5e5] bg-white p-3 text-[13px]">
-                <p className="font-semibold text-[#1c93b5]">{new Date(item.when.replace(" ", "T")).toString() === "Invalid Date" ? item.when : new Date(item.when.replace(" ", "T")).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
-                <p className="font-semibold">{item.title}</p>
-                <p>Attendees: {item.agent || owner}</p>
-                <p>Location: {item.location || "—"}</p>
-                <p>Details: {item.message || item.title}</p>
-                <button type="button" className="text-left text-[#1c93b5]" onClick={() => chrome.openModal(<CalendarAppointmentForm dayLabel={item.title} when={item.when} existing={item} onClose={chrome.closeModal} />)}>Open</button>
+              <article key={item.id} className="grid grid-cols-[140px_1fr_1fr_1.4fr] items-center gap-3 border border-[#e5e5e5] bg-white px-4 py-3 text-[13px]">
+                <p className="font-semibold text-[#1c93b5]">{item.when}</p>
+                <p><span className="block text-[11px] text-[#888]">Attendees</span>{item.agent || owner}</p>
+                <p><span className="block text-[11px] text-[#888]">Location</span>{item.location || "—"}</p>
+                <p><span className="block text-[11px] text-[#888]">Details</span>{item.message || item.title}<button type="button" className="ml-2 text-[#1c93b5]" onClick={() => chrome.openModal(<CalendarAppointmentForm dayLabel={item.title} when={item.when} existing={item} onClose={chrome.closeModal} />)}>Open</button></p>
               </article>
             ))}</div>
+            <div className="mt-3">
+              <button type="button" className="flex h-[92px] w-[92px] flex-col items-center justify-center border border-dotted border-[#b0b0b0] bg-[#e6e6e6] text-[#8a8a8a]" onClick={() => openNew(selected)}>
+                <span className="text-[40px] leading-none">+</span>
+                <span className="mt-1 text-[13px]">Event</span>
+              </button>
+            </div>
           </div>
         ) : mode === "week" ? (
           <div className="overflow-auto border border-[#eee] bg-white">
@@ -3337,16 +3379,21 @@ function OfficePie({ rows, label, legend }: { rows: [string, number][]; label: s
     return acc;
   }, { nodes: [], angle: -Math.PI / 2 });
   return (
-    <div className="flex items-center gap-4">
-      <svg viewBox="0 0 140 140" className="h-44 w-44 shrink-0" aria-label={label}>{slices.nodes}</svg>
-      <ul className="min-w-0 flex-1 space-y-1 text-[12px]">
-        {rows.map((row, index) => (
-          <li key={row[0]} className="flex items-center justify-between gap-2">
-            <span className="flex min-w-0 items-center gap-2"><span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: PIE_COLORS[index % PIE_COLORS.length] }} /><span className="truncate">{legend === "leads" ? `${row[0]} (${row[1]} leads)` : row[0]}</span></span>
-            {legend === "leads" ? null : <span>{row[1]}</span>}
-          </li>
-        ))}
-      </ul>
+    <div>
+      <div className="flex items-center gap-4">
+        <svg viewBox="0 0 140 140" className="h-44 w-44 shrink-0" aria-label={label}>
+          {slices.nodes}
+        </svg>
+        <ul className="min-w-0 flex-1 space-y-1 text-[12px]">
+          {rows.map((row, index) => (
+            <li key={row[0]} className="flex items-center gap-2">
+              <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: PIE_COLORS[index % PIE_COLORS.length] }} />
+              <span className="truncate">{legend === "leads" ? `${row[0]} (${row[1]} leads)` : `${row[0]} ${row[1]}`}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mt-2 text-center text-[12px] text-[#888]">(This Month)</p>
     </div>
   );
 }
@@ -3421,34 +3468,33 @@ export function BrokerLaunchpad() {
   const trendMax = Math.max(1, ...trend.map((item) => item[1]));
   return (
     <div className="bg-[#f4f4f4] p-4">
-      <div className="mb-3 flex flex-wrap items-center gap-3 border-b-2 border-[#d9363e] bg-white px-4 py-3">
-        <p className="text-[14px] text-[#555]">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
-        <span className="ml-auto inline-flex h-8 items-center border border-[#ccc] bg-white px-3 text-[13px]">VIEW: All Agents</span>
-        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setRange(range)}>Refresh</button>
+      <div className="mb-3 flex flex-wrap items-center gap-3 bg-white px-4 py-3">
+        <p className="text-[28px] font-light text-[#333]">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
+        <span className="ml-auto text-[14px] text-[#1c93b5]">VIEW: All Agents</span>
+        <button type="button" className="h-9 bg-[#2e9e5b] px-4 text-[14px] text-white" onClick={() => setRange(range)}>Refresh</button>
       </div>
-      <p className="mb-3 border-t-4 border-t-[#d9363e] bg-white px-4 py-3 text-[14px] text-[#333]">Today your team has {open} reminder{open === 1 ? "" : "s"} due, and {state.appointments.length} task{state.appointments.length === 1 ? "" : "s"} due.</p>
+      <p className="mb-3 border-t-4 border-t-[#d9363e] bg-white px-4 py-3 text-[14px] text-[#333]">Today your team has <a className="text-[#1c93b5]" href={href.tasks}>{open} reminder{open === 1 ? "" : "s"}</a> due, and <a className="text-[#1c93b5]" href={href.calendar}>{state.appointments.length} task{state.appointments.length === 1 ? "" : "s"}</a> due.</p>
       {customOpen ? <p className="mb-3 bg-white px-3 py-2 text-[13px] text-[#555]">Custom range uses the leads currently in the office. Pick another range to close this note.</p> : null}
       <div className="grid gap-3 lg:grid-cols-3">
         <article className="border-t-4 border-t-[#2e9e5b] bg-white p-4">
           <h2 className="mb-3 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 12V8M6 12V5M10 12V7M14 12H1" /></svg>Lead Trends<span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
           <div className="grid grid-cols-2 gap-2 text-center">
-            <div><p className="text-[12px] text-[#666]">Leads Registered Last Month</p><p className="mt-2 text-[36px] leading-none text-[#16324f]">{lastMonthCount}</p></div>
-            <div><p className="text-[12px] text-[#666]">Leads Registered This Month</p><p className="mt-2 text-[36px] leading-none text-[#1c93b5]">{thisMonthCount}</p></div>
+            <div><p className="text-[36px] leading-none text-[#16324f]">{lastMonthCount}</p><p className="mt-2 text-[12px] text-[#666]">Leads Registered Last Month</p></div>
+            <div><p className="text-[36px] leading-none text-[#16324f]">{thisMonthCount}</p><p className="mt-2 text-[12px] text-[#666]">Leads Registered This Month</p></div>
           </div>
         </article>
         <article className="border-t-4 border-t-[#2e9e5b] bg-white p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M8 2v6l4 2" /></svg>Top 10 Lead Cities <span className="text-[12px] font-normal text-[#888]">(This Month)</span><span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
+          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M8 2v6l4 2" /></svg>Top 10 Lead Cities<span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
           <OfficePie rows={top} label="Top 10 lead cities" />
         </article>
         <article className="border-t-4 border-t-[#2e9e5b] bg-white p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="6" cy="6" r="3" /><circle cx="11" cy="10" r="3" /></svg>Top 10 Lead Sources <span className="text-[12px] font-normal text-[#888]">(This Month)</span><span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
+          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="6" cy="6" r="3" /><circle cx="11" cy="10" r="3" /></svg>Top 10 Lead Sources<span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
           <OfficePie rows={topSources} label="Top 10 lead sources" />
         </article>
       </div>
-      <div className="mt-3 bg-white">
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#e5e5e5] px-3 py-2 text-[13px]">
+      <div className="mt-3 flex flex-wrap items-end gap-2">
           {(["Pipeline", "Activity", "CINC Extras"] as const).map((label) => (
-            <button key={label} type="button" className={`inline-flex items-center gap-1 px-3 py-2 ${board === label ? "border-b-2 border-[#1c93b5] font-semibold text-[#1c93b5]" : "text-[#666]"}`} onClick={() => setBoard(label)}>
+            <button key={label} type="button" className={`inline-flex min-w-[160px] items-center justify-center gap-2 px-4 py-3 text-[15px] ${board === label ? "border-t-4 border-t-[#1c93b5] bg-white font-semibold text-[#16324f]" : "bg-[#ececec] text-[#666]"}`} onClick={() => setBoard(label)}>
               {label === "Pipeline" ? (
                 <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M3 12a5 5 0 1 1 10 0" /><path d="M8 12 11 7" /><circle cx="8" cy="12" r="1" fill="currentColor" /></svg>
               ) : label === "Activity" ? (
@@ -3459,17 +3505,20 @@ export function BrokerLaunchpad() {
               {label}
             </button>
           ))}
-          <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setCalcOpen((value) => !value)}>How are these numbers calculated?</button>
+        </div>
+      <div className="bg-white">
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+          <button type="button" className="inline-flex items-center gap-1 text-[12px] text-[#333] underline" onClick={() => setCalcOpen((value) => !value)}><span className="grid h-4 w-4 place-items-center rounded-full border border-[#888] text-[10px]">i</span>How are these numbers calculated?</button>
           <span className="ml-auto flex flex-wrap gap-1">
             {["Yesterday", "Last 7 Days", "Last 30 Days", "Year to Date", "Custom Range"].map((label) => (
-              <button key={label} type="button" className={`h-7 px-2 text-[12px] ${range === label ? "bg-[#1c93b5] text-white" : "bg-[#f4f4f4] text-[#333]"}`} onClick={() => { setRange(label); setCustomOpen(label === "Custom Range"); }}>{label}</button>
+              <button key={label} type="button" className={`h-7 px-2 text-[12px] ${range === label ? "font-semibold text-[#16324f]" : "text-[#333]"}`} onClick={() => { setRange(label); setCustomOpen(label === "Custom Range"); }}>{label}</button>
             ))}
           </span>
         </div>
         <div className="p-3">
           <div className="grid grid-cols-2 divide-x divide-[#e5e5e5] border border-[#e5e5e5] bg-white sm:grid-cols-3 lg:grid-cols-6">
             {statusBoxes.map(([label, value]) => (
-              <div key={label} className="p-4"><p className="text-[12px] text-[#666]">{label}</p><p className="text-[28px] leading-none text-[#1c93b5]">{value}</p></div>
+              <div key={label} className="p-4 text-center"><p className="text-[28px] leading-none text-[#16324f]">{value}</p><p className="mt-2 text-[12px] text-[#666]">{label}</p></div>
             ))}
           </div>
         </div>
@@ -3477,17 +3526,28 @@ export function BrokerLaunchpad() {
         {board === "Activity" ? <p className="px-4 pb-4 text-[13px] text-[#555]">{state.calls.length} calls logged. {open} reminders still open.</p> : null}
         {board === "CINC Extras" ? <p className="px-4 pb-4 text-[13px] text-[#555]">Saved searches and listing alerts stay on each lead. This office does not buy extra CINC lead products from this screen.</p> : null}
       </div>
-      <h2 className="mt-3 bg-white px-3 pt-3 text-[15px] font-semibold">New Leads for Top 10 Agents</h2>
-      <p className="bg-white px-3 text-[12px] text-[#888]">{range}</p>
-      <table className="w-full bg-white text-left text-[13px]">
-        <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Agent</th><th>Total Leads</th><th>New Leads</th><th>Appt Set</th><th>Showing</th><th>Under Contract</th><th>Sold</th></tr></thead>
-        <tbody>
+      <div className="mt-3 grid gap-3 bg-white p-3 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <h2 className="px-1 pt-1 text-[15px] font-semibold">New Leads for Top 10 Agents</h2>
+          <table className="mt-2 w-full text-left text-[13px]">
+            <thead className="text-[12px]"><tr>{["Agent", "Total Leads", "New Leads", "Appt Set", "Showing", "Under Contract", "Sold"].map((label) => <th key={label} className="px-2 py-2 font-semibold">{label}</th>)}</tr></thead>
+            <tbody>
+              {agentTable.map((row) => (
+                <tr key={row.name} className="border-t border-[#eee]"><td className="px-2 py-2"><span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#2e9e5b]" />{row.name}</td><td>{row.total}</td><td>{row.fresh}</td><td>{row.appt}</td><td>{row.showing}</td><td>{row.contract}</td><td>{row.sold}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="px-1 py-2 text-[12px] text-[#666]">Nov 30th to Dec 29th · Showing 1 - {agentTable.length} of {agentTable.length} Agents <a className="text-[#1c93b5]" href={href.agents}>View All</a></p>
+        </div>
+        <div className="flex items-end gap-2 px-2 pb-6">
           {agentTable.map((row) => (
-            <tr key={row.name} className="border-t border-[#eee]"><td className="px-3 py-2"><span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#2e9e5b]" />{row.name}</td><td>{row.total}</td><td>{row.fresh}</td><td>{row.appt}</td><td>{row.showing}</td><td>{row.contract}</td><td>{row.sold}</td></tr>
+            <div key={row.name} className="flex flex-1 flex-col items-center gap-1">
+              <span className="w-full bg-[#1c93b5]" style={{ height: `${Math.max(8, row.total * 12)}px` }} />
+              <span className="w-full truncate text-center text-[10px] text-[#666]">{row.name.split(" ")[0]}</span>
+            </div>
           ))}
-        </tbody>
-      </table>
-      <p className="bg-white px-3 py-2 text-[12px] text-[#666]">Showing {agentTable.length} of {agentRows.length} · <a className="text-[#1c93b5]" href={href.agents}>View All</a></p>
+        </div>
+      </div>
     </div>
   );
 }

@@ -439,6 +439,18 @@ export function PageEditor({ page }: { page: string }) {
   const [sectionName, setSectionName] = useState("");
   const [addingArea, setAddingArea] = useState(false);
   const [areaName, setAreaName] = useState("");
+  const [addingSection, setAddingSection] = useState(false);
+  useEffect(() => {
+    if (!addingArea && !addingSection && !metaOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setAddingArea(false);
+      setAddingSection(false);
+      setMetaOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [addingArea, addingSection, metaOpen]);
   useEffect(() => {
     void fetch("/api/listings?featured=1").then(async (response) => {
       const data = (await response.json().catch(() => null)) as { properties?: { id: string; address: string; price: number; beds: number; baths: number; image: string; mlsNumber?: string; propertyType?: string }[] } | null;
@@ -484,17 +496,14 @@ export function PageEditor({ page }: { page: string }) {
   }
   return (
     <div className="p-4 text-[13px]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[18px] font-semibold">{title}</h1>
-          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a> <button type="button" className="ml-2 inline-flex items-center gap-1 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}><span className="grid h-3.5 w-3.5 place-items-center rounded-full border border-[#1c93b5] text-[10px] leading-none">?</span> Custom Meta Values</button></p>
+          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a></p>
+          <p className="mt-1 text-[13px]"><button type="button" className="inline-flex items-center gap-1 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}>Custom Meta Values <span className="grid h-3.5 w-3.5 place-items-center rounded-full border border-[#1c93b5] text-[10px] leading-none">?</span></button></p>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => {
-            const name = sectionName.trim() || "New section";
-            setSections((current) => [...current, { id: `sec-${Date.now()}`, name, show: true, body: "", agents: [] }]);
-            setSectionName("");
-          }}>Add Section</button>
+          <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setAddingSection(true)}>Add Section</button>
           <Btn kind="blue" onClick={savePage}>Save Page</Btn>
         </div>
       </div>
@@ -506,28 +515,19 @@ export function PageEditor({ page }: { page: string }) {
       ) : null}
       <div className="mt-4 space-y-3">
         {sections.map((section) => (
-          <section key={section.id} className="border border-[#e5e5e5] bg-white p-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[14px] font-semibold">{section.name}</h2>
-              <span className="flex items-center gap-2 text-[#666]">
+          <section key={section.id} className="bg-white p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[22px] font-light text-[#1c93b5]">{section.name}</h2>
+              <span className="flex items-center gap-3 text-[#666]">
                 <button type="button" aria-label="Drag section" className="cursor-grab">
                   <svg className="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden><circle cx="5" cy="4" r="1.2" /><circle cx="11" cy="4" r="1.2" /><circle cx="5" cy="8" r="1.2" /><circle cx="11" cy="8" r="1.2" /><circle cx="5" cy="12" r="1.2" /><circle cx="11" cy="12" r="1.2" /></svg>
                 </button>
                 <button type="button" aria-label="Section settings" onClick={() => { const name = window.prompt("Section name", section.name); if (name) setSections((current) => current.map((item) => item.id === section.id ? { ...item, name } : item)); }}>
                   <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><circle cx="8" cy="8" r="2.2" /><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" /></svg>
                 </button>
-                <button type="button" aria-label="Copy section" onClick={() => setSections((current) => {
-                  const index = current.findIndex((item) => item.id === section.id);
-                  const copy = { ...section, id: `sec-${Date.now()}`, name: `${section.name} copy` };
-                  const next = [...current];
-                  next.splice(index + 1, 0, copy);
-                  return next;
-                })}>
-                  <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><rect x="5" y="5" width="8" height="8" /><path d="M3 11V3h8" /></svg>
-                </button>
+                <label className="inline-flex items-center gap-1 text-[13px]"><input type="checkbox" checked={section.show} onChange={(event) => setSections((current) => current.map((item) => item.id === section.id ? { ...item, show: event.target.checked } : item))} /> Show Section</label>
               </span>
             </div>
-            <label className="mt-2 block"><input type="checkbox" checked={section.show} onChange={(event) => setSections((current) => current.map((item) => item.id === section.id ? { ...item, show: event.target.checked } : item))} /> Show Section</label>
             {section.name === "Featured Listings" ? (
               <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {liveCards.map((card) => (
@@ -553,29 +553,47 @@ export function PageEditor({ page }: { page: string }) {
             {section.name === "Neighborhood Guides" ? (
               <div className="mt-2">
                 <ul className="list-disc pl-5 text-[13px]">{section.body.split(",").map((item) => item.trim()).filter(Boolean).map((item) => <li key={item}>{item}</li>)}</ul>
+                <button type="button" className="mt-2 grid h-20 w-28 place-items-center border border-dashed border-[#c8c8c8] text-[13px] text-[#1c93b5]" onClick={() => setAddingArea(true)}>Add Neighborhood</button>
                 {addingArea ? (
-                  <div className="mt-2 flex gap-2">
-                    <input className="h-8 flex-1 border border-[#ccc] px-2" value={areaName} onChange={(event) => setAreaName(event.target.value)} />
-                    <button type="button" className="bg-[#1c93b5] px-3 text-white" onClick={() => {
-                      const name = areaName.trim();
-                      if (!name) return;
-                      setSections((current) => current.map((item) => item.id === section.id ? { ...item, body: [...item.body.split(",").map((part) => part.trim()).filter(Boolean), name].join(", ") } : item));
-                      setAreaName("");
-                      setAddingArea(false);
-                    }}>Add</button>
+                  <div className="fixed inset-0 z-[80] grid place-items-center bg-black/30">
+                    <div role="dialog" aria-label="Select a Neighborhood" className="w-[420px] bg-white p-4 shadow-lg">
+                      <h2 className="text-[16px] font-semibold">Select a Neighborhood</h2>
+                      <input className="mt-3 h-8 w-full border border-[#ccc] px-2" value={areaName} onChange={(event) => setAreaName(event.target.value)} placeholder="Neighborhood" />
+                      <div className="mt-3 flex justify-end gap-2">
+                        <button type="button" onClick={() => { setAddingArea(false); setAreaName(""); }}>Cancel</button>
+                        <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => {
+                          const name = areaName.trim();
+                          if (!name) return;
+                          setSections((current) => current.map((item) => item.id === section.id ? { ...item, body: [...item.body.split(",").map((part) => part.trim()).filter(Boolean), name].join(", ") } : item));
+                          setAreaName("");
+                          setAddingArea(false);
+                        }}>Add</button>
+                      </div>
+                    </div>
                   </div>
-                ) : (
-                  <button type="button" className="mt-2 grid h-16 w-full place-items-center border border-dashed border-[#c8c8c8] text-[13px] text-[#1c93b5]" onClick={() => setAddingArea(true)}>Add Neighborhood</button>
-                )}
+                ) : null}
               </div>
             ) : null}
           </section>
         ))}
       </div>
-      <div className="mt-4 flex gap-2">
-        <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setSections((current) => [...current, { id: `sec-${Date.now()}`, name: "New section", show: true, body: "", agents: [] }])}>Add Section</button>
-        <Btn kind="blue" onClick={savePage}>Save Page</Btn>
-      </div>
+      {addingSection ? (
+        <div className="fixed inset-0 z-[80] grid place-items-center bg-black/30">
+          <div role="dialog" aria-label="Add New Section" className="w-[420px] bg-white p-4 shadow-lg">
+            <h2 className="text-[16px] font-semibold">Add New Section</h2>
+            <input className="mt-3 h-8 w-full border border-[#ccc] px-2" value={sectionName} onChange={(event) => setSectionName(event.target.value)} placeholder="Section name" />
+            <div className="mt-3 flex justify-end gap-2">
+              <button type="button" onClick={() => { setAddingSection(false); setSectionName(""); }}>Cancel</button>
+              <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => {
+                const name = sectionName.trim() || "New section";
+                setSections((current) => [...current, { id: `sec-${Date.now()}`, name, show: true, body: "", agents: [] }]);
+                setSectionName("");
+                setAddingSection(false);
+              }}>Add</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>
   );

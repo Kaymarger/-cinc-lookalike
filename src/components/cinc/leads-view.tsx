@@ -89,7 +89,6 @@ const CUSTOM_FILTERS = [
   "REW",
   "Step 5",
   "Step 6",
-  "POND",
 ];
 
 const FILTER_CHECKS = [
@@ -422,11 +421,11 @@ function LeadSources() {
 
 function LeadConsent({ onClose, onYes }: { onClose: () => void; onYes: () => void }) {
   return (
-    <ModalFrame title="Lead Consent Confirmation" onClose={onClose}>
-      <p className="text-[14px] text-[#333]">Has this person agreed to be contacted by the office?</p>
-      <div className="mt-4 flex justify-end gap-2">
-        <Btn onClick={onClose}>No</Btn>
-        <Btn kind="teal" onClick={onYes}>Yes</Btn>
+    <ModalFrame title="Lead Consent Confirmation" onClose={onClose} width="max-w-[640px]">
+      <p className="text-[14px] leading-6 text-[#333]">Manual leads must have provided consent to be contacted by the office. The agent must retain a record of that consent before this lead is added.</p>
+      <div className="mt-5 flex justify-end gap-2">
+        <button type="button" className="h-9 min-w-[88px] bg-[#333] px-4 text-[13px] text-white" onClick={onClose}>No</button>
+        <button type="button" className="h-9 min-w-[88px] bg-[#1c93b5] px-4 text-[13px] text-white" onClick={onYes}>Yes</button>
       </div>
     </ModalFrame>
   );
@@ -979,7 +978,7 @@ export function LeadsView({
     else if (action === "Untrash Selected Leads") untrash(selected.length ? selected : state.trashed);
   }
 
-  const rowPad = view === "Compact" ? "[&>td]:py-1" : view === "Roomy" ? "[&>td]:py-6" : "[&>td]:py-[22px]";
+  const rowPad = view === "Compact" ? "[&>td]:py-1" : view === "Roomy" ? "[&>td]:py-4" : "[&>td]:py-2";
 
   if (mode === "import") {
     return <LeadImport onClose={() => { go(href.leads); }} />;
@@ -1044,7 +1043,7 @@ export function LeadsView({
         {(
           <>
             <button type="button" className="h-[22px] rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px] text-[#999] disabled:opacity-50" disabled={!dirty} onClick={clearFilters}>Clear All</button>
-            <button type="button" title="Refresh" className="grid h-[22px] w-[22px] place-items-center bg-[#1c93b5] text-[12px] text-white" onClick={() => { setPage(0); chrome.toast("Lead list refreshed."); }}><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
+            <button type="button" title="Refresh" className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#1c93b5] text-[12px] text-white" onClick={() => { setPage(0); chrome.toast("Lead list refreshed."); }}><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M13.2 8A5.2 5.2 0 1 1 11.6 4.3" /><path d="M13.2 2.6v3.2H10" /></svg></button>
             <Menu
               label={<span className="inline-flex h-[22px] w-[150px] items-center justify-between rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">CINC Filter: {cincFilter} <Caret /></span>}
               footer="Clear"
@@ -1055,27 +1054,26 @@ export function LeadsView({
               label={<span className="inline-flex h-[22px] w-[170px] items-center justify-between rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">Custom Filter: {customFilter} <Caret /></span>}
               footer="Clear"
               onFooter={() => { setCustomFilter("None"); setCustomQuery(""); setPage(0); }}
-              items={[...CUSTOM_FILTERS, ...state.customFilters].filter((option) => option.toLowerCase().includes(customQuery.toLowerCase())).map((label) => ({
+              items={[...CUSTOM_FILTERS, ...state.customFilters.filter((name) => !/^QA\b|POND$/i.test(name))].filter((option) => option.toLowerCase().includes(customQuery.toLowerCase())).map((label) => ({
                 label,
                 onClick: () => applySavedFilter(label),
               }))}
             />
-            <button type="button" title="Save filter" className="grid h-[22px] w-[22px] place-items-center rounded-[2px] border border-[#ccc] bg-white text-[#888]" onClick={() => chrome.openModal(
-              <NamePrompt title="Save filter" label="Filter name" onClose={chrome.closeModal} onSave={(name) => { saveLeadView(name); chrome.closeModal(); chrome.toast("Filter saved."); }} />
+            <button type="button" title="Save custom filters" disabled={!dirty} className="grid h-[22px] w-[22px] place-items-center rounded-[2px] border border-[#ccc] bg-white text-[#888] disabled:opacity-40" onClick={() => chrome.openModal(
+              <NamePrompt title="Save custom filters" label="Filter name" onClose={chrome.closeModal} onSave={(name) => { saveLeadView(name); chrome.closeModal(); chrome.toast("Filter saved."); }} />
             )}>
               <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h8l3 3v9H3V2zm2 1v4h6V3H5zm1 7h4v3H6v-3z" /></svg>
             </button>
-            <button type="button" title="Column config" className="grid h-[22px] w-[22px] place-items-center rounded-[2px] border border-[#ccc] bg-white" onClick={() => setDrawer(true)}>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 4h12M2 8h12M2 12h12" /><circle cx="5" cy="4" r="1.2" fill="white" /><circle cx="10" cy="8" r="1.2" fill="white" /><circle cx="7" cy="12" r="1.2" fill="white" /></svg>
+            <button type="button" title="Filters" className="grid h-[22px] w-[22px] place-items-center rounded-[2px] border border-[#ccc] bg-white" onClick={() => setDrawer(true)}>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 3h12l-4.5 5.2V13l-3 1.5V8.2z" /></svg>
             </button>
-            <button type="button" title={showTrash ? "Show active leads" : "Show trashed leads"} className="ml-auto grid h-[22px] w-[22px] place-items-center rounded-[2px] border border-[#ccc] bg-white text-[#1c93b5]" onClick={() => { setShowTrash((value) => !value); setPage(0); }}>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M3 4h10M6 4V2h4v2M4 6h8v8H4z" /></svg>
-            </button>
-            <button type="button" title="Print" className="grid h-[22px] w-[22px] place-items-center rounded-[2px] border border-[#ccc] bg-white" onClick={() => window.print()}>
+            <button type="button" title="Print" className="ml-auto grid h-[22px] w-[22px] place-items-center rounded-[2px] border border-[#ccc] bg-white" onClick={() => window.print()}>
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M4 6V2h8v4M4 11H3a1 1 0 0 1-1-1V7h12v3a1 1 0 0 1-1 1h-1M4 10h8v4H4z" /></svg>
             </button>
             <Menu
               header="View Style"
+              header2="View Type"
+              splitAt={3}
               label={<span className="inline-flex h-[22px] items-center gap-1 rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">VIEW: {view} <Caret /></span>}
               items={[
                 ...(["Roomy", "Default", "Compact"] as const).map((label) => ({ label: `${view === label ? "●" : "○"} ${label}`, onClick: () => setView(label) })),
@@ -1087,12 +1085,12 @@ export function LeadsView({
               label={<span className="inline-flex h-[22px] items-center gap-1 rounded-[2px] border border-[#ccc] bg-white px-2 text-[12px]">{pageSize} <Caret /></span>}
               items={[5, 10, 25, 50, 100].map((size) => ({ label: String(size), onClick: () => { setPageSize(size); setPage(0); } }))}
             />
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-            <span className="text-[12px] font-bold">
-              {filtered.length ? `${safePage * pageSize + 1} - ${Math.min(filtered.length, (safePage + 1) * pageSize)} of ${filtered.length}` : "0 of 0"}
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
+            <span className="text-[13px] font-bold">
+              {filtered.length ? `${(safePage * pageSize + 1).toLocaleString("en-US")} - ${Math.min(filtered.length, (safePage + 1) * pageSize).toLocaleString("en-US")} of ${filtered.length.toLocaleString("en-US")}` : "0 of 0"}
             </span>
-            <button type="button" aria-label="Previous page" className="inline-flex h-10 w-10 items-center justify-center disabled:opacity-30 md:h-auto md:w-auto md:px-1" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}><IconPrev /></button>
-            <button type="button" aria-label="Next page" className="inline-flex h-10 w-10 items-center justify-center text-[#1c93b5] disabled:opacity-30 md:h-auto md:w-auto md:px-1" disabled={safePage >= pages - 1} onClick={() => setPage((value) => value + 1)}><IconNext /></button>
+            <button type="button" aria-label="Previous page" className="inline-flex h-7 w-7 items-center justify-center border border-[#ccc] bg-white disabled:opacity-30" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}><IconPrev /></button>
+            <button type="button" aria-label="Next page" className="inline-flex h-7 w-7 items-center justify-center border border-[#ccc] bg-white text-[#1c93b5] disabled:opacity-30" disabled={safePage >= pages - 1} onClick={() => setPage((value) => value + 1)}><IconNext /></button>
             </span>
           </>
         )}
@@ -1129,19 +1127,19 @@ export function LeadsView({
               {!slice.length ? <p className="bg-white px-4 py-10 text-center text-[13px] text-[#888]">No leads match these filters.</p> : null}
             </div>
             <table className="hidden w-full min-w-[1280px] border-collapse bg-white text-left text-[14px] md:table">
-              <thead className="sticky top-0 z-10 bg-white text-center text-[11px] font-normal tracking-wide text-[#888] uppercase">
-                <tr className="grid min-h-[48px]" style={{ gridTemplateColumns: `36px minmax(260px, 1.7fr) repeat(${Math.max(leadColumns.length - 1, 1)}, minmax(90px, 1fr))` }}>
-                  <th className="border-r border-b border-[#e5e5e5]" />
+              <thead className="sticky top-0 z-10 bg-white text-center text-[11px] font-bold tracking-wide text-[#3d5160] uppercase">
+                <tr className="grid min-h-[40px]" style={{ gridTemplateColumns: `36px minmax(260px, 1.7fr) repeat(${Math.max(leadColumns.length - 1, 1)}, minmax(90px, 1fr))` }}>
+                  <th className="border-b border-[#e5e5e5]" />
                   {leadColumns.map((col) => (
-                    <th key={col} className={`border-r border-b border-[#e5e5e5] px-1 text-left text-[10px] leading-tight ${col === "Name/Info" ? "min-w-[180px]" : ""}`}>
-                      {col === "+" ? <span>+</span> : <button type="button" className="uppercase" onClick={() => { if (sortKey === col && sortMode === "value") setSortDir((dir) => (dir === 1 ? -1 : 1)); else { setSortKey(col); setSortMode("value"); setSortDir(1); } }}>{col}{sortKey === col && sortMode === "value" ? (sortDir === 1 ? " ↑" : " ↓") : ""}</button>}
+                    <th key={col} className={`border-b border-[#e5e5e5] px-1 text-left text-[11px] font-bold leading-tight text-[#3d5160] ${col === "Name/Info" ? "min-w-[180px]" : ""}`}>
+                      {col === "+" ? <span>+</span> : <button type="button" className="font-bold uppercase" onClick={() => { if (sortKey === col && sortMode === "value") setSortDir((dir) => (dir === 1 ? -1 : 1)); else { setSortKey(col); setSortMode("value"); setSortDir(1); } }}>{col}{sortKey === col && sortMode === "value" ? (sortDir === 1 ? " ↑" : " ↓") : ""}</button>}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {slice.map((row, index) => (
-                  <tr key={row.id} className={`group grid border-b border-[#e5e5e5] align-top hover:bg-[#d5eaf2] [&>td]:border-r [&>td]:border-[#d5d5d5] ${view === "Compact" ? "min-h-[52px]" : view === "Roomy" ? "min-h-[148px]" : "min-h-[96px]"} ${index % 2 ? "bg-[#f7f7f7]" : "bg-white"} ${rowPad}`} style={{ gridTemplateColumns: `36px minmax(260px, 1.7fr) repeat(${Math.max(leadColumns.length - 1, 1)}, minmax(90px, 1fr))` }}>
+                  <tr key={row.id} className={`group grid border-b border-[#e5e5e5] align-top hover:bg-[#f3f3f3] ${view === "Compact" ? "min-h-[48px]" : view === "Roomy" ? "min-h-[120px]" : "min-h-[78px]"} ${index % 2 ? "bg-[#f7f7f7]" : "bg-white"} ${rowPad}`} style={{ gridTemplateColumns: `36px minmax(260px, 1.7fr) repeat(${Math.max(leadColumns.length - 1, 1)}, minmax(90px, 1fr))` }}>
                     <td className="px-2" style={{ order: 0 }}>
                       <input className={checkCls} type="checkbox" checked={selected.includes(row.id)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, row.id] : current.filter((id) => id !== row.id))} />
                     </td>
@@ -1156,7 +1154,7 @@ export function LeadsView({
                           label={<span className="ml-1 text-[10px] text-[#888]"><svg className="h-2.5 w-2.5" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></span>}
                           items={[
                             { label: "Call Lead", onClick: () => void callLead(row) },
-                            { label: "Text Lead", onClick: () => composer.text(row.phone, (value) => sendLead("sms", row, value)) },
+                            { label: "Text Lead", onClick: () => composer.text(row.phone, (value) => sendLead("sms", row, value), row.name, !row.phoneValid) },
                           ]}
                         />
                       </div>
@@ -1193,7 +1191,7 @@ export function LeadsView({
                     </td> : null}
                     {leadColumns.includes("Pipeline") ? <td className="px-2" style={{ order: leadColumns.indexOf("Pipeline") + 1 }}>
                       <Menu
-                        label={<span title={row.pipeline} className={`inline-flex max-w-[140px] items-center gap-1 truncate rounded border bg-white px-1.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${pipeColor(row.pipeline)}`}>{row.pipeline === "Attempted Contact" || row.pipeline === "Contacted" ? "✔ " : ""}{row.pipeline === "Attempted Contact" ? "Attempted" : row.pipeline}</span>}
+                        label={<span title={row.pipeline} className={`inline-flex max-w-[120px] items-center truncate rounded px-1 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${pipeColor(row.pipeline)}`}>{row.pipeline === "Attempted Contact" ? "ATTEMPTED" : row.pipeline}</span>}
                         items={PIPELINES.map((stage) => ({ label: stage, onClick: () => setPipeline(row.id, stage) }))}
                       />
                       <div className="mt-1">
@@ -1202,7 +1200,7 @@ export function LeadsView({
                           items={[
                             { label: "+ Add Note", onClick: () => chrome.openModal(<NoteModal onClose={chrome.closeModal} onSave={(body, _pinned, noteKind) => { log(row, "note", "Note added", body, noteKind); chrome.closeModal(); }} />) },
                             { label: "+ New Reminder", onClick: () => chrome.openModal(<ReminderModal leadId={row.id} onClose={chrome.closeModal} />) },
-                            { label: "→ Send Text", onClick: () => composer.text(row.phone, (value) => sendLead("sms", row, value)) },
+                            { label: "→ Send Text", onClick: () => composer.text(row.phone, (value) => sendLead("sms", row, value), row.name, !row.phoneValid) },
                             { label: "→ Send Email", onClick: () => composer.email(row.email, (sent, value) => sent ? sendLead("email", row, value) : (log(row, "email", "Draft", value.body), true)) },
                             { label: "Trash this Lead", danger: true, onClick: () => trash([row.id]) },
                             { label: "Merge lead", onClick: () => chrome.openModal(
@@ -1221,26 +1219,34 @@ export function LeadsView({
                         />
                       </div>
                     </td> : null}
-                    {leadColumns.includes("Registered") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Registered") + 1 }}>{tidyTime(row.registered)}<br />{row.source}</td> : null}
+                    {leadColumns.includes("Registered") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Registered") + 1 }}><span className="font-bold">{tidyTime(row.registered)}</span><br />{row.source}</td> : null}
                     {leadColumns.includes("Price/City") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Price/City") + 1 }}>{listPrice(row.price)}<br /><span className="inline-flex items-center gap-1" title="City"><MiniIcon kind="home" />{row.city && row.city !== "—" && row.city !== "-" ? row.city : "n/a"}</span></td> : null}
                     {leadColumns.includes("Timeframe") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Timeframe") + 1 }}>{row.timeframe}</td> : null}
-                    {leadColumns.includes("Last Login") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Last Login") + 1 }}>{row.logins === 0 ? "-" : <>{tidyTime(row.lastLogin)}<br />{row.logins} Total</>}</td> : null}
+                    {leadColumns.includes("Last Login") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Last Login") + 1 }}>{row.logins === 0 ? "-" : <><span className="font-bold">{tidyTime(row.lastLogin)}</span><br />{row.logins} Total</>}</td> : null}
                     {leadColumns.includes("Last Touch") ? <td className="px-2 text-[12px] leading-5" style={{ order: leadColumns.indexOf("Last Touch") + 1 }}>
-                      <span className="inline-flex items-center gap-1 text-[#2e9e5b]" title="Phone"><MiniIcon kind="phone" /></span> <span className="inline-flex items-center gap-1 text-[#1c93b5]" title="Text"><MiniIcon kind="text" /></span> <span className="inline-flex items-center gap-1 text-[#e39b2b]" title="Email"><MiniIcon kind="mail" /></span> {row.lastTouch === "—" || row.lastTouch === "-" ? "-" : tidyTime(row.lastTouch)}<br />
-                      <span className="text-[#888]">{row.touchCount || 0}</span>
+                      <span className="font-bold">{row.lastTouch === "—" || row.lastTouch === "-" ? "-" : tidyTime(row.lastTouch)}</span>
+                      <span className="mt-0.5 flex flex-col gap-0.5">
+                        <span className="inline-flex items-center gap-1 text-[#2e9e5b]" title="Phone"><MiniIcon kind="phone" />{row.touchCount || 0}</span>
+                        <span className="inline-flex items-center gap-1 text-[#1c93b5]" title="Text"><MiniIcon kind="text" />{row.touchCount || 0}</span>
+                        <span className="inline-flex items-center gap-1 text-[#e39b2b]" title="Email"><MiniIcon kind="mail" />{row.touchCount || 0}</span>
+                      </span>
                     </td> : null}
                     {leadColumns.includes("Next Reminder") ? <td className={`px-2 text-[12px] ${row.overdue ? "text-[#d9363e]" : ""}`} style={{ order: leadColumns.indexOf("Next Reminder") + 1 }}>
                       <button type="button" className="text-left text-[#1c93b5] underline" onClick={() => openReminder(row)}>{row.nextReminder}</button>
                     </td> : null}
                     {leadColumns.includes("Activity") ? <td className="px-2 text-[12px] leading-5" style={{ order: leadColumns.indexOf("Activity") + 1 }}>
-                      <span className="inline-flex items-center gap-1 text-[#2e9e5b]" title="Views"><MiniIcon kind="eye" />{row.views} Views</span> <span className="inline-flex items-center gap-1 text-[#e39b2b]" title="Saved"><MiniIcon kind="search" />{row.saved} Saved</span><br />
-                      <span className="inline-flex items-center gap-1 text-[#d9363e]" title="Favourites"><MiniIcon kind="heart" />{row.fav} Fav</span> <span className="inline-flex items-center gap-1 text-[#1c93b5]" title="Inquiries"><MiniIcon kind="mail" />{row.inq} Inq</span>
+                      <span className="flex flex-col gap-0.5">
+                        <span className="inline-flex items-center gap-1 text-[#2e9e5b]" title="Views"><MiniIcon kind="eye" />{row.views}</span>
+                        <span className="inline-flex items-center gap-1 text-[#e39b2b]" title="Saved"><MiniIcon kind="search" />{row.saved}</span>
+                        <span className="inline-flex items-center gap-1 text-[#d9363e]" title="Favourites"><MiniIcon kind="heart" />{row.fav}</span>
+                        <span className="inline-flex items-center gap-1 text-[#1c93b5]" title="Inquiries"><MiniIcon kind="mail" />{row.inq}</span>
+                      </span>
                     </td> : null}
                     {leadColumns.includes("Assigned To") ? <td className="px-2 text-[13px] leading-6" style={{ order: leadColumns.indexOf("Assigned To") + 1 }}>
                       {(["agent", "partner", "listing"] as const).map((slot) => (
                         <div key={slot} className="block">
                         <Menu
-                          label={<span className="inline-flex items-center gap-1 text-[#329bb9] uppercase">{row.assigned[slot]} <Caret /></span>}
+                          label={<span className={`inline-flex items-center gap-1 text-[12px] text-[#329bb9] ${slot === "agent" ? "font-bold" : ""}`}>{row.assigned[slot]} <Caret /></span>}
                           items={(slot === "agent" ? assignChoices.agents : slot === "partner" ? assignChoices.partners : assignChoices.listing).map((name) => ({
                             label: name,
                             onClick: () => saveAssign(row.id, { ...row.assigned, [slot]: name }),
@@ -1418,7 +1424,7 @@ function LeadDetail({
     ["Dialer", "▦", () => { if (!office.canDial) { chrome.toast("Your permissions do not include the dialer."); return; } chrome.openModal(
       <DialerPanel title="Dialer" name={row.name} phone={row.phone} onClose={chrome.closeModal} onLog={(outcome, notes) => { onLog(row, "call", `Dialer: ${outcome}`, notes || outcome); chrome.closeModal(); chrome.toast(`${outcome} logged.`); }} />,
     ); }],
-    ["Text", "💬", () => composer.text(row.phone, (value) => sendLead("sms", value))],
+    ["Text", "💬", () => composer.text(row.phone, (value) => sendLead("sms", value), row.name, !row.phoneValid)],
     ["Email", "✉", () => composer.email(row.email, (sent, value) => { if (!sent) { onLog(row, "email", "Draft", value.body); chrome.toast("Draft saved."); return true; } return sendLead("email", value); })],
     ["Etta", "✦", () => chrome.openModal(
       <ModalFrame title="Etta" onClose={chrome.closeModal}>
@@ -1497,7 +1503,7 @@ function LeadDetail({
                 label={<span className="ml-1 text-[12px] text-[#888]"><Caret /></span>}
                 items={[
                   { label: "Call Lead", onClick: () => { void fetch("/api/office/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ channel: "voice", to: row.phone, body: `Call ${row.name}` }) }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; if (!response.ok) { chrome.toast(data?.message || "Calling is not connected."); return; } onLog(row, "call", "Call placed", `Twilio is calling ${row.phone}.`); chrome.toast(`Twilio is calling ${row.phone}.`); }); } },
-                  { label: "Text Lead", onClick: () => composer.text(row.phone, (value) => sendLead("sms", value)) },
+                  { label: "Text Lead", onClick: () => composer.text(row.phone, (value) => sendLead("sms", value), row.name, !row.phoneValid) },
                   { label: "Copy number", onClick: () => { navigator.clipboard?.writeText(row.phone); chrome.toast("Phone copied."); } },
                 ]}
               />
@@ -2127,18 +2133,28 @@ function FilterDrawer(props: {
 }) {
   const list = (props.showAll ? FILTER_ALL : FILTER_CHECKS).filter((item) => item.toLowerCase().includes(props.filterQuery.toLowerCase()));
   const toggle = (item: string) => props.setChecks(props.checks.includes(item) ? props.checks.filter((check) => check !== item) : [...props.checks, item]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") props.onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [props]);
   return (
     <div className="fixed inset-0 z-50 bg-black/20" onMouseDown={props.onClose}>
-      <aside className="absolute top-0 right-0 flex h-full w-[235px] flex-col bg-white shadow-xl" onMouseDown={(event) => event.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-[#eee] px-3 py-3">
-          <h2 className="text-[14px] font-semibold">Lead Criteria</h2>
-          <button type="button" className="border border-[#ccc] px-2 py-0.5 text-[12px]" onClick={props.onClose}>Hide ›</button>
+      <aside className="absolute top-0 right-0 flex h-full w-[352px] flex-col bg-white shadow-xl" onMouseDown={(event) => event.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-[#eee] px-4 py-3">
+          <h2 className="text-[16px] font-semibold">Lead Criteria</h2>
+          <button type="button" className="inline-flex items-center gap-1 text-[13px] text-[#555]" onClick={props.onClose}>Hide <span aria-hidden>›</span></button>
         </div>
-        <div className="min-h-0 flex-1 overflow-auto px-3 py-2 text-[12px]">
-          <p className="font-semibold">Filters</p>
-          {props.showAll ? <input className={`${inputCls} my-2`} placeholder="Search filters..." value={props.filterQuery} onChange={(event) => props.setFilterQuery(event.target.value)} /> : null}
+        <div className="min-h-0 flex-1 overflow-auto px-4 py-3 text-[13px]">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="font-semibold">Filters</p>
+            {props.showAll ? <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => props.setShowAll(false)}>Collapse</button> : null}
+          </div>
+          {props.showAll ? <input className={`${inputCls} mb-2`} placeholder="Search filters…" value={props.filterQuery} onChange={(event) => props.setFilterQuery(event.target.value)} /> : null}
           {list.map((item) => (
-            <label key={item} className="flex items-center gap-2 py-0.5">
+            <label key={item} className="flex items-center gap-2 py-1.5 text-[13px]">
               <input type="checkbox" checked={props.checks.includes(item)} onChange={() => toggle(item)} />
               {item}
             </label>
@@ -2154,16 +2170,25 @@ function FilterDrawer(props: {
             <option>Any</option>
             {PIPELINES.map((stage) => <option key={stage}>{stage}</option>)}
           </select>
-          <p className="mt-3 font-semibold">Labels</p>
-          <input className={`${inputCls} mt-1`} placeholder="Include Any With These Labels" value={props.includeLabels} onChange={(event) => props.setInclude(event.target.value.toUpperCase().slice(0, 1))} />
-          <input className={`${inputCls} mt-1`} placeholder="Exclude Any With These Labels" value={props.excludeLabels} onChange={(event) => props.setExclude(event.target.value.toUpperCase().slice(0, 1))} />
-          <input className={`${inputCls} mt-1`} placeholder="Must Have Each of These Labels" value={props.mustLabels} onChange={(event) => props.setMust(event.target.value.toUpperCase())} />
+          <p className="mt-4 font-semibold">Include Any With These Labels</p>
+          <input className={`${inputCls} mt-1`} placeholder="Select labels" value={props.includeLabels} onChange={(event) => props.setInclude(event.target.value.toUpperCase().slice(0, 1))} />
+          <p className="mt-3 font-semibold">Exclude Any With These Labels</p>
+          <input className={`${inputCls} mt-1`} placeholder="Select labels" value={props.excludeLabels} onChange={(event) => props.setExclude(event.target.value.toUpperCase().slice(0, 1))} />
+          <p className="mt-3 font-semibold">Must Have Each of These Labels</p>
+          <input className={`${inputCls} mt-1`} placeholder="Select labels" value={props.mustLabels} onChange={(event) => props.setMust(event.target.value.toUpperCase())} />
+          <a href={`${"/dashboard/spa"}#leads/labels`} className="mt-3 inline-block text-[#1c93b5]">Manage Labels</a>
         </div>
         <div className="border-t border-[#eee] p-3">
-          <button type="button" className="mb-2 h-8 w-full bg-[#1c93b5] text-[13px] text-white" onClick={props.onClose}>Show {props.count} Results</button>
+          <button type="button" className="mb-2 h-9 w-full bg-[#1c93b5] text-[13px] text-white" onClick={props.onClose}>Show {props.count} Results</button>
           <div className="flex gap-2">
-            <Btn disabled={!props.dirty} onClick={props.onSave}>Save</Btn>
-            <Btn onClick={props.onClear}>Clear All</Btn>
+            <button type="button" disabled={!props.dirty} className="inline-flex h-8 flex-1 items-center justify-center gap-1 bg-[#ececec] text-[13px] text-[#444] disabled:opacity-50" onClick={props.onSave}>
+              <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d="M3 2h8l3 3v9H3V2zm2 1v4h6V3H5zm1 7h4v3H6v-3z" /></svg>
+              Save
+            </button>
+            <button type="button" className="inline-flex h-8 flex-1 items-center justify-center gap-1 bg-[#ececec] text-[13px] text-[#444]" onClick={props.onClear}>
+              <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M4 4l8 8M12 4l-8 8" /></svg>
+              Clear All
+            </button>
           </div>
         </div>
       </aside>
@@ -2419,6 +2444,15 @@ function SkySlopeModal({ leadName, onClose, onOpen }: { leadName: string; onClos
   );
 }
 
+function upcomingQuarter() {
+  const now = new Date();
+  const minutes = now.getMinutes();
+  const add = minutes % 15 === 0 ? 15 : 15 - (minutes % 15);
+  now.setMinutes(minutes + add, 0, 0);
+  const hour = now.getHours();
+  return { time: `${hour % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")}`, meridiem: hour >= 12 ? "PM" : "AM" };
+}
+
 function ReminderModal({ leadId, onClose, reminderId, initialTitle = "Call", initialDue = "" }: { leadId: string; onClose: () => void; reminderId?: string; initialTitle?: string; initialDue?: string }) {
   const { update } = useCinc();
   const chrome = useChrome();
@@ -2426,46 +2460,51 @@ function ReminderModal({ leadId, onClose, reminderId, initialTitle = "Call", ini
   const { leads } = useLeads();
   const lead = leads.find((item) => item.id === leadId);
   const parsed = initialTitle.match(/^(Call|Email|Other): (.*?)(?: — (.*))? \(([^,]+), ([^)]+)\)$/);
+  const quarter = upcomingQuarter();
   const [kind, setKind] = useState(parsed?.[1] || "Call");
   const [name, setName] = useState(parsed?.[2] || (reminderId ? "" : initialTitle || "Call"));
   const [details, setDetails] = useState(parsed?.[3] || "");
   const dueParts = initialDue.match(/^(\d{4}-\d{2}-\d{2})(?: (\d{1,2}:\d{2}) (AM|PM)| Anytime)?/);
   const [date, setDate] = useState(dueParts?.[1] || new Date().toISOString().slice(0, 10));
-  const [time, setTime] = useState(dueParts?.[2] || "12:00");
-  const [meridiem, setMeridiem] = useState(dueParts?.[3] || "AM");
+  const [time, setTime] = useState(dueParts?.[2] || quarter.time);
+  const [meridiem, setMeridiem] = useState(dueParts?.[3] || quarter.meridiem);
   const [anytime, setAnytime] = useState(initialDue.includes("Anytime"));
   const [notify, setNotify] = useState(parsed?.[4] || office.user?.name || "QA Audit");
   const [timing, setTiming] = useState(parsed?.[5] || "On Time");
   const [error, setError] = useState("");
+  const leadName = lead?.name || CRM_LEADS.find((item) => item.id === leadId)?.name || "This lead";
   return (
-    <ModalFrame title={reminderId ? "Edit Reminder" : "Add Reminder"} onClose={onClose}>
-      <Field label="Lead"><input className={inputCls} value={lead?.name || CRM_LEADS.find((item) => item.id === leadId)?.name || "This lead"} readOnly /></Field>
-      <div className="mb-2 text-[13px]">
-        {["Call", "Email", "Other"].map((item) => <label key={item} className="mr-3"><input type="radio" checked={kind === item} onChange={() => { setKind(item); if (!reminderId) setName(item); }} /> {item}</label>)}
+    <ModalFrame title={reminderId ? "Edit Reminder" : "Add Reminder"} onClose={onClose} width="max-w-[900px]">
+      <div className="grid grid-cols-[160px_1fr] items-center gap-x-3 gap-y-3 text-[13px]">
+        <span className="text-right text-[#555]">Lead</span>
+        <span>{leadName}</span>
+        <span className="text-right text-[#555]">Type</span>
+        <div>
+          {["Call", "Email", "Other"].map((item) => <label key={item} className="mr-3"><input type="radio" checked={kind === item} onChange={() => { setKind(item); if (!reminderId) setName(item); }} /> {item}</label>)}
+        </div>
+        <span className="text-right text-[#555]">Name</span>
+        <input className={inputCls} value={name} onChange={(event) => setName(event.target.value)} />
+        <span className="self-start pt-1 text-right text-[#555]">Details</span>
+        <textarea className="h-20 w-full border border-[#ccc] p-2 text-[13px]" placeholder="Enter a detailed description of the reminder..." value={details} onChange={(event) => setDetails(event.target.value)} />
+        <span className="text-right text-[#555]">Date</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <input className="h-[26px] w-[150px] rounded-[2px] border border-[#ccc] bg-white px-2 text-[13px]" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          <select className="h-[26px] w-[90px] rounded-[2px] border border-[#ccc] bg-white px-2 text-[13px]" disabled={anytime} value={time} onChange={(event) => setTime(event.target.value)}>{clockTimes().map((item) => <option key={item}>{item}</option>)}</select>
+          <select className="h-[26px] w-[70px] rounded-[2px] border border-[#ccc] bg-white px-2 text-[13px]" disabled={anytime} value={meridiem} onChange={(event) => setMeridiem(event.target.value)}><option>AM</option><option>PM</option></select>
+          <label className="inline-flex items-center gap-1 whitespace-nowrap"><input type="checkbox" checked={anytime} onChange={(event) => setAnytime(event.target.checked)} /> Anytime</label>
+        </div>
+        <span className="text-right text-[#555]">Notify</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <select className="h-[26px] w-[220px] rounded-[2px] border border-[#ccc] bg-white px-2 text-[13px]" value={notify} onChange={(event) => setNotify(event.target.value)}>{OFFICE_ROSTER.map((item) => <option key={item}>{item}</option>)}</select>
+          <select className="h-[26px] w-[180px] rounded-[2px] border border-[#ccc] bg-white px-2 text-[13px]" value={timing} onChange={(event) => setTiming(event.target.value)}>{REMINDER_TIMING.map((item) => <option key={item}>{item}</option>)}</select>
+        </div>
       </div>
-      <Field label="Name"><input className={inputCls} value={name} onChange={(event) => setName(event.target.value)} /></Field>
-      <Field label="Details"><textarea className="h-20 w-full border border-[#ccc] p-2 text-[13px]" placeholder="Enter a detailed description of the reminder..." value={details} onChange={(event) => setDetails(event.target.value)} /></Field>
-      <Field label="Date"><input className={inputCls} type="date" value={date} onChange={(event) => setDate(event.target.value)} /></Field>
-      <div className="mb-2 flex items-center gap-2 text-[13px]">
-        <select className={inputCls} disabled={anytime} value={time} onChange={(event) => setTime(event.target.value)}>{clockTimes().map((item) => <option key={item}>{item}</option>)}</select>
-        <select className={inputCls} disabled={anytime} value={meridiem} onChange={(event) => setMeridiem(event.target.value)}><option>AM</option><option>PM</option></select>
-        <label><input type="checkbox" checked={anytime} onChange={(event) => setAnytime(event.target.checked)} /> Anytime</label>
-      </div>
-      <Field label="Notify">
-        <select className={inputCls} value={notify} onChange={(event) => setNotify(event.target.value)}>{OFFICE_ROSTER.map((item) => <option key={item}>{item}</option>)}</select>
-      </Field>
-      <Field label="Reminder timing">
-        <select className={inputCls} value={timing} onChange={(event) => setTiming(event.target.value)}>{REMINDER_TIMING.map((item) => <option key={item}>{item}</option>)}</select>
-      </Field>
-      {error ? <p role="alert" className="mb-2 bg-[#fde7ec] px-2 py-1 text-[12px] text-[#c62828]">{error}</p> : null}
-      <div className="flex justify-end gap-2">
+      {error ? <p role="alert" className="mt-2 bg-[#fde7ec] px-2 py-1 text-[12px] text-[#c62828]">{error}</p> : null}
+      <div className="mt-4 flex justify-end gap-2">
         {reminderId ? <Btn onClick={() => {
           chrome.openModal(<ModalFrame title="Delete this reminder?" onClose={chrome.closeModal}><p className="text-[13px]">This reminder will be removed.</p><div className="mt-3 flex justify-end gap-2"><Btn onClick={chrome.closeModal}>Cancel</Btn><Btn kind="teal" onClick={() => { update((current) => ({ ...current, reminders: current.reminders.filter((item) => item.id !== reminderId) })); chrome.toast("Reminder deleted."); chrome.closeModal(); onClose(); }}>Delete</Btn></div></ModalFrame>);
-          return;
-          chrome.toast("Reminder deleted.");
-          onClose();
         }}>Delete</Btn> : null}
-        <Btn onClick={onClose}>Cancel</Btn>
+        <button type="button" className="h-9 min-w-[88px] bg-[#333] px-4 text-[13px] text-white" onClick={onClose}>Cancel</button>
         <Btn kind="teal" onClick={() => {
           if (!name.trim()) { setError("Enter a reminder name."); return; }
           if (!date) { setError("Choose a date."); return; }
@@ -2473,7 +2512,6 @@ function ReminderModal({ leadId, onClose, reminderId, initialTitle = "Call", ini
           const dueLabel = Number.isNaN(dueDate.getTime()) ? date : dueDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
           const due = anytime ? dueLabel : `${dueLabel} at ${time} ${meridiem}`;
           const title = name.trim().replace(/^(?:Call|Email|Other):\s+/, "");
-          const leadName = lead?.name || CRM_LEADS.find((item) => item.id === leadId)?.name || "";
           update((current) => ({
             ...current,
             reminders: reminderId
@@ -2491,46 +2529,61 @@ function ReminderModal({ leadId, onClose, reminderId, initialTitle = "Call", ini
 function ApptModal({ leadId, request, appointment, onClose }: { leadId: string; request?: boolean; appointment?: { id: string; title: string; when: string; agent?: string; eventType?: string; location?: string; end?: string; message?: string; isPrivate?: boolean }; onClose: () => void }) {
   const { update } = useCinc();
   const chrome = useChrome();
+  const { leads } = useLeads();
+  const lead = leads.find((item) => item.id === leadId);
+  const today = new Date().toISOString().slice(0, 10);
+  const assigned = "Casey Archibald";
   const [title, setTitle] = useState(appointment?.title || "");
-  const [agent, setAgent] = useState(appointment?.agent || "Casey Archibald");
-  const [eventType, setEventType] = useState(appointment?.eventType || "Showing");
+  const [agent, setAgent] = useState(appointment?.agent || assigned);
   const [location, setLocation] = useState(appointment?.location || "");
-  const [startDate, setStartDate] = useState("");
-  const [startTime, setStartTime] = useState("10:00");
-  const [endDate, setEndDate] = useState("");
-  const [endTime, setEndTime] = useState("11:00");
+  const [startDate, setStartDate] = useState(appointment?.when?.slice(0, 10) || today);
+  const [startTime, setStartTime] = useState("12:00");
+  const [startMeridiem, setStartMeridiem] = useState("PM");
+  const [endDate, setEndDate] = useState(appointment?.end?.slice(0, 10) || today);
+  const [endTime, setEndTime] = useState("1:00");
+  const [endMeridiem, setEndMeridiem] = useState("PM");
   const [message, setMessage] = useState(appointment?.message || "");
   const [isPrivate, setPrivate] = useState(Boolean(appointment?.isPrivate));
   const [error, setError] = useState("");
   return (
-    <ModalFrame title={appointment ? "Edit Appointment" : request ? "Add Appointment Request" : "Add Appointment"} onClose={onClose}>
-      <Field label="Title"><input className={inputCls} value={title} onChange={(event) => setTitle(event.target.value)} /></Field>
-      <Field label="Agent">
-        <select className={inputCls} value={agent} onChange={(event) => setAgent(event.target.value)}>{OFFICE_ROSTER.map((item) => <option key={item}>{item}</option>)}</select>
-      </Field>
-      <Field label="Event type">
-        <select className={inputCls} value={eventType} onChange={(event) => setEventType(event.target.value)}>
-          {["Showing", "Listing appointment", "Meeting", "Call", "Other"].map((item) => <option key={item}>{item}</option>)}
-        </select>
-      </Field>
-      <Field label="Location"><input className={inputCls} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Address or office" /></Field>
-      <div className="grid grid-cols-2 gap-2">
-        <Field label="Start date"><input className={inputCls} type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} /></Field>
-        <Field label="Start time"><select className={inputCls} value={startTime} onChange={(event) => setStartTime(event.target.value)}>{clockTimes().map((item) => <option key={item}>{item}</option>)}</select></Field>
-        <Field label="End date"><input className={inputCls} type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} /></Field>
-        <Field label="End time"><select className={inputCls} value={endTime} onChange={(event) => setEndTime(event.target.value)}>{clockTimes().map((item) => <option key={item}>{item}</option>)}</select></Field>
+    <ModalFrame title={appointment ? "Edit Appointment" : request ? "Add Appointment Request" : "Add Appointment"} onClose={onClose} width="max-w-[860px]" tone="charcoal">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-2 text-[13px]">
+          <label className="block">Send To<input className={`${inputCls} mt-1`} value={lead?.name || ""} readOnly /></label>
+          <label className="block">Agent
+            <select className={`${inputCls} mt-1`} value={agent} onChange={(event) => setAgent(event.target.value)}>{OFFICE_ROSTER.map((item) => <option key={item}>{item}</option>)}</select>
+          </label>
+          <label className="block">Event<input className={`${inputCls} mt-1`} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Event Title" /></label>
+          <label className="block">Location<input className={`${inputCls} mt-1`} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Event Location" /></label>
+          <div>
+            <p>Start</p>
+            <div className="mt-1 flex items-center gap-1">
+              <input className={inputCls} type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+              <select className={inputCls} value={startTime} onChange={(event) => setStartTime(event.target.value)}>{clockTimes().map((item) => <option key={item}>{item}</option>)}</select>
+              <select className={inputCls} value={startMeridiem} onChange={(event) => setStartMeridiem(event.target.value)}><option>AM</option><option>PM</option></select>
+            </div>
+          </div>
+          <div>
+            <p>End</p>
+            <div className="mt-1 flex items-center gap-1">
+              <input className={inputCls} type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+              <select className={inputCls} value={endTime} onChange={(event) => setEndTime(event.target.value)}>{clockTimes().map((item) => <option key={item}>{item}</option>)}</select>
+              <select className={inputCls} value={endMeridiem} onChange={(event) => setEndMeridiem(event.target.value)}><option>AM</option><option>PM</option></select>
+            </div>
+          </div>
+          <label className="block"><input type="checkbox" checked={isPrivate} onChange={(event) => setPrivate(event.target.checked)} /> Set as private event</label>
+        </div>
+        <label className="block text-[13px]">Message<textarea className="mt-1 h-[280px] w-full border border-[#ccc] p-2 text-[13px]" value={message} onChange={(event) => setMessage(event.target.value)} /></label>
       </div>
-      <Field label="Message"><textarea className="h-20 w-full border border-[#ccc] p-2 text-[13px]" value={message} onChange={(event) => setMessage(event.target.value)} /></Field>
-      <label className="mb-2 block text-[13px]"><input type="checkbox" checked={isPrivate} onChange={(event) => setPrivate(event.target.checked)} /> Private</label>
-      {error ? <p role="alert" className="mb-2 bg-[#fde7ec] px-2 py-1 text-[12px] text-[#c62828]">{error}</p> : null}
-      <div className="flex justify-end gap-2">
-        <Btn onClick={onClose}>Cancel</Btn>
-        <Btn kind="teal" onClick={() => {
-          if (!title.trim()) { setError("Enter a title."); return; }
+      {error ? <p role="alert" className="mt-2 bg-[#fde7ec] px-2 py-1 text-[12px] text-[#c62828]">{error}</p> : null}
+      <div className="mt-4 flex justify-end gap-2">
+        <button type="button" className="h-9 min-w-[88px] bg-[#8a8a8a] px-4 text-[13px] font-semibold tracking-wide text-white" onClick={onClose}>CANCEL</button>
+        <button type="button" className="h-9 min-w-[88px] bg-[#1c93b5] px-4 text-[13px] font-semibold tracking-wide text-white" onClick={() => {
+          if (!title.trim()) { setError("Enter an event title."); return; }
           if (!startDate || !endDate) { setError("Choose a start and end date."); return; }
-          const when = `${startDate} ${startTime}`;
-          const end = `${endDate} ${endTime}`;
-          const next = { title: title.trim(), when, end, agent, eventType, location, message, isPrivate, leadId, request };
+          const when = `${startDate} ${startTime} ${startMeridiem}`;
+          const end = `${endDate} ${endTime} ${endMeridiem}`;
+          const next = { title: title.trim(), when, end, agent, eventType: "Showing", location, message, isPrivate, leadId, request };
           update((current) => ({
             ...current,
             appointments: appointment
@@ -2539,7 +2592,7 @@ function ApptModal({ leadId, request, appointment, onClose }: { leadId: string; 
           }));
           chrome.toast(appointment ? "Appointment updated." : "Appointment saved.");
           onClose();
-        }}>Save</Btn>
+        }}>SAVE</button>
       </div>
     </ModalFrame>
   );

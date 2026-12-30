@@ -12,7 +12,7 @@ export const href = {
   dialerHistory: `${SPA}#leads/dialer-history`,
   lead: (id: string, tab = "activity") => `${SPA}#leads/details/${encodeURIComponent(id)}/${tab === "plips" ? "autotracks" : tab === "plans" ? "reminders" : tab}`,
   leadSearch: (id: string, searchId?: string) => `${SPA}#leads/details/${encodeURIComponent(id)}/search${searchId ? `/${encodeURIComponent(searchId)}` : ""}`,
-  dealsPurchases: `${SPA}/deals#/dashboard`,
+  dealsPurchases: `${SPA}/deals`,
   dealsListings: `${SPA}/deals#/dashboard/listings`,
   deal: (id: string) => `${SPA}/deals#/dashboard/deal/${encodeURIComponent(id)}`,
   inbox: `${SPA}#inbox`,
@@ -260,8 +260,9 @@ export function titleOf(route: CincRoute): string {
       return "Communication";
     case "autotracks":
     case "behavioral":
-    case "ai":
       return "Automations";
+    case "ai":
+      return "CINC AI";
     case "properties":
       if (route.sub === "text") return "Text Responder";
       if (route.sub === "open") return "Open Houses";
@@ -285,7 +286,7 @@ export function titleOf(route: CincRoute): string {
       if (route.tab === "fields") return "Custom Fields";
       return "Settings";
     case "users":
-      return route.mode === "routing" ? "Lead Routing" : "Agents";
+      return "Agents";
     case "plans":
       return "Plans";
     case "dialer":
@@ -339,6 +340,13 @@ export function titleMenu(route: CincRoute): { label: string; href: string }[] {
     case "settings":
     case "users":
       return [];
+    case "calendar":
+      return [
+        { label: "My Agenda", href: `${href.calendar}` },
+        { label: "Week", href: `${href.calendar}` },
+        { label: "Month", href: `${href.calendar}` },
+        { label: "Day", href: `${href.calendar}` },
+      ];
     case "properties":
       return [
         { label: "Properties", href: href.properties },
