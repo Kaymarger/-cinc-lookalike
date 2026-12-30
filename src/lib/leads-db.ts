@@ -676,6 +676,23 @@ export async function assignCapturedLead(
   return rows[0] ? rowToStoredLead(rows[0]) : null;
 }
 
+export async function setCapturedLeadTrashed(id: string, trashed: boolean): Promise<boolean> {
+  const sql = await ready();
+  if (!sql || !id) return false;
+  const rows = trashed
+    ? await sql<{ id: string }[]>`
+        UPDATE captured_leads SET status = 'trashed', updated_at = now()
+        WHERE id = ${id}
+        RETURNING id
+      `
+    : await sql<{ id: string }[]>`
+        UPDATE captured_leads SET status = CASE WHEN status = 'trashed' THEN 'new' ELSE status END, updated_at = now()
+        WHERE id = ${id}
+        RETURNING id
+      `;
+  return rows.length > 0;
+}
+
 export async function deleteCapturedLead(id: string): Promise<boolean> {
   const sql = await ready();
   if (!sql) return false;
