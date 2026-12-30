@@ -44,7 +44,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/dashboard/landing") ||
     pathname.startsWith("/dashboard/settings") ||
     pathname.startsWith("/dashboard/pages") ||
-    pathname.startsWith("/account/ai-seo");
+    pathname.startsWith("/dashboard/reports");
 
   if (isAgent) {
     return <div className="flex min-h-full flex-1 flex-col">{children}</div>;

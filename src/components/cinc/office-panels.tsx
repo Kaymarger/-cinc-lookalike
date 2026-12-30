@@ -32,7 +32,7 @@ export function AiSeoPanel() {
   const [title, setTitle] = useState("Greater Vancouver Area Home Search");
   const [description, setDescription] = useState("Search homes for sale across Greater Vancouver.");
   const [llms, setLlms] = useState(DEFAULT_LLMS);
-  const [schemas, setSchemas] = useState<string[]>([DEFAULT_JSONLD]);
+  const [schemas, setSchemas] = useState<string[]>([]);
   const [note, setNote] = useState("");
   useEffect(() => {
     void loadOfficePrefs().then((prefs) => {
@@ -42,7 +42,7 @@ export function AiSeoPanel() {
       if (row.title) setTitle(row.title);
       if (row.description) setDescription(row.description);
       if (typeof row.llms === "string") setLlms(row.llms);
-      if (Array.isArray(row.schemas) && row.schemas.length) setSchemas(row.schemas);
+      if (Array.isArray(row.schemas)) setSchemas(row.schemas);
     });
   }, []);
   function persist(message: string, patch?: { title?: string; description?: string; llms?: string; schemas?: string[] }) {
@@ -53,36 +53,23 @@ export function AiSeoPanel() {
     });
   }
   return (
-    <div className="space-y-4 text-[13px]">
+    <div className="mx-auto max-w-3xl space-y-4 px-4 py-8 text-[13px]">
       <div className="border border-[#ddd] bg-white p-4">
-        <h1 className="text-[18px] font-semibold">AI & SEO Settings</h1>
-        <p className="mt-2 text-[#555]">Manage AI discoverability and SEO settings for your consumer site.</p>
-        <label className="mt-4 block">Site title
-          <input className={`${inputCls} mt-1`} value={title} onChange={(event) => setTitle(event.target.value)} />
-        </label>
-        <label className="mt-3 block">Meta description
-          <textarea className="mt-1 h-24 w-full border border-[#ccc] p-2" value={description} onChange={(event) => setDescription(event.target.value)} />
-        </label>
-        <div className="mt-3 text-right">
-          <Btn kind="blue" onClick={() => persist("AI & SEO settings updated.")}>Update</Btn>
-        </div>
+        <h1 className="text-[22px] font-semibold">AI & SEO Settings</h1>
+        <p className="mt-2 text-[#555]">Manage how AI tools and search engines discover the public website. These settings do not change the office dashboard.</p>
       </div>
       <section className="border border-[#d7e8c8] bg-[#f4fbe9] p-4">
         <h2 className="font-semibold text-[#243238]">Start from your site&apos;s data</h2>
         <p className="mt-1 text-[#555]">Generate draft AI and SEO copy from the public site title, featured listings, and office contact details.</p>
         <button type="button" className="mt-3 bg-[#1c93b5] px-3 py-1.5 text-white" onClick={() => {
-          const nextTitle = "Greater Vancouver Area Home Search";
-          const nextDescription = "Search homes for sale across Greater Vancouver with Casey Archibald of Archibald Real Estate Group.";
           const nextLlms = DEFAULT_LLMS;
-          setTitle(nextTitle);
-          setDescription(nextDescription);
           setLlms(nextLlms);
-          persist("Drafts generated from site data.", { title: nextTitle, description: nextDescription, llms: nextLlms });
+          persist("Drafts generated from site data.", { llms: nextLlms });
         }}>Generate drafts</button>
       </section>
       <section className="border border-[#ddd] bg-white p-4">
         <h2 className="font-semibold">llms.txt</h2>
-        <p className="mt-1 text-[#555]">This file helps AI tools understand the public site.</p>
+        <p className="mt-1 text-[#555]">llms.txt is a plain-text file that helps large language models understand the public site, its pages, and the office contact details. See the <a className="text-[#1c93b5] underline" href="https://llmstxt.org" target="_blank" rel="noreferrer">llms.txt specification</a> for the recommended format.</p>
         <textarea className="mt-2 h-40 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={llms} onChange={(event) => setLlms(event.target.value)} aria-label="llms.txt editor" />
         <div className="mt-2 flex justify-end gap-2">
           <Btn onClick={() => { setLlms(""); persist("llms.txt cleared.", { llms: "" }); }}>Clear</Btn>
@@ -94,17 +81,20 @@ export function AiSeoPanel() {
           <h2 className="font-semibold">JSON-LD Structured Data</h2>
           <Btn kind="teal" onClick={() => setSchemas((current) => [...current, DEFAULT_JSONLD])}>Add JSON-LD</Btn>
         </div>
-        <div className="mt-3 space-y-3">
-          {schemas.map((schema, index) => (
-            <div key={`schema-${index}`}>
-              <textarea className="h-32 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={schema} onChange={(event) => setSchemas((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} aria-label={`JSON-LD block ${index + 1}`} />
-              <button type="button" className="mt-1 text-[12px] text-[#d9363e]" onClick={() => setSchemas((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
+        <p className="mt-1 text-[#555]">JSON-LD describes the brokerage, listings, and office details for search engines. Follow the <a className="text-[#1c93b5] underline" href="https://schema.org/RealEstateAgent" target="_blank" rel="noreferrer">Schema.org RealEstateAgent</a> specification when you add an object.</p>
+        {schemas.length ? (
+          <div className="mt-3 space-y-3">
+            {schemas.map((schema, index) => (
+              <div key={`schema-${index}`}>
+                <textarea className="h-32 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={schema} onChange={(event) => setSchemas((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} aria-label={`JSON-LD block ${index + 1}`} />
+                <button type="button" className="mt-1 text-[12px] text-[#d9363e]" onClick={() => setSchemas((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
+              </div>
+            ))}
+            <div className="text-right">
+              <Btn kind="blue" onClick={() => persist("JSON-LD saved.")}>Save</Btn>
             </div>
-          ))}
-        </div>
-        <div className="mt-3 text-right">
-          <Btn kind="blue" onClick={() => persist("JSON-LD saved.")}>Save</Btn>
-        </div>
+          </div>
+        ) : <p className="mt-3 text-[#666]">No JSON-LD objects added yet.</p>}
       </section>
       {note ? <p className="text-[#1c93b5]">{note}</p> : null}
     </div>
@@ -202,19 +192,37 @@ export function SearchSettingsPanel() {
   const set = (key: keyof SearchDefaults, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const origin = "https://vancouverpropertysearch.ca";
   const save = (message: string) => { void saveOfficePrefs({ searchSettings: form }).then((error) => setNote(error || message)); };
+  const sortOptions = [
+    ["None", "None"],
+    ["Highest Price (highestprice)", "Highest Price"],
+    ["Lowest Price (lowestprice)", "Lowest Price"],
+    ["Latest Listings (latest)", "Latest Listings"],
+    ["Baths (baths)", "Baths"],
+    ["Beds (beds)", "Beds"],
+    ["Year Built (yearbuilt)", "Year Built"],
+  ] as const;
   return (
-    <div className="space-y-4">
+    <div className="max-w-[760px] space-y-4">
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-bold">Search Widget</h2>
-          <Btn kind="blue" onClick={() => save("Search widget saved.")}>Update</Btn>
-        </div>
+        <h2 className="mb-2 font-bold">Search Widget</h2>
         <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide an interactive search widget for your users:</p>
-        <textarea readOnly className="h-20 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/search" title="Search homes" style="width:100%;height:640px;border:0"></iframe>`} />
-        <h2 className="mt-4 mb-2 font-bold">Home Value Widget</h2>
+        <textarea readOnly className="h-20 w-full border border-[#ccc] bg-[#f3f3f3] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/search" title="Search homes" style="width:100%;height:640px;border:0"></iframe>`} />
+        <div className="mt-3 w-[280px] border border-[#ddd] bg-white p-2">
+          <p className="mb-1 text-[11px] text-[#888]">Search widget preview</p>
+          <div className="flex h-8 items-center border border-[#ccc] px-2 text-[12px] text-[#888]">City, address, or MLS</div>
+        </div>
+      </section>
+      <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
+        <h2 className="mb-2 font-bold">Home Value Widget</h2>
         <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide a home valuation for your users:</p>
-        <textarea readOnly className="h-20 w-full border border-[#ccc] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/seller/homeestimate/homevaluation" title="Home value" style="width:100%;height:720px;border:0"></iframe>`} />
-        <h2 className="mt-4 mb-3 font-bold">Default Settings</h2>
+        <textarea readOnly className="h-20 w-full border border-[#ccc] bg-[#f3f3f3] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/seller/homeestimate/homevaluation" title="Home value" style="width:100%;height:720px;border:0"></iframe>`} />
+        <div className="mt-3 w-[280px] border border-[#ddd] bg-white p-2">
+          <p className="mb-1 text-[11px] text-[#888]">Home value preview</p>
+          <div className="flex h-8 items-center border border-[#ccc] px-2 text-[12px] text-[#888]">Enter your address</div>
+        </div>
+      </section>
+      <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
+        <h2 className="mb-3 font-bold">Default Settings</h2>
         {([
           ["Keyword", "keyword"],
           ["City", "city"],
@@ -224,28 +232,29 @@ export function SearchSettingsPanel() {
           ["Min Price", "minPrice"],
           ["Max Price", "maxPrice"],
         ] as const).map(([label, key]) => (
-          <label key={key} className="mb-2 block">{label}<input className={inputCls} value={form[key]} onChange={(event) => set(key, event.target.value)} /></label>
+          <label key={key} className="mb-2 grid grid-cols-[140px_220px] items-center gap-3">{label}<input className={inputCls} value={form[key]} onChange={(event) => set(key, event.target.value)} /></label>
         ))}
-        <label className="block">Sort By
+        <label className="grid grid-cols-[140px_220px] items-center gap-3">Sort By
           <select className={inputCls} value={form.sortOverride} onChange={(event) => set("sortOverride", event.target.value)}>
-            {["None", "Highest Price", "Lowest Price", "Latest Listings", "Baths", "Beds", "Year Built"].map((option) => <option key={option}>{option}</option>)}
+            {sortOptions.map(([label, value]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
+        <div className="mt-3 text-right"><Btn kind="blue" onClick={() => save("Default settings saved.")}>Update</Btn></div>
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <h1 className="text-[18px] font-semibold">PDQ Search Settings</h1>
           <Btn kind="blue" onClick={() => save("PDQ search settings saved.")}>Update</Btn>
         </div>
-        <label className="mb-2 block">Default Layout
+        <label className="mb-2 grid grid-cols-[140px_220px] items-center gap-3">Default Layout
           <select className={inputCls} value={form.layout} onChange={(event) => set("layout", event.target.value)}>
             <option>List</option>
             <option>Grid</option>
           </select>
         </label>
-        <label className="block">PDQ Sort Default
+        <label className="grid grid-cols-[140px_220px] items-center gap-3">PDQ Sort Default
           <select className={inputCls} value={form.sortBy} onChange={(event) => set("sortBy", event.target.value)}>
-            {["None", "Highest Price", "Lowest Price", "Latest Listings", "Baths", "Beds", "Year Built"].map((label) => <option key={label}>{label}</option>)}
+            {sortOptions.map(([label, value]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
       </section>
@@ -278,26 +287,29 @@ export function DialerSettingsPanel() {
     });
   }, []);
   return (
-    <div className="border border-[#ddd] bg-white p-4 text-[13px]">
+    <div className="max-w-[760px] border border-[#ddd] bg-white p-4 text-[13px]">
       <h1 className="mb-3 text-[18px] font-semibold">Dialer Settings</h1>
       <h2 className="font-bold">Dialer Account Settings</h2>
       <p className="mt-2 text-[13px]">Dialer Account Status: {status.startsWith("Connected") || number ? "ACTIVE" : "NOT CONNECTED"}</p>
       <p className="mt-1 text-[22px] font-semibold">$75 for 3 dialers</p>
       <p className="text-[13px] text-[#555]">{lines.length} dialer(s) currently in use.</p>
-      <p className="text-[12px] text-[#666]">Visit Help & Training for dialer setup instructions.</p>
+      <p className="text-[12px] text-[#666]">To set up the dialer, visit Help & Training and follow the dialer setup instructions.</p>
       <button type="button" className="mt-2 border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setNote("A number request was saved for the office.")}>Request a number</button>
+      <h2 className="mt-4 font-bold">Dialer Recording Settings</h2>
+      <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={summary} onChange={(event) => { setSummary(event.target.checked); void saveOfficePrefs({ dialerSettings: { agent, summary: event.target.checked, number, lines } }); }} /> Enable call recording for all agents</label>
+      <p className="ml-6 text-[12px] text-[#666]">When enabled, calls placed or received through the dialer are recorded and stored with the lead.</p>
+      <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" defaultChecked /> Play a call recording notice</label>
+      <p className="ml-6 text-[12px] text-[#666]">When enabled, callers hear a notice that the call is being recorded.</p>
       <h2 className="mt-4 font-bold">Dialer Agent Settings</h2>
-      <p className="mt-1 text-[13px] text-[#555]">Add or remove a dialer for each agent. Agents without a dialer cannot place calls from the office.</p>
+      <p className="mt-1 text-[13px] text-[#555]">Assign a dialer to each agent. Agents without a dialer cannot place calls from CINC.</p>
       <table className="mt-2 w-full text-left text-[13px]">
-        <thead><tr><th className="py-1">Agent Name</th><th>Twilio #</th><th>Agent Status</th><th>Remove Phone Number</th><th>Add or Remove Dialer</th></tr></thead>
+        <thead><tr><th className="py-1">Agent Name</th><th>Twilio #</th><th>Agent Status</th></tr></thead>
         <tbody>
           {lines.map((line) => (
             <tr key={line.id} className="border-t border-[#eee]">
               <td className="py-1">{line.agent}</td>
               <td>{line.number || number || "not connected"}</td>
               <td>{status.startsWith("Connected") ? "Active" : "Not connected"}</td>
-              <td><button type="button" className="text-[#d9363e]" onClick={() => setLines((current) => current.map((item) => item.id === line.id ? { ...item, number: "" } : item))}>Remove Phone Number</button></td>
-              <td><button type="button" className="text-[#d9363e]" onClick={() => setLines((current) => current.filter((item) => item.id !== line.id))}>Remove Dialer</button></td>
             </tr>
           ))}
         </tbody>
@@ -308,11 +320,6 @@ export function DialerSettingsPanel() {
         </select>
         <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => setLines((current) => [...current, { id: `line-${Date.now()}`, agent, number: number || "778-200-5837" }])}>Add Dialer</button>
       </div>
-      <h2 className="mt-4 font-bold">Dialer Recording Settings</h2>
-      <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={summary} onChange={(event) => { setSummary(event.target.checked); void saveOfficePrefs({ dialerSettings: { agent, summary: event.target.checked, number, lines } }); }} /> Site-wide call recording</label>
-      <p className="ml-6 text-[12px] text-[#666]">Record every office call and keep the recording with the lead.</p>
-      <label className="mt-2 flex items-center gap-2 text-[13px]"><input type="checkbox" defaultChecked /> Call is being recorded message</label>
-      <p className="ml-6 text-[12px] text-[#666]">Play a short notice that the call is being recorded.</p>
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>
   );
@@ -350,12 +357,11 @@ export function CustomFieldsPanel() {
     void saveOfficePrefs({ customFieldDefs: next }).then((error) => setNote(error || message));
   }
   return (
-    <div className="border border-[#ddd] bg-white p-4 text-[13px]">
-      <h1 className="text-[18px] font-semibold">Custom Fields</h1>
-      <p className="mt-2 max-w-2xl text-[#444]">Manage custom fields that are not available by default. As you create custom fields, they&apos;ll become available to each of your leads. Information can be added/deleted/edited on the Lead Details page in the Custom Field section.</p>
+    <div className="max-w-[760px] text-[13px]">
+      <p className="max-w-2xl text-[#444]">Manage custom fields that are not available by default. As you create custom fields, they&apos;ll become available to each of your leads. Information can be added/deleted/edited on the Lead Details page in the Custom Field section.</p>
       <p className="mt-2 max-w-2xl text-[12px] text-[#666]">*This site is not designed or intended to collect sensitive confidential information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential information or non-public personal information in the text fields or comment boxes on this site.</p>
       <h2 className="mt-4 text-[16px] font-semibold">Add a New Field</h2>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <input className={`${inputCls} max-w-xs`} placeholder="New Field Name" value={name} onChange={(event) => setName(event.target.value)} />
         <select className={`${inputCls} max-w-[180px]`} value={type} onChange={(event) => setType(event.target.value)}>
           <option value="">(Select Field Type)</option>
@@ -364,7 +370,7 @@ export function CustomFieldsPanel() {
           <option>Date</option>
           <option>True/False</option>
         </select>
-        <Btn kind="teal" onClick={() => {
+        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => {
           const label = name.trim();
           if (!label || !type) return;
           if (editing) {
@@ -375,15 +381,15 @@ export function CustomFieldsPanel() {
           }
           setName("");
           setType("");
-        }}>{editing ? "Save field" : "Add Field"}</Btn>
+        }}>{editing ? "Save field" : "+ Add Field"}</button>
       </div>
-      <h2 className="mt-4 text-[15px] font-semibold">Active Fields</h2>
+      <h2 className="mt-5 text-[16px] font-semibold">Active Fields</h2>
       <ul className="mt-2">
         {fields.map((field) => (
-          <li key={field.id} className="flex items-center justify-between gap-2 border-t border-[#eee] py-2">
+          <li key={field.id} className="flex items-center gap-2 border-t border-[#eee] py-2">
             <input className={`${inputCls} max-w-[220px]`} value={field.name} onChange={(event) => setFields((current) => current.map((item) => item.id === field.id ? { ...item, name: event.target.value } : item))} onBlur={() => persist(fields, "Custom field updated.")} />
             <select className={`${inputCls} max-w-[140px]`} value={field.type} onChange={(event) => setFields((current) => current.map((item) => item.id === field.id ? { ...item, type: event.target.value } : item))}><option>Text</option><option>Number</option><option>Date</option><option>True/False</option></select>
-            <button type="button" className="text-[#d9363e]" onClick={() => persist(fields.filter((item) => item.id !== field.id), "Custom field deleted.")}>Delete</button>
+            <button type="button" className="bg-[#d9363e] px-3 py-1 text-[12px] text-white" onClick={() => persist(fields.filter((item) => item.id !== field.id), "Custom field deleted.")}>Delete</button>
           </li>
         ))}
       </ul>
@@ -445,14 +451,26 @@ export function PageEditor({ page }: { page: string }) {
   const [metaDescription, setMetaDescription] = useState("");
   const [sections, setSections] = useState<EditorSection[]>(() => starterSections(page));
   const [note, setNote] = useState("");
-  const [liveCards, setLiveCards] = useState<{ id: string; address: string; price: number; beds: number; baths: number; image: string; mls?: string }[]>([]);
+  const [liveCards, setLiveCards] = useState<{ id: string; address: string; price: number; beds: number; baths: number; image: string; mls?: string; propertyType?: string }[]>([]);
   const [cardsReady, setCardsReady] = useState(false);
   const [sectionName, setSectionName] = useState("");
   const [addingArea, setAddingArea] = useState(false);
   const [areaName, setAreaName] = useState("");
+  const [addingSection, setAddingSection] = useState(false);
   useEffect(() => {
-    void fetch("/api/listings?featured=1", { cache: "no-store" }).then(async (response) => {
-      const data = (await response.json().catch(() => null)) as { properties?: { id: string; address: string; price: number; beds: number; baths: number; image: string; mlsNumber?: string }[] } | null;
+    if (!addingArea && !addingSection && !metaOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setAddingArea(false);
+      setAddingSection(false);
+      setMetaOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [addingArea, addingSection, metaOpen]);
+  useEffect(() => {
+    void fetch("/api/listings?featured=1").then(async (response) => {
+      const data = (await response.json().catch(() => null)) as { properties?: { id: string; address: string; price: number; beds: number; baths: number; image: string; mlsNumber?: string; propertyType?: string }[] } | null;
       setLiveCards((data?.properties ?? []).filter((card) => card.address && !/sample|placeholder|preview of a public/i.test(card.address)).map((card) => ({ ...card, mls: card.mlsNumber })));
     }).catch(() => setLiveCards([])).finally(() => setCardsReady(true));
   }, []);
@@ -495,17 +513,14 @@ export function PageEditor({ page }: { page: string }) {
   }
   return (
     <div className="p-4 text-[13px]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[18px] font-semibold">{title}</h1>
-          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a> <button type="button" className="ml-2 inline-flex items-center gap-1 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}><span className="grid h-3.5 w-3.5 place-items-center rounded-full border border-[#1c93b5] text-[10px] leading-none">?</span> Custom Meta Values</button></p>
+          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a></p>
+          <p className="mt-1 text-[13px]"><button type="button" className="inline-flex items-center gap-1 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}>Custom Meta Values <span className="grid h-3.5 w-3.5 place-items-center rounded-full border border-[#1c93b5] text-[10px] leading-none">?</span></button></p>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => {
-            const name = sectionName.trim() || "New section";
-            setSections((current) => [...current, { id: `sec-${Date.now()}`, name, show: true, body: "", agents: [] }]);
-            setSectionName("");
-          }}>Add Section</button>
+          <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setAddingSection(true)}>Add Section</button>
           <Btn kind="blue" onClick={savePage}>Save Page</Btn>
         </div>
       </div>
@@ -517,28 +532,19 @@ export function PageEditor({ page }: { page: string }) {
       ) : null}
       <div className="mt-4 space-y-3">
         {sections.map((section) => (
-          <section key={section.id} className="border border-[#e5e5e5] bg-white p-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[14px] font-semibold">{section.name}</h2>
-              <span className="flex items-center gap-2 text-[#666]">
+          <section key={section.id} className="bg-white p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[22px] font-light text-[#1c93b5]">{section.name}</h2>
+              <span className="flex items-center gap-3 text-[#666]">
                 <button type="button" aria-label="Drag section" className="cursor-grab">
                   <svg className="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden><circle cx="5" cy="4" r="1.2" /><circle cx="11" cy="4" r="1.2" /><circle cx="5" cy="8" r="1.2" /><circle cx="11" cy="8" r="1.2" /><circle cx="5" cy="12" r="1.2" /><circle cx="11" cy="12" r="1.2" /></svg>
                 </button>
                 <button type="button" aria-label="Section settings" onClick={() => { const name = window.prompt("Section name", section.name); if (name) setSections((current) => current.map((item) => item.id === section.id ? { ...item, name } : item)); }}>
                   <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><circle cx="8" cy="8" r="2.2" /><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" /></svg>
                 </button>
-                <button type="button" aria-label="Copy section" onClick={() => setSections((current) => {
-                  const index = current.findIndex((item) => item.id === section.id);
-                  const copy = { ...section, id: `sec-${Date.now()}`, name: `${section.name} copy` };
-                  const next = [...current];
-                  next.splice(index + 1, 0, copy);
-                  return next;
-                })}>
-                  <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><rect x="5" y="5" width="8" height="8" /><path d="M3 11V3h8" /></svg>
-                </button>
+                <label className="inline-flex items-center gap-1 text-[13px]"><input type="checkbox" checked={section.show} onChange={(event) => setSections((current) => current.map((item) => item.id === section.id ? { ...item, show: event.target.checked } : item))} /> Show Section</label>
               </span>
             </div>
-            <label className="mt-2 block"><input type="checkbox" checked={section.show} onChange={(event) => setSections((current) => current.map((item) => item.id === section.id ? { ...item, show: event.target.checked } : item))} /> Show Section</label>
             {section.name === "Featured Listings" ? (
               <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {liveCards.map((card) => (
@@ -546,7 +552,7 @@ export function PageEditor({ page }: { page: string }) {
                     {card.image ? <img src={card.image} alt="" className="h-28 w-full object-cover" /> : <div className="grid h-28 place-items-center bg-[#f4f7f8] text-[12px] text-[#888]">No photo</div>}
                     <div className="p-2">
                       <p className="font-semibold text-[#7ec8de]">{card.address}</p>
-                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"} | {card.beds} beds | {card.baths} baths</p>
+                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"}{/land|lot/i.test(card.propertyType || "") || (card.beds <= 0 && card.baths <= 0) ? "" : ` | ${card.beds} beds | ${card.baths} baths`}</p>
                     </div>
                   </div>
                 ))}
@@ -564,29 +570,47 @@ export function PageEditor({ page }: { page: string }) {
             {section.name === "Neighborhood Guides" ? (
               <div className="mt-2">
                 <ul className="list-disc pl-5 text-[13px]">{section.body.split(",").map((item) => item.trim()).filter(Boolean).map((item) => <li key={item}>{item}</li>)}</ul>
+                <button type="button" className="mt-2 grid h-20 w-28 place-items-center border border-dashed border-[#c8c8c8] text-[13px] text-[#1c93b5]" onClick={() => setAddingArea(true)}>Add Neighborhood</button>
                 {addingArea ? (
-                  <div className="mt-2 flex gap-2">
-                    <input className="h-8 flex-1 border border-[#ccc] px-2" value={areaName} onChange={(event) => setAreaName(event.target.value)} />
-                    <button type="button" className="bg-[#1c93b5] px-3 text-white" onClick={() => {
-                      const name = areaName.trim();
-                      if (!name) return;
-                      setSections((current) => current.map((item) => item.id === section.id ? { ...item, body: [...item.body.split(",").map((part) => part.trim()).filter(Boolean), name].join(", ") } : item));
-                      setAreaName("");
-                      setAddingArea(false);
-                    }}>Add</button>
+                  <div className="fixed inset-0 z-[80] grid place-items-center bg-black/30">
+                    <div role="dialog" aria-label="Select a Neighborhood" className="w-[420px] bg-white p-4 shadow-lg">
+                      <h2 className="text-[16px] font-semibold">Select a Neighborhood</h2>
+                      <input className="mt-3 h-8 w-full border border-[#ccc] px-2" value={areaName} onChange={(event) => setAreaName(event.target.value)} placeholder="Neighborhood" />
+                      <div className="mt-3 flex justify-end gap-2">
+                        <button type="button" onClick={() => { setAddingArea(false); setAreaName(""); }}>Cancel</button>
+                        <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => {
+                          const name = areaName.trim();
+                          if (!name) return;
+                          setSections((current) => current.map((item) => item.id === section.id ? { ...item, body: [...item.body.split(",").map((part) => part.trim()).filter(Boolean), name].join(", ") } : item));
+                          setAreaName("");
+                          setAddingArea(false);
+                        }}>Add</button>
+                      </div>
+                    </div>
                   </div>
-                ) : (
-                  <button type="button" className="mt-2 grid h-16 w-full place-items-center border border-dashed border-[#c8c8c8] text-[13px] text-[#1c93b5]" onClick={() => setAddingArea(true)}>Add Neighborhood</button>
-                )}
+                ) : null}
               </div>
             ) : null}
           </section>
         ))}
       </div>
-      <div className="mt-4 flex gap-2">
-        <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setSections((current) => [...current, { id: `sec-${Date.now()}`, name: "New section", show: true, body: "", agents: [] }])}>Add Section</button>
-        <Btn kind="blue" onClick={savePage}>Save Page</Btn>
-      </div>
+      {addingSection ? (
+        <div className="fixed inset-0 z-[80] grid place-items-center bg-black/30">
+          <div role="dialog" aria-label="Add New Section" className="w-[420px] bg-white p-4 shadow-lg">
+            <h2 className="text-[16px] font-semibold">Add New Section</h2>
+            <input className="mt-3 h-8 w-full border border-[#ccc] px-2" value={sectionName} onChange={(event) => setSectionName(event.target.value)} placeholder="Section name" />
+            <div className="mt-3 flex justify-end gap-2">
+              <button type="button" onClick={() => { setAddingSection(false); setSectionName(""); }}>Cancel</button>
+              <button type="button" className="bg-[#1c93b5] px-3 py-1 text-white" onClick={() => {
+                const name = sectionName.trim() || "New section";
+                setSections((current) => [...current, { id: `sec-${Date.now()}`, name, show: true, body: "", agents: [] }]);
+                setSectionName("");
+                setAddingSection(false);
+              }}>Add</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>
   );

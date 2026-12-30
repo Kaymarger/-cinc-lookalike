@@ -44,9 +44,14 @@ export async function catalogSearch(filters: SearchFilters): Promise<{ propertie
   };
 }
 
+let featuredCache: { at: number; limit: number; quick: boolean; rows: Property[] } | null = null;
+
 /** Active listings featured on Casey Archibald's public site, matched to CREA rows. */
-export async function catalogFeatured(limit = 12): Promise<Property[]> {
+export async function catalogFeatured(limit = 12, quick = false): Promise<Property[]> {
   if (!ddfConfigured()) return [];
+  if (featuredCache && featuredCache.limit >= limit && featuredCache.quick === quick && Date.now() - featuredCache.at < 5 * 60 * 1000) {
+    return featuredCache.rows.slice(0, limit);
+  }
   const ids = await activeFeaturedMlsIds();
   if (!ids?.length) return [];
   let live = await featuredDdfListingsByMls(ids);
@@ -56,7 +61,7 @@ export async function catalogFeatured(limit = 12): Promise<Property[]> {
     try {
       const pulled = await Promise.race([
         fetchListingsByMls(missing),
-        new Promise<Awaited<ReturnType<typeof fetchListingsByMls>>>((resolve) => setTimeout(() => resolve([]), 8000)),
+        new Promise<Awaited<ReturnType<typeof fetchListingsByMls>>>((resolve) => setTimeout(() => resolve([]), quick ? 1200 : 8000)),
       ]);
       if (pulled.length) {
         await upsertDdfListings(pulled);
@@ -66,23 +71,30 @@ export async function catalogFeatured(limit = 12): Promise<Property[]> {
       live = live.length ? live : await featuredDdfListingsByMls(ids).catch(() => []);
     }
   }
-  const missingBrokerage = live.filter((property) => !property.brokerage).map((property) => property.mlsNumber);
-  if (missingBrokerage.length) {
-    try {
-      const pulled = await fetchListingsByMls(missingBrokerage);
-      if (pulled.length) {
-        await upsertDdfListings(pulled);
-        live = await featuredDdfListingsByMls(ids);
+  if (!quick) {
+    const missingBrokerage = live.filter((property) => !property.brokerage).map((property) => property.mlsNumber);
+    if (missingBrokerage.length) {
+      try {
+        const pulled = await Promise.race([
+          fetchListingsByMls(missingBrokerage),
+          new Promise<Awaited<ReturnType<typeof fetchListingsByMls>>>((resolve) => setTimeout(() => resolve([]), 1500)),
+        ]);
+        if (pulled.length) {
+          await upsertDdfListings(pulled);
+          live = await featuredDdfListingsByMls(ids);
+        }
+      } catch {
+        /* Keep the featured rows already loaded. */
       }
-    } catch {
-      /* Keep the featured rows already loaded. */
     }
   }
-  return JSON.parse(JSON.stringify(live.slice(0, limit).map((property) => ({
+  const rows = JSON.parse(JSON.stringify(live.slice(0, limit).map((property) => ({
     ...property,
     brokerage: listingBrokerage(property),
     images: (property.images || []).slice(0, 1),
   })))) as Property[];
+  featuredCache = { at: Date.now(), limit, quick, rows };
+  return rows;
 }
 
 export const catalogListing = cache(async function catalogListing(id: string): Promise<Property | null> {

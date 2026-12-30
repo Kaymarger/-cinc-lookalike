@@ -17,6 +17,7 @@ const OFFICE_PAGES = [
   "/dashboard/landing",
   "/dashboard/settings",
   "/dashboard/pages",
+  "/dashboard/reports",
   "/account/ai-seo",
 ];
 
@@ -47,6 +48,7 @@ export const OFFICE_SHELL_PATHS = [
   "/dashboard/settings/theme",
   "/dashboard/settings/ai-seo",
   "/dashboard/pages/home",
+  "/dashboard/reports/adwordsmetrics",
   "/account/ai-seo",
 ] as const;
 

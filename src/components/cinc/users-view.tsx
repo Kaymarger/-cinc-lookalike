@@ -235,17 +235,18 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
     <div className="p-4">
       {mode === "routing" ? (
         <div>
-          <h1 className="mb-3 text-[18px] font-semibold">Lead Routing</h1>
           {office.canManageUsers ? <RoutingPanel users={users} /> : <p className="text-[13px] text-[#666]">Only an admin or broker can change lead routing.</p>}
         </div>
       ) : null}
       {mode === "manage" ? (
       <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[16px] text-[#243238]">{agentRoster(users, { showDisabled, pondOnly }).length} Total Agents</h1>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="mb-2 text-[16px] text-[#243238]">{agentRoster(users, { showDisabled, pondOnly }).length} Total Agents</h1>
+          <div className="flex flex-wrap items-center gap-3">
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${pondOnly ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setPondOnly((value) => !value)}>Show Only Pond Accounts</button>
           <button type="button" className={`h-8 rounded px-3 text-[13px] ${showDisabled ? "bg-[#329bb9] text-white" : "bg-[#e7f3f8] text-[#329bb9]"}`} onClick={() => setShowDisabled((value) => !value)}>Show Disabled Agents</button>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="inline-flex h-10 items-center gap-1 rounded bg-[#329bb9] px-3 text-[14px] whitespace-normal text-white shadow-sm md:h-[30px]" onClick={() => { setCreating(false); setEditing(null); setPond(true); setPondName(""); setPondEmail(""); }}><IconPlus /> Add Pond</button>
@@ -303,7 +304,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
               <article key={user.id} className="relative flex items-center justify-between rounded border border-[#e5e5e5] bg-white p-4 text-[14px] max-md:flex-col max-md:items-stretch max-md:gap-3">
                 <div className="flex gap-4">
                   <div className="relative h-28 w-28 shrink-0">
-                    <div className="grid h-28 w-28 place-items-center rounded-full bg-[#d9d9d9] text-[#888]"><svg className="h-14 w-14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 20c1.2-4 4-6 8-6s6.8 2 8 6" /></svg></div>
+                    <div className="grid h-28 w-28 place-items-center rounded-full border border-[#d0d0d0] bg-white text-[#9aa0a6]"><svg className="h-14 w-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="12" cy="8" r="3.4" /><path d="M5 19.2c1.1-3.4 3.6-5.2 7-5.2s5.9 1.8 7 5.2" /></svg></div>
                     <img alt="" className="absolute inset-0 h-28 w-28 rounded-full object-cover" src={`/api/office/users/${user.id}/photo`} onError={(event) => { event.currentTarget.style.display = "none"; }} />
                   </div>
                   <div>
@@ -317,6 +318,7 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
                   {permUser?.id === user.id ? <PermissionsPopover user={user} onClose={() => setPermUser(null)} onSaved={(text) => { setMessage(text); office.refresh(); }} /> : null}
                   {user.active && user.role !== "admin" && user.role !== "broker" && user.id !== office.user?.id ? <button type="button" className="bg-[#1c93b5] px-2 py-1 text-white" onClick={() => office.canBecome ? void become(user, "leads") : setMessage("Your role cannot become this user.")}>Become User</button> : null}
                   {user.active && user.id !== office.user?.id ? <button type="button" className="bg-[#d9363e] px-2 py-1 text-white" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can disable users."); return; } void fetch(`/api/office/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: false }) }).then(() => load()); }}>Disable</button> : null}
+                  {user.id !== office.user?.id ? <button type="button" className="border border-[#d9363e] px-2 py-1 text-[#d9363e]" onClick={() => { if (!office.canManageUsers) { setMessage("Only an admin or broker can delete users."); return; } if (!window.confirm(`Delete ${user.name}?`)) return; void fetch(`/api/office/users/${user.id}`, { method: "DELETE" }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; setMessage(response.ok ? "Agent deleted." : data?.message || "Could not delete that agent."); if (response.ok) await load(); }); }}>Delete</button> : null}
                 </div>
               </article>
             ))}
@@ -346,45 +348,38 @@ export function UsersView({ mode = "manage" }: { mode?: "manage" | "routing" }) 
         </ModalFrame>
       ) : null}
       {creating || editing ? (
-        <ModalFrame title={editing ? "Edit user" : "Add Agent"} onClose={() => { setCreating(false); setEditing(null); }}>
+        <ModalFrame title={editing ? "Edit user" : "Add Agent"} onClose={() => { setCreating(false); setEditing(null); }} width="max-w-[560px]">
         <form
           onSubmit={(event) => {
             event.preventDefault();
             void save();
           }}
         >
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Field label="First Name*">
-              <input className={inputCls} placeholder="Enter the agent's name…" value={draft.firstName} onChange={(event) => setDraft({ ...draft, firstName: event.target.value })} />
-            </Field>
-            <Field label="Last Name*">
-              <input className={inputCls} placeholder="Last name" value={draft.lastName} onChange={(event) => setDraft({ ...draft, lastName: event.target.value })} />
-            </Field>
-            <Field label="Email*">
-              <input className={inputCls} type="email" required placeholder="Enter the agent's email…" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
-            </Field>
-            <Field label="Cell phone">
-              <input className={inputCls} placeholder="Enter the agent's cell phone…" value={draft.cell} onChange={(event) => setDraft({ ...draft, cell: event.target.value })} />
-            </Field>
-            <Field label="Company Name">
-              <input className={inputCls} placeholder="Enter the agent's company…" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
-            </Field>
-            <Field label="User Level*">
-              <select className={inputCls} value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value as OfficeRole })}>
-                {ROLES.map((role) => (
-                  <option key={role} value={role}>{roleLabel(role)}</option>
-                ))}
-              </select>
-            </Field>
+          <div className="grid grid-cols-[140px_1fr] items-center gap-x-3 gap-y-3 text-[13px]">
+            <span className="text-right font-bold">First Name*</span>
+            <input className={inputCls} placeholder="Enter the agent's name…" value={draft.firstName} onChange={(event) => setDraft({ ...draft, firstName: event.target.value })} />
+            <span className="text-right font-bold">Last Name*</span>
+            <input className={inputCls} placeholder="Enter the agent's name…" value={draft.lastName} onChange={(event) => setDraft({ ...draft, lastName: event.target.value })} />
+            <span className="text-right font-bold">Email*</span>
+            <input className={inputCls} type="email" required placeholder="Enter the agent's email…" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
+            <span className="text-right font-bold">Cell Phone</span>
+            <input className={inputCls} placeholder="Enter the agent's cell…" value={draft.cell} onChange={(event) => setDraft({ ...draft, cell: event.target.value })} />
+            <span className="text-right font-bold">Company Name</span>
+            <input className={inputCls} placeholder="Enter the agent's company name…" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
+            <span className="text-right font-bold">User Level*</span>
+            <select className={inputCls} value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value as OfficeRole })}>
+              {ROLES.map((role) => (
+                <option key={role} value={role}>{roleLabel(role)}</option>
+              ))}
+            </select>
           </div>
-          <label className="mt-3 flex items-center gap-2 text-[13px]">
+          <label className="mt-4 flex items-center gap-2 text-[13px]">
             <input type="checkbox" defaultChecked />
             Send Welcome Email
-            {!editing ? <span className="text-[12px] text-[#666]">Agent cannot log in until Welcome Email is sent.</span> : null}
           </label>
-          <div className="mt-3 flex justify-end gap-2">
-            <Btn onClick={() => { setCreating(false); setEditing(null); }}>Cancel</Btn>
-            <Btn kind="blue" onClick={() => void save()}>Save</Btn>
+          <div className="mt-4 flex justify-end gap-2">
+            <button type="button" className="h-9 min-w-[88px] bg-[#333] px-4 text-[13px] text-white" onClick={() => { setCreating(false); setEditing(null); }}>Cancel</button>
+            <button type="button" className="h-9 min-w-[88px] bg-[#1c93b5] px-4 text-[13px] text-white" onClick={() => void save()}>Save</button>
           </div>
         </form>
         </ModalFrame>

@@ -23,7 +23,7 @@ const NAV: {
     ],
   },
   { id: "leads", label: "Leads", href: href.leads },
-  { id: "deals", label: "Deals", href: href.dealsPurchases },
+  { id: "deals", label: "Deals", href: "/dashboard/spa/deals" },
   {
     id: "contacts",
     label: "Contacts",
@@ -194,6 +194,55 @@ function SubIcon({ label }: { label: string }) {
       </svg>
     );
   }
+  if (label === "Home") {
+    return (
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+        <path d="M2 7.5 8 3l6 4.5V13H2z" />
+      </svg>
+    );
+  }
+  if (label === "About") {
+    return (
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+        <circle cx="8" cy="8" r="5.5" />
+        <path d="M8 7.2V11M8 5.2v.2" />
+      </svg>
+    );
+  }
+  if (label === "Branded Site" || label === "Branded About") {
+    return (
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+        <rect x="2.5" y="3" width="11" height="10" />
+        <path d="M2.5 6h11" />
+      </svg>
+    );
+  }
+  if (label === "Add Custom Page") {
+    return (
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+        <path d="M4 2.5h6l3 3V13.5H4z" />
+        <path d="M8 7v4M6 9h4" />
+      </svg>
+    );
+  }
+  if (label === "My Site") {
+    return (
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+        <circle cx="8" cy="6" r="2.2" />
+        <path d="M3.5 13c.6-2 2.2-3 4.5-3s3.9 1 4.5 3" />
+      </svg>
+    );
+  }
+  if (label === "All Sites") {
+    return (
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+        <rect x="2" y="3" width="5" height="5" />
+        <rect x="9" y="3" width="5" height="5" />
+        <rect x="2" y="9" width="5" height="5" />
+        <rect x="9" y="9" width="5" height="5" />
+      </svg>
+    );
+  }
   return null;
 }
 
@@ -210,18 +259,19 @@ function Logo() {
 }
 
 function NavIcon({ id }: { id: NavSection }) {
-  const common = "h-6 w-6";
+  const common = "h-[22px] w-[22px]";
   if (id === "launchpad") {
     return (
-      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
-        <circle cx="8" cy="8" r="5.2" />
-        <path d="M8 5v3.2L10 10" />
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
+        <circle cx="8" cy="8" r="5.4" />
+        <circle cx="8" cy="8" r="2.1" />
+        <path d="M8 2.6v1.6M8 11.8v1.6M2.6 8h1.6M11.8 8h1.6" />
       </svg>
     );
   }
   if (id === "leads") {
     return (
-      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
         <circle cx="5.5" cy="5" r="1.7" />
         <path d="M2.2 12.5c.4-1.7 1.6-2.6 3.3-2.6s2.9.9 3.3 2.6" />
         <circle cx="11" cy="5.4" r="1.5" />
@@ -231,7 +281,7 @@ function NavIcon({ id }: { id: NavSection }) {
   }
   if (id === "deals") {
     return (
-      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
         <circle cx="8" cy="8" r="5.2" />
         <path d="M8 4.6v6.8M9.7 6.1c-.3-.5-.9-.8-1.7-.8-1.1 0-1.8.6-1.8 1.4S7 8.2 8 8.2s1.9.5 1.9 1.4-.8 1.5-1.9 1.5c-.8 0-1.4-.3-1.8-.8" />
       </svg>
@@ -239,7 +289,7 @@ function NavIcon({ id }: { id: NavSection }) {
   }
   if (id === "contacts") {
     return (
-      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
         <path d="M4 2.5h7.2v11H4z" />
         <path d="M6 2.5v11M6.8 5.2h3M6.8 7.4h3" />
       </svg>
@@ -247,7 +297,7 @@ function NavIcon({ id }: { id: NavSection }) {
   }
   if (id === "agents") {
     return (
-      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
         <circle cx="8" cy="8" r="5.2" />
         <circle cx="8" cy="6.4" r="1.5" />
         <path d="M5 11.4c.5-1.4 1.5-2 3-2s2.5.6 3 2" />
@@ -256,7 +306,7 @@ function NavIcon({ id }: { id: NavSection }) {
   }
   if (id === "marketing") {
     return (
-      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
         <path d="M3 12V8M7 12V5M11 12V7M14 12H2" />
       </svg>
     );
@@ -271,7 +321,7 @@ function NavIcon({ id }: { id: NavSection }) {
   }
   if (id === "comms") {
     return (
-      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
         <path d="M2 10h12l-1.2 3H3.2z" />
         <path d="M3 10 4.2 4h7.6L13 10" />
       </svg>
@@ -279,7 +329,7 @@ function NavIcon({ id }: { id: NavSection }) {
   }
   if (id === "auto") {
     return (
-      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
         <circle cx="8" cy="8" r="5.2" />
         <path d="M6.2 11 8 4.8 9.8 11M6.8 9h2.4" />
       </svg>
@@ -287,7 +337,7 @@ function NavIcon({ id }: { id: NavSection }) {
   }
   if (id === "props") {
     return (
-      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
         <path d="M2 7.5 8 3l6 4.5V13H2z" />
       </svg>
     );
@@ -301,7 +351,7 @@ function NavIcon({ id }: { id: NavSection }) {
     );
   }
   return (
-    <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+    <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.55">
       <rect x="2" y="3" width="12" height="10" rx="1" />
       <path d="M2 6h12" />
     </svg>
@@ -310,28 +360,30 @@ function NavIcon({ id }: { id: NavSection }) {
 
 function ActivityGlyph({ kind, title }: { kind?: string; title?: string }) {
   const label = `${kind || ""} ${title || ""}`.toLowerCase();
-  const event = /open/.test(label) || kind === "email"
-    ? "open"
+  const event = /favorit|saved a (home|search)|saved home/.test(label)
+    ? "fav"
     : /click/.test(label)
       ? "click"
-      : /view|propert|showing|favorit/.test(label) || kind === "showing" || kind === "inquiry"
+      : /viewed|property view|viewed a|showing/.test(label) || kind === "showing"
         ? "view"
-        : kind === "text"
-          ? "text"
-          : kind === "call"
-            ? "call"
-            : kind === "note"
-              ? "note"
-              : kind === "signup"
-                ? "signup"
-                : kind === "task"
-                  ? "task"
-                  : "other";
-  const tone = event === "open" || event === "text" ? "bg-[#1c93b5]" : event === "click" ? "bg-[#e39b2b]" : event === "view" || event === "signup" ? "bg-[#2e9e5b]" : event === "call" || event === "task" ? "bg-[#d97706]" : event === "note" ? "bg-[#6b5b95]" : "bg-[#5c6b7a]";
+        : /open/.test(label) || kind === "email" || /sent a message|asked about/.test(label)
+          ? "open"
+          : kind === "text"
+            ? "text"
+            : kind === "call"
+              ? "call"
+              : kind === "note"
+                ? "note"
+                : kind === "signup" || /signed up|added by the office/.test(label)
+                  ? "signup"
+                  : kind === "task"
+                    ? "task"
+                    : "other";
+  const tone = event === "open" || event === "click" ? "bg-[#2e9e5b]" : event === "view" ? "bg-[#e39b2b]" : event === "fav" ? "bg-[#6b5b95]" : event === "text" ? "bg-[#1c93b5]" : event === "signup" ? "bg-[#2e9e5b]" : event === "call" || event === "task" ? "bg-[#d97706]" : event === "note" ? "bg-[#6b5b95]" : "bg-[#5c6b7a]";
   return (
-    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white ${tone}`} aria-hidden>
-      <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        {event === "open" ? <path d="M2 4h12v8H2zM2 5l6 4 6-4" /> : event === "click" ? <path d="M6.5 9.5 4 12a2.1 2.1 0 0 1-3-3l3.2-3.2a2.1 2.1 0 0 1 3 0M9.5 6.5 12 4a2.1 2.1 0 0 1 3 3L11.8 10.2a2.1 2.1 0 0 1-3 0M6 10l4-4" /> : event === "view" ? <path d="M2 7.5 8 3l6 4.5V13H2z" /> : event === "text" ? <path d="M3 3h10v8H6l-3 2z" /> : event === "call" ? <path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /> : event === "note" ? <path d="M4 2h8v12H4zM6 5h4M6 8h4" /> : event === "signup" ? <><circle cx="8" cy="6" r="2.2" /><path d="M3.5 13c.6-2 2.2-3 4.5-3s3.9 1 4.5 3" /></> : event === "task" ? <path d="M3 8.5 6.2 12 13 4" /> : <><circle cx="8" cy="6" r="2" /><path d="M4 13c.5-2 2-3 4-3s3.5 1 4 3" /></>}
+    <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-white ${tone}`} aria-hidden>
+      <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        {event === "open" ? <path d="M2 5.5 8 9.5 14 5.5V12H2zM2 5.5 8 2l6 3.5" /> : event === "click" ? <path d="M5 3.2 12.4 8.4 9.2 9.1 10.8 13.2 9.2 13.8 7.6 9.6 5.4 11.4z" fill="currentColor" stroke="none" /> : event === "view" ? <><ellipse cx="8" cy="8" rx="6" ry="3.6" /><circle cx="8" cy="8" r="1.7" fill="currentColor" stroke="none" /></> : event === "fav" ? <path d="M2 7.5 8 3l6 4.5V13H2z" /> : event === "text" ? <path d="M3 3h10v8H6l-3 2z" /> : event === "call" ? <path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /> : event === "note" ? <path d="M4 2h8v12H4zM6 5h4M6 8h4" /> : event === "signup" ? <><circle cx="8" cy="6" r="2.2" /><path d="M3.5 13c.6-2 2.2-3 4.5-3s3.9 1 4.5 3" /></> : event === "task" ? <path d="M3 8.5 6.2 12 13 4" /> : <><circle cx="8" cy="6" r="2" /><path d="M4 13c.5-2 2-3 4-3s3.5 1 4 3" /></>}
       </svg>
     </span>
   );
@@ -417,8 +469,9 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
       const anchor = (event.target as HTMLElement | null)?.closest("a");
       if (!anchor || anchor.target === "_blank") return;
       const raw = anchor.getAttribute("href") || "";
-      if (!raw.startsWith("/") || !raw.includes("#")) return;
-      const url = new URL(raw, window.location.origin);
+      if (!raw.includes("#")) return;
+      const url = new URL(raw.startsWith("dashboard/") ? `/${raw}` : raw, window.location.origin);
+      if (!raw.startsWith("/") && !raw.startsWith("dashboard/")) return;
       if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
       event.preventDefault();
       go(`${url.pathname}${url.search}${url.hash}`);
@@ -427,12 +480,21 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
     return () => document.removeEventListener("click", onClick);
   }, []);
   const activities = leads
-    .flatMap((lead) => (lead.activity ?? []).map((item) => ({ ...item, leadId: lead.id, leadName: lead.name })))
+    .flatMap((lead) => {
+      const items = (lead.activity ?? []).map((item) => ({ ...item, leadId: lead.id, leadName: lead.name }));
+      for (const [index, address] of (lead.viewedProperties ?? []).slice(0, 2).entries()) {
+        items.push({ id: `${lead.id}-view-${index}`, at: lead.updatedAt || lead.createdAt, kind: "system", title: `Viewed a property: ${address}`, leadId: lead.id, leadName: lead.name });
+      }
+      for (const [index, search] of (lead.savedSearches ?? []).slice(0, 1).entries()) {
+        items.push({ id: `${lead.id}-fav-${index}`, at: lead.updatedAt || lead.createdAt, kind: "system", title: `Favorited a search: ${search}`, leadId: lead.id, leadName: lead.name });
+      }
+      return items;
+    })
     .filter((item) => {
       if (feed === "Notes") return item.kind === "note";
-      if (feed === "Agent Actions") return item.kind === "call" || item.kind === "task" || item.kind === "system";
+      if (feed === "Agent Actions") return (item.kind === "call" || item.kind === "task" || item.kind === "system") && !/view|favorit|saved|click/i.test(item.title);
       if (feed === "Communications") return item.kind === "email" || item.kind === "text";
-      if (feed === "Views & Favorites") return item.kind === "signup";
+      if (feed === "Views & Favorites") return /view|favorit|saved|click/i.test(`${item.kind} ${item.title}`);
       return true;
     })
     .sort((a, b) => String(b.at).localeCompare(String(a.at)))
@@ -477,6 +539,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
       setAccountOpen(false);
       setTitleOpen(false);
       setModal(null);
+      setRail(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -513,7 +576,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
       <div className={`cinc-root relative flex overflow-hidden bg-[#f5f5f5] font-[family-name:var(--font-sans)] text-[13px] text-[#333] ${office.impersonating ? "mt-10 h-[calc(100vh-2.5rem)]" : "h-screen"}`}>
         <aside className={`flex w-[220px] shrink-0 flex-col bg-[#2d3e4c] text-white max-md:fixed max-md:inset-y-0 max-md:z-40 max-md:transition-transform ${navOpen ? "max-md:translate-x-0" : "max-md:-translate-x-full"}`}>
           <div className="flex h-[60px] items-center bg-[#24313c] px-4">
-            <a href="/agent/leads" aria-label="Leads"><Logo /></a>
+            <a href="/dashboard/spa#leads" aria-label="Leads"><Logo /></a>
           </div>
           <nav className="pt-1" onClick={() => setNavOpen(false)}>
             {NAV.map((item) => {
@@ -527,26 +590,28 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                   >
                     <span className="relative grid h-6 w-6 shrink-0 place-items-center">
                       <NavIcon id={item.id} />
-                      {item.id === "leads" || item.id === "comms" ? <span className="absolute -right-1 -bottom-1 h-2.5 w-2.5 rounded-full bg-[#d9363e]" aria-label="Unread" /> : null}
+                      {item.id === "leads" || item.id === "comms" ? <span className="absolute -right-1 -bottom-1 h-2.5 w-2.5 rounded-full bg-[#d9363e]" aria-hidden /> : null}
                     </span>
                     <span className="text-[13px]">{item.label}</span>
                   </a>
-                  {(active || item.id === "launchpad" || item.id === "auto") && kids.length ? (
-                    <div className="border-l border-[#3d5160] bg-[#12161a] py-0.5 ml-6">
+                  {active && kids.length ? (
+                    <div className="relative bg-[#12161a] py-0.5">
+                      <span className="absolute top-1 bottom-1 left-[22px] w-px bg-[#4d6270]" aria-hidden />
                       {kids.map((child) => {
                         if (child.group || !child.href) {
-                          return <p key={child.label} className="px-5 py-1 text-[11px] font-bold text-[#9fd7ea]">{child.label}</p>;
+                          return <p key={child.label} className="px-5 py-1 pl-10 text-[11px] font-bold text-[#9fd7ea]">{child.label}</p>;
                         }
                         const on = childOn(child.label, route);
+                        const websiteIcon = item.id === "web" && ["Home", "About", "Branded Site", "Branded About", "Add Custom Page", "My Site", "All Sites"].includes(child.label);
                         return (
-                          <a key={child.label} href={child.href} className={`flex h-7 items-center gap-2 pr-1 pl-8 text-[13px] whitespace-nowrap ${on ? "text-[#329bb9]" : "text-[#d5dde1] hover:text-white"}`} onClick={(event) => {
+                          <a key={child.label} href={child.href} className={`relative flex h-7 items-center gap-2 pr-2 pl-10 text-[13px] whitespace-nowrap ${on ? "text-[#329bb9]" : "text-[#d5dde1] hover:text-white"}`} onClick={(event) => {
                             if (child.label === "Agent") window.dispatchEvent(new Event("cinc-launchpad-home"));
                             if (child.label === "Add Custom Page") {
                               event.preventDefault();
                               window.dispatchEvent(new Event("cinc-add-custom-page"));
                             }
                           }}>
-                            {item.id === "comms" && child.label !== "Templates" ? <SubIcon label={child.label} /> : <span className={`h-[6px] w-[6px] shrink-0 rounded-full ${on ? "bg-[#329bb9]" : "border border-[#8aa] bg-transparent"}`} />}
+                            {item.id === "comms" && child.label !== "Templates" ? <SubIcon label={child.label} /> : websiteIcon ? <SubIcon label={child.label} /> : <span className={`relative z-10 h-[7px] w-[7px] shrink-0 rounded-full ${on ? "bg-[#329bb9]" : "bg-[#8aa]"}`} />}
                             {child.label}
                           </a>
                         );
@@ -575,7 +640,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
             <div className="relative" ref={titleRef}>
               <button
                 type="button"
-                className="flex items-center gap-2 text-[15px] leading-none font-light text-[#7ec8de]"
+                className="flex items-center gap-2 text-[22px] leading-none font-light text-[#7ec8de]"
                 onClick={() => menu.length && setTitleOpen((value) => !value)}
               >
                 <span>{titleOf(route)}</span>
@@ -642,67 +707,74 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
                 Help
               </button>
               <div className="relative">
-                <button type="button" className="flex items-center gap-1 text-[11px] font-medium text-[#333]" onClick={() => setAccountOpen((value) => !value)} title="CINC Account Profile and Settings" aria-label="CINC Account Profile and Settings">
+                <button type="button" className="flex items-center gap-1 text-[11px] font-medium text-[#333]" onClick={() => setAccountOpen((value) => !value)} title={`${office.user?.name || "QA Audit"} Profile and Settings`} aria-label="CINC Account Profile and Settings">
                   <span>CA</span>
                   <svg width="8" height="6" viewBox="0 0 8 6" aria-hidden><path d="M0 0h8L4 6z" fill="#666" /></svg>
                 </button>
                 {accountOpen ? (
                   <div className="absolute top-9 right-0 z-40 w-64 border border-[#e5e5e5] bg-white py-1 shadow-md">
-                    <p className="border-b border-[#eee] px-3 py-2 text-[13px] font-semibold text-[#243238]">{office.user?.name || "Casey Archibald"} Profile and Settings</p>
-                    <a href={href.publicSite} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 7.5 8 3l6 4.5V13H2z" /></svg> Public Website</a>
-                    <a href={href.profile} className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="2" /><path d="M8 2v2M8 12v2M2 8h2M12 8h2" /></svg> Profile & Settings</a>
-                    <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]" onClick={() => { setAccountOpen(false); setMessage("Referrals are saved with the office. Nothing was sent."); }}><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="6" cy="6" r="2.2" /><path d="M2.5 13c.4-2.2 1.8-3.4 3.5-3.4S9.1 10.8 9.5 13M11 6h3M12.5 4.5v3" /></svg> Refer CINC</button>
-                    <button type="button" className="flex w-full items-center gap-2 border-b border-[#eee] px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]" onClick={() => { setAccountOpen(false); setMessage("Success stories are saved with the office."); }}><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2.2 9.6 6H13l-2.8 2.1L11.2 12 8 9.8 4.8 12l1-3.9L3 6h3.4z" /></svg> Share a Success Story</button>
-                    <a href="https://agentpronto.com" target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="3" y="3" width="10" height="10" /></svg> PROLINC Account</a>
-                    <a href="https://support.cincpro.com" target="_blank" rel="noreferrer" className="flex items-center gap-2 border-b border-[#eee] px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /></svg> Telecom Registration</a>
-                    <details className="border-b border-[#eee] px-3 py-2 text-[13px]" open>
-                      <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">Contact Us <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></summary>
-                      <a className="mt-1 flex items-center justify-between py-1 pl-1 font-semibold hover:text-[#1c93b5]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">Tech Support <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></a>
-                      <a className="flex items-center justify-between py-1 pl-1 font-semibold hover:text-[#1c93b5]" href="mailto:support@cincpro.com">Account Manager <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></a>
-                      <a className="flex items-center justify-between py-1 pl-1 font-semibold hover:text-[#1c93b5]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">Billing Support <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></a>
-                      <a className="flex items-center justify-between py-1 pl-1 font-semibold hover:text-[#1c93b5]" href="https://www.cincpro.com" target="_blank" rel="noreferrer">Renewals/Cancelations <svg className="h-3 w-3" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></a>
+                    <a href={href.publicSite} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] text-[#1c93b5] hover:bg-[#f6f6f6]"><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 7.5 8 3l6 4.5V13H2z" /></svg> Public Website</a>
+                    <a href={href.profile} className="flex items-center gap-2 px-3 py-2 text-[13px] text-[#1c93b5] hover:bg-[#f6f6f6]"><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="2" /><path d="M8 2v2M8 12v2M2 8h2M12 8h2" /></svg> Profile & Settings</a>
+                    <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-[#1c93b5] hover:bg-[#f6f6f6]" onClick={() => { setAccountOpen(false); setMessage("Referrals are saved with the office. Nothing was sent."); }}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="6" cy="6" r="2.2" /><path d="M2.5 13c.4-2.2 1.8-3.4 3.5-3.4S9.1 10.8 9.5 13M11 6h3M12.5 4.5v3" /></svg> Refer CINC</button>
+                    <a href="https://docs.google.com/forms/" target="_blank" rel="noreferrer" className="flex items-center gap-2 border-b border-[#eee] px-3 py-2 text-[13px] text-[#1c93b5] hover:bg-[#f6f6f6]"><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2.2 9.6 6H13l-2.8 2.1L11.2 12 8 9.8 4.8 12l1-3.9L3 6h3.4z" /></svg> Share a Success Story</a>
+                    <a href="https://agentpronto.com/app/login" target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] text-[#1c93b5] hover:bg-[#f6f6f6]"><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="3" y="3" width="10" height="10" /></svg> PROLINC Account</a>
+                    <a href="https://help.cincpro.com/s/" target="_blank" rel="noreferrer" className="flex items-center gap-2 border-b border-[#eee] px-3 py-2 text-[13px] text-[#1c93b5] hover:bg-[#f6f6f6]"><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /></svg> Telecom Registration</a>
+                    <p className="px-3 pt-2 pb-1 text-[13px] font-semibold text-[#333]">Contact Us</p>
+                    <details className="px-3 py-1 text-[13px]">
+                      <summary className="flex cursor-pointer list-none items-center justify-between text-[#1c93b5]">Tech Support <svg className="h-3 w-3 text-[#888]" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></summary>
+                      <a className="mt-1 block py-1 pl-1 text-[#1c93b5]" href="mailto:support@cincpro.com">support@cincpro.com</a>
                     </details>
-                    <a href="https://www.cincpro.com/terms" target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 2h8v12H4zM6 5h4M6 8h4" /></svg> Terms and Conditions</a>
-                    <a href="https://www.cincpro.com/privacy" target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-[#f6f6f6]"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2 3 4v4c0 3 2 5 5 6 3-1 5-3 5-6V4z" /></svg> Privacy Policy</a>
+                    <details className="px-3 py-1 text-[13px]">
+                      <summary className="flex cursor-pointer list-none items-center justify-between text-[#1c93b5]">Account Manager <svg className="h-3 w-3 text-[#888]" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></summary>
+                      <a className="mt-1 block py-1 pl-1 text-[#1c93b5]" href="https://help.cincpro.com/s/" target="_blank" rel="noreferrer">Schedule a meeting</a>
+                    </details>
+                    <details className="px-3 py-1 text-[13px]">
+                      <summary className="flex cursor-pointer list-none items-center justify-between text-[#1c93b5]">Billing Support <svg className="h-3 w-3 text-[#888]" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></summary>
+                      <a className="mt-1 block py-1 pl-1 text-[#1c93b5]" href="mailto:billing@cincpro.com">billing@cincpro.com</a>
+                    </details>
+                    <details className="border-b border-[#eee] px-3 py-1 pb-2 text-[13px]">
+                      <summary className="flex cursor-pointer list-none items-center justify-between text-[#1c93b5]">Renewals/Cancelations <svg className="h-3 w-3 text-[#888]" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></summary>
+                      <a className="mt-1 block py-1 pl-1 text-[#1c93b5]" href="https://help.cincpro.com/s/" target="_blank" rel="noreferrer">Schedule a meeting</a>
+                    </details>
+                    <a href="https://www.cincpro.com/terms-conditions" target="_blank" rel="noreferrer" className="block px-3 py-2 text-[13px] text-[#333] hover:bg-[#f6f6f6]">Terms and Conditions</a>
+                    <a href="https://www.cincpro.com/privacy-policy" target="_blank" rel="noreferrer" className="block px-3 py-2 text-[13px] text-[#333] hover:bg-[#f6f6f6]">Privacy Policy</a>
                     <form action="/api/agent/logout" method="post">
-                      <button type="submit" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-[#f6f6f6]">
+                      <button type="submit" className="block w-full px-3 py-2 text-left text-[13px] text-[#1c93b5] hover:bg-[#f6f6f6]">
                         Sign Out
                       </button>
                     </form>
                   </div>
                 ) : null}
               </div>
-              <span className="grid h-8 w-8 place-items-center text-[#1c93b5]" title="Office activity" aria-hidden>
-                <svg className="h-[18px] w-[18px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M1.5 8h2.2l1.3-3.4 2.2 7.2L9.4 6l1.3 2H14.5" />
-                </svg>
-              </span>
               <button
                 type="button"
-                title="Show the full sidebar"
+                title="Activity"
+                aria-label="Activity"
+                aria-expanded={rail}
                 className={`grid h-8 w-8 place-items-center ${rail ? "text-[#1c93b5]" : "text-[#666]"}`}
                 onClick={() => setRail((value) => !value)}
               >
-                <svg className="h-[18px] w-[18px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
-                  <circle cx="8" cy="8" r="6" />
-                  <path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" />
+                <svg className="h-[18px] w-[18px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M1.5 8h2.2l1.3-3.4 2.2 7.2 1.8-5.2 1.2 1.4H14.5" />
                 </svg>
               </button>
             </div>
           </header>
-          <div className="flex min-h-0 flex-1 max-md:overflow-x-hidden">
+          <div className="relative flex min-h-0 flex-1 max-md:overflow-x-hidden">
             <main className="min-w-0 flex-1 overflow-auto px-[30px] py-4 max-md:overflow-x-hidden max-md:px-3">{children}</main>
-            {(rail || route.view === "launchpad" || route.view === "broker" || route.view === "callsummary" || route.view === "marketing") && route.view !== "website" && route.view !== "settings" && route.view !== "seller" && route.view !== "landing" && route.view !== "leadsearch" ? (
-              <aside className="flex w-[220px] shrink-0 flex-col border-l border-[#e5e5e5] bg-[#f4f4f4] max-md:hidden">
-                <div className="border-b-2 border-[#1c93b5] bg-white px-3 py-2 text-[13px] font-semibold text-[#1c93b5]">Activity</div>
-                <div className="flex flex-wrap gap-1 px-2 py-2">
-                  {["All", "Notes", "Views & Favorites", "Agent Actions", "Communications"].map((option) => (
-                    <button key={option} type="button" className={`rounded px-2 py-1 text-[11px] ${feed === option ? "bg-[#1c93b5] text-white" : "bg-white text-[#333]"}`} onClick={() => setFeed(option)}>{option}</button>
-                  ))}
+            {rail && route.view !== "website" && route.view !== "settings" && route.view !== "seller" && route.view !== "landing" && route.view !== "leadsearch" && route.view !== "broker" && route.view !== "callsummary" ? (
+              <aside className="absolute inset-y-0 right-0 z-30 flex w-[300px] flex-col border-l border-[#e5e5e5] bg-[#f4f4f4] shadow-[-8px_0_18px_rgba(0,0,0,0.08)] max-md:hidden">
+                <div className="flex items-center justify-between border-b-2 border-[#1c93b5] bg-white px-3 py-2">
+                  <span className="text-[13px] font-semibold text-[#1c93b5]">Activity</span>
+                  <select aria-label="Activity filter" className="h-7 rounded border border-[#ccc] bg-white px-2 text-[12px] text-[#333]" value={feed} onChange={(event) => setFeed(event.target.value)}>
+                    {["All", "Notes", "Views & Favorites", "Agent Actions", "Communications"].map((option) => (
+                      <option key={option}>{option}</option>
+                    ))}
+                  </select>
                 </div>
-                <div className="min-h-0 flex-1 overflow-auto px-2 [scrollbar-color:#c5c5c5_transparent]">
+                <div className="min-h-0 flex-1 overflow-auto px-2 py-2 [scrollbar-color:#c5c5c5_transparent]">
                   {activities.length ? activities.map((item) => (
-                    <a key={`${item.leadId}-${item.id}`} href={href.lead(item.leadId)} className="mb-2 flex gap-2 border border-[#e5e5e5] bg-white px-2 py-1.5 text-[12px] hover:border-[#1c93b5]">
+                    <a key={`${item.leadId}-${item.id}`} href={href.lead(item.leadId)} className="mb-2 flex gap-2 border border-[#e5e5e5] bg-white px-3 py-3 text-[12px] hover:border-[#1c93b5]">
                       <ActivityGlyph kind={item.kind} title={item.title} />
                       <span className="min-w-0">
                         <span className="font-semibold text-[#1c93b5]">{item.leadName}</span>
@@ -730,14 +802,14 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
       {modal}
       {helpOpen ? (
         <div className="fixed inset-0 z-[70]" onMouseDown={() => setHelpOpen(false)}>
-          <aside role="dialog" aria-label="Resource Center" className="absolute top-[58px] right-[88px] w-[280px] border border-[#d5d5d5] bg-white shadow-[0_8px_24px_rgba(15,23,28,0.18)]" onMouseDown={(event) => event.stopPropagation()}>
+          <aside role="dialog" aria-label="Resource Center" className="absolute top-[58px] right-[88px] w-[280px] border border-[#d5d5d5] border-t-4 border-t-[#1c93b5] bg-white shadow-[0_8px_24px_rgba(15,23,28,0.18)]" onMouseDown={(event) => event.stopPropagation()}>
             <div className="relative border-b border-[#eee] px-4 py-3 text-center">
-              <h2 className="text-[15px] font-semibold text-[#243238]">Resource Center</h2>
-              <button type="button" aria-label="Close" className="absolute top-2 right-2 grid h-6 w-6 place-items-center border border-[#ccc] text-[14px] text-[#555]" onClick={() => setHelpOpen(false)}>×</button>
+              <h2 className="text-[18px] font-normal text-[#888]">Resource Center</h2>
+              <button type="button" aria-label="Close" className="absolute top-2 right-3 text-[18px] leading-none text-[#888]" onClick={() => setHelpOpen(false)}>×</button>
             </div>
             <a className="flex items-center justify-between border-b border-[#eee] px-4 py-3 hover:bg-[#f6f6f6]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">
-              <span><span className="block text-[14px]">CINC Help Center</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">Articles, Videos & webinars</span></span>
-              <svg className="h-3 w-3 text-[#1c93b5]" viewBox="0 0 12 12" fill="currentColor" aria-hidden><path d="M4 2 8.5 6 4 10z" /></svg>
+              <span><span className="block text-[14px] text-[#333]">CINC Help Center</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">Articles, Videos & webinars</span></span>
+              <svg className="h-3 w-3 text-[#999]" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M4 2.5 8 6 4 9.5" /></svg>
             </a>
             {[
               ["CINC Product Testing", "view current tests", "https://support.cincpro.com"],
@@ -746,8 +818,8 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
               ["Upcoming Webinars", "Register Now", "https://support.cincpro.com"],
             ].map(([label, caption, link]) => (
               <a key={label} href={link} target="_blank" rel="noreferrer" className="flex w-full items-center justify-between border-b border-[#eee] px-4 py-3 text-left hover:bg-[#f6f6f6]">
-                <span><span className="block text-[14px]">{label}</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">{caption}</span></span>
-                <svg className="h-3 w-3 text-[#1c93b5]" viewBox="0 0 12 12" fill="currentColor" aria-hidden><path d="M4 2 8.5 6 4 10z" /></svg>
+                <span><span className="block text-[14px] text-[#333]">{label}</span><span className="block text-[11px] tracking-wide text-[#888] uppercase">{caption}</span></span>
+                <svg className="h-3 w-3 text-[#999]" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M4 2.5 8 6 4 9.5" /></svg>
               </a>
             ))}
           </aside>

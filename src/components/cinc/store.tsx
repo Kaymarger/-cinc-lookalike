@@ -29,6 +29,12 @@ export type Deal = {
   agent?: string;
   contractDate?: string;
   closingDate?: string;
+  dealType?: string;
+  owner?: string;
+  mls?: string;
+  commission?: string;
+  closeDate?: string;
+  description?: string;
   activity?: { id: string; kind: string; text: string; at: string }[];
 };
 
@@ -117,8 +123,8 @@ export type LandingPage = {
   active: boolean;
 };
 
-export type Note = { id: string; body: string; at: string; kind?: "Call" | "General"; pinned?: boolean };
-export type Reminder = { id: string; leadId: string; title: string; due: string; done: boolean; day: string; leadName?: string };
+export type Note = { id: string; body: string; at: string; kind?: "Call" | "General"; pinned?: boolean; by?: string };
+export type Reminder = { id: string; leadId: string; title: string; due: string; done: boolean; day: string; leadName?: string; notify?: string; createdBy?: string };
 export type Appt = {
   id: string;
   leadId: string;
@@ -298,11 +304,11 @@ export const NOTIFY_GROUPS: { title: string; items: { id: string; description: s
   {
     title: "ESSENTIAL ALERTS",
     items: [
-      { id: "New Leads", description: "When a new lead registers or is assigned to you." },
-      { id: "Reminders", description: "When a reminder is due." },
-      { id: "New Note", description: "When a teammate adds a note on your lead." },
-      { id: "Request Showing", description: "When a lead requests a showing." },
-      { id: "New Task", description: "When a task is assigned to you." },
+      { id: "New Leads", description: "Notification when a new lead is assigned to you." },
+      { id: "Reminders", description: "Notification when a reminder is due." },
+      { id: "New Note", description: "Notification when a teammate adds a note on your lead." },
+      { id: "Request Showing", description: "Notification when a lead requests a showing." },
+      { id: "New Task", description: "Notification when a task is assigned to you." },
     ],
   },
   {
@@ -427,10 +433,10 @@ function buildTemplates(): Template[] {
 
 function buildMail(): Mail[] {
   return [
-    { id: "mail-1", folder: "inbox", kind: "email", from: "Office", to: "agent", subject: "Mailbox ready", body: "Your office mailbox is ready for sample messages.", at: "9:10 AM", unread: true },
-    { id: "mail-2", folder: "inbox", kind: "text", from: "System", to: "agent", subject: "Text", body: "A text thread was logged in the office.", at: "Yesterday", unread: false },
-    { id: "mail-3", folder: "inbox", kind: "email", from: "Alerts", to: "agent", subject: "Saved search", body: "A saved search finished with no new matches.", at: "Mon", unread: false },
-    { id: "mail-4", folder: "inbox", kind: "email", from: "Office", to: "agent", subject: "Reminder", body: "One office reminder is still open.", at: "Sun", unread: true },
+    { id: "mail-1", folder: "inbox", kind: "email", from: "Office", to: "agent", subject: "Mailbox ready", body: "Your office mailbox is ready for sample messages.", at: "Dec 29, 2026", unread: true },
+    { id: "mail-2", folder: "inbox", kind: "text", from: "System", to: "agent", subject: "Text", body: "A text thread was logged in the office.", at: "Dec 28, 2026", unread: false },
+    { id: "mail-3", folder: "inbox", kind: "email", from: "Alerts", to: "agent", subject: "Saved search", body: "A saved search finished with no new matches.", at: "Dec 27, 2026", unread: false },
+    { id: "mail-4", folder: "inbox", kind: "email", from: "Office", to: "agent", subject: "Reminder", body: "One office reminder is still open.", at: "Dec 26, 2026", unread: true },
   ];
 }
 
@@ -454,6 +460,15 @@ const DEFAULT: SpaState = {
       due: "Oct 20, 2026",
       done: false,
       day: "DAY 1 (CALL)",
+      leadName: "Morgan Ellis",
+    },
+    {
+      id: "rem-today",
+      leadId: "crm-1",
+      title: "Follow up on today's showing",
+      due: "Dec 29, 2026 at 9:58 AM",
+      done: false,
+      day: "CALL",
       leadName: "Morgan Ellis",
     },
   ],
@@ -530,7 +545,7 @@ function load(raw: string | null): SpaState {
       templates: fresh ? DEFAULT.templates : parsed.templates ?? DEFAULT.templates,
       groups: (fresh ? DEFAULT.groups : parsed.groups ?? DEFAULT.groups).filter((name) => !/QA 1125/i.test(name)),
       campaigns: fresh ? DEFAULT.campaigns : parsed.campaigns ?? DEFAULT.campaigns,
-      customFilters: (parsed.customFilters ?? []).filter((name) => !/QA 1125/i.test(name)),
+      customFilters: (parsed.customFilters ?? []).filter((name) => !/QA 1125|QA 1215/i.test(name)),
       pocket: (parsed.pocket ?? []).filter((item) => !/QA 1125/i.test(item.address || "")),
       landingPages: (() => {
         const saved = (fresh ? DEFAULT.landingPages : parsed.landingPages ?? DEFAULT.landingPages).filter((page) => !/QA 1125/i.test(page.name || ""));
@@ -538,6 +553,11 @@ function load(raw: string | null): SpaState {
         return [...saved, ...DEFAULT.landingPages.filter((page) => !urls.has(page.url))];
       })(),
       notes: cleanNotes(fresh ? DEFAULT.notes : { ...DEFAULT.notes, ...parsed.notes }),
+      reminders: (() => {
+        const saved = fresh ? DEFAULT.reminders : parsed.reminders ?? DEFAULT.reminders;
+        const ids = new Set(saved.map((item) => item.id));
+        return [...saved, ...DEFAULT.reminders.filter((item) => !ids.has(item.id))];
+      })(),
       appointments: (parsed.appointments ?? []).filter((item) => !/qa audit appt/i.test(item.title || "") && !/^QA Test Event$/i.test(item.title || "")),
       deals: parsed.deals ?? [],
       leadTracks: parsed.leadTracks ?? {},

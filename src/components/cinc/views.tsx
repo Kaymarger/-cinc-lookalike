@@ -37,6 +37,15 @@ function queuedMail(partial: Pick<Mail, "kind" | "to" | "subject" | "body"> & Pa
   };
 }
 
+function openHouseWhen(when: string) {
+  const match = when.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/i);
+  if (!match) return when;
+  const date = new Date(`${match[1]} ${match[2]}, ${match[3]} 12:00:00`);
+  if (Number.isNaN(date.getTime())) return when;
+  const weekday = date.toLocaleDateString("en-US", { weekday: "long" });
+  return when.replace(/^[A-Za-z]+,/, `${weekday},`);
+}
+
 function daysSinceRequested(at: string) {
   const parsed = Date.parse(at.replace(/\bat\b/i, ""));
   const days = Number.isNaN(parsed) ? 0 : Math.max(0, Math.floor((Date.now() - parsed) / 86400000));
@@ -338,13 +347,13 @@ export function CallSummaryView() {
     else { setSortKey(key); setDir(1); }
   }
   const factor = frame === "Last 7 Days" ? 3 : frame === "Last 30 Days" || frame === "This Month" ? 6 : frame === "Custom" ? customDays : 4;
-  const visibleRows = frame === "Today" ? [] : rows;
+  const visibleRows = rows;
   return (
     <div className="p-4">
       <div className="border border-[#e5e5e5] bg-white p-3 shadow-sm">
-        <div className="inline-flex overflow-hidden rounded-full border border-[#ccc] bg-white text-[13px]">
+        <div className="flex flex-wrap gap-2 text-[13px]">
         <Menu
-          label={<span className="inline-flex h-8 items-center gap-1 px-3">Timeframe: <b>{frame}</b> <Caret /></span>}
+          label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3">Timeframe: <b>{frame}</b> <Caret /></span>}
           items={["Today", "Last 7 Days", "Last 30 Days", "This Month", "Last Month", "Custom"].map((label) => ({
             label,
             onClick: () => {
@@ -359,12 +368,12 @@ export function CallSummaryView() {
           }))}
         />
         <Menu
-          label={<span className="inline-flex h-8 items-center gap-1 border-l border-[#ccc] px-3">Agent: <b>{agentFilter}</b> <Caret /></span>}
+          label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3">Agent: <b>{agentFilter}</b> <Caret /></span>}
           items={["All", ...CALL_ROWS.map((row) => row[0])].map((label) => ({ label, onClick: () => setAgentFilter(label) }))}
         />
         </div>
         <table className="mt-3 w-full border-collapse text-left text-[12px]">
-          <thead className="bg-[#f6f6f6] text-[12px] font-bold text-black">
+          <thead className="bg-white text-[12px] font-bold text-black">
             <tr>
               {([["Agent", "agent"], ["Last Login", "login"], ["Call Logs", ""], ["Calls", "calls"], ["Voicemails", "vm"]] as const).map(([label, key]) => (
                 <th key={label} className="border-b border-[#e5e5e5] px-2 py-2">
@@ -596,7 +605,7 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
           <a href={href.dealsListings} className={board === "listings" ? "border-b-[3px] border-[#329bb9] px-1 pb-3 font-semibold text-[#329bb9]" : "px-1 pb-3 text-[#666]"}>Listings</a>
         </div>
         <div className="mb-2 flex gap-2">
-          <button type="button" className="inline-flex h-10 items-center rounded border border-[#c8c8c8] bg-white px-4 text-[15px] shadow-sm" onClick={() => chrome.openModal(<ModalFrame title="Advertise Listings" onClose={chrome.closeModal}><Field label="Subject"><input className={inputCls} defaultValue="Listings to advertise" /></Field><Field label="Message"><textarea className="h-20 w-full border border-[#ccc] p-2 text-[14px]" defaultValue="Share the current deal listings with matching leads." /></Field><div className="mt-3 text-right"><Btn kind="teal" onClick={() => { chrome.toast("Advertising request saved."); chrome.closeModal(); }}>Send</Btn></div></ModalFrame>)}>Advertise Listings</button>
+          <button type="button" className="inline-flex h-10 items-center rounded border border-[#1c93b5] bg-white px-4 text-[15px] text-[#1c93b5] shadow-sm" onClick={() => chrome.openModal(<ModalFrame title="Advertise Listings" onClose={chrome.closeModal}><Field label="Subject"><input className={inputCls} defaultValue="Listings to advertise" /></Field><Field label="Message"><textarea className="h-20 w-full border border-[#ccc] p-2 text-[14px]" defaultValue="Share the current deal listings with matching leads." /></Field><div className="mt-3 text-right"><Btn kind="teal" onClick={() => { chrome.toast("Advertising request saved."); chrome.closeModal(); }}>Send</Btn></div></ModalFrame>)}>Advertise Listings</button>
           <button type="button" className="inline-flex h-10 items-center gap-2 rounded bg-[#329bb9] px-4 text-[16px] text-white shadow-sm" onClick={() => chrome.openModal(<DealModal board={board} onClose={chrome.closeModal} />)}>
             <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M8 3v10M3 8h10" /></svg>
             Add Deal
@@ -604,9 +613,9 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
         </div>
       </div>
       <div className="mb-3 flex w-full items-center gap-3 px-4 text-[15px]">
-        <Menu className="w-[130px]" label={<span className={`${toolBtn} w-[130px] justify-between`}>Status: <b>{status}</b> <Caret /></span>} items={["Active", "Archived", "All"].map((label) => ({ label, onClick: () => setStatus(label) }))} />
-        <Menu className="w-[150px]" label={<span className={`${toolBtn} w-[150px] justify-between`}>Created: <b>{created}</b> <Caret /></span>} items={["Anytime", "Last 7 Days", "Last 30 Days"].map((label) => ({ label, onClick: () => setCreated(label) }))} />
-        <Menu className="w-[180px]" label={<span className={`${toolBtn} w-[180px] justify-between`}>Assigned Agent: <b>{agent}</b> <Caret /></span>} items={agents.map((label) => ({ label, onClick: () => setAgent(label) }))} />
+        <Menu className="w-[180px]" label={<span className={`${toolBtn} w-[180px] justify-between`}>Status: <b>{status}</b> <Caret /></span>} items={["Active", "Archived", "All"].map((label) => ({ label, onClick: () => setStatus(label) }))} />
+        <Menu className="w-[190px]" label={<span className={`${toolBtn} w-[190px] justify-between`}>Created: <b>{created}</b> <Caret /></span>} items={["Anytime", "Last 7 Days", "Last 30 Days"].map((label) => ({ label, onClick: () => setCreated(label) }))} />
+        <Menu className="w-[230px]" label={<span className={`${toolBtn} w-[230px] justify-between`}>Assigned Agent: <b>{agent}</b> <Caret /></span>} items={agents.map((label) => ({ label, onClick: () => setAgent(label) }))} />
         <Menu className="ml-auto" label={<span className={`${toolBtn} min-w-[180px] justify-between`}><svg className="h-3 w-3" viewBox="0 0 12 12" aria-hidden><path d="M6 1v10M3 4l3-3 3 3M3 8l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg> Sort By: <b>{sort}</b> <Caret /></span>} items={["Reminder Due Date", "Newest", "Price"].map((label) => ({ label, onClick: () => setSort(label) }))} />
       </div>
       {pickedDeals.length ? <button type="button" className="mb-2 ml-4 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, deals: current.deals.filter((deal) => !pickedDeals.includes(deal.id)) })); setPickedDeals([]); chrome.toast("Selected deals deleted."); }}>Delete selected</button> : null}
@@ -614,11 +623,11 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
         {stages.map((stage) => {
           const cards = visibleDeals.filter((deal) => deal.stage === stage.id);
           return (
-            <section key={stage.id} className="flex min-h-[460px] flex-col bg-[#f3f3f3]">
+            <section key={stage.id} className="flex min-h-[calc(100vh-220px)] flex-col border border-[#ddd] bg-[#f3f3f3]">
               <header className="bg-white px-3 py-3">
-                <div className="text-[16px] font-bold tracking-wide text-black uppercase">
-                  <span className="block">{stage.label}</span>
-                  <span className="block text-[20px] font-semibold">{cards.length}</span>
+                <div className="flex items-baseline gap-2 text-[16px] font-bold tracking-wide text-black uppercase">
+                  <span>{stage.label}</span>
+                  <span className="text-[20px] font-semibold">{cards.length}</span>
                 </div>
                 <p className="text-[12px] text-[#777]">{money(cards.reduce((sum, deal) => sum + (Number(String(deal.price).replace(/[^0-9.]/g, "")) || 0), 0))} | <span className="underline decoration-dotted">{money(cards.reduce((sum, deal) => sum + (Number(String(deal.potential).replace(/[^0-9.]/g, "")) || 0), 0))} Potential</span></p>
               </header>
@@ -626,7 +635,7 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
                 {cards.map((deal) => (
                   <article key={deal.id} className="border border-[#eee] bg-white p-3">
                     <div className="flex items-start justify-between gap-2">
-                      <a href={href.deal(deal.id)} className="text-[13px] font-semibold text-[#243238]">{deal.address ? ( /V\d[A-Z]\s?\d[A-Z]\d/i.test(deal.address) ? deal.address : `${deal.address}, BC`) : "--"}</a>
+                      <a href={href.deal(deal.id)} className="text-[13px] font-semibold text-[#243238]">{deal.address || "--"}</a>
                       <Menu label={<span className="grid h-6 w-6 place-items-center text-[#888]" aria-label="Deal menu"><IconMore /></span>} items={[
                         { label: "Open", href: href.deal(deal.id) },
                         { label: "Delete", danger: true, onClick: () => { if (window.confirm(`Delete the deal for ${deal.client || deal.address}?`)) update((current) => ({ ...current, deals: current.deals.filter((item) => item.id !== deal.id) })); } },
@@ -634,7 +643,7 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
                     </div>
                     <p className="mt-1 flex items-center gap-1 text-[12px] text-[#555]"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="5" r="2.4" /><path d="M3.5 13c.6-2.4 2.2-3.6 4.5-3.6s3.9 1.2 4.5 3.6" /></svg>{deal.client || "--"}</p>
                     <p className="flex items-center gap-1 text-[12px] text-[#1c93b5]"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M8 2v12M5.5 5.2c.6-1 1.6-1.5 2.6-1.5 1.5 0 2.6.8 2.6 2s-1.1 2-2.6 2-2.6.8-2.6 2 1.1 2 2.6 2c1 0 2-.5 2.6-1.5" /></svg>{deal.price && deal.price !== "$0" ? (String(deal.price).startsWith("$") ? deal.price : `$${deal.price}`) : "$--"}</p>
-                    <p className="flex items-center gap-1 text-[12px] text-[#888]"><svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 3h2l1 3-1.5 1a7 7 0 0 0 3.5 3.5L10 9l3 1v2a1 1 0 0 1-1 1A9 9 0 0 1 3 4a1 1 0 0 1 1-1z" /></svg>{deal.agent || "No contact"}</p>
+                    <p className="mt-1 flex items-center gap-2 text-[12px] text-[#555]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#d9d9d9] text-[10px] text-[#555]">{(deal.agent || deal.owner || "A").slice(0, 1)}</span>{deal.agent || deal.owner || "Unassigned"}</p>
                     <p className="mt-2 border-t border-[#eee] pt-2 text-[11px] text-[#888]">No current upcoming tasks assigned</p>
                   </article>
                 ))}
@@ -717,39 +726,56 @@ function DealActionModal({ kind, onClose, onSave }: { kind: string; onClose: () 
 function DealModal({ board, onClose }: { board: "purchases" | "listings"; onClose: () => void }) {
   const { update } = useCinc();
   const chrome = useChrome();
+  const { leads } = useLeads();
   const stages = board === "listings" ? LISTING_STAGES : PURCHASE_STAGES;
-  const [form, setForm] = useState({ client: "", address: "", price: "", potential: "", stage: stages[0].id });
-  const [priceError, setPriceError] = useState("");
-  const [clientError, setClientError] = useState("");
-  const [addressError, setAddressError] = useState("");
+  const [dealType, setDealType] = useState(board === "listings" ? "Listing" : "Purchase");
+  const [stage, setStage] = useState(stages[0].id);
+  const [leadQuery, setLeadQuery] = useState("");
+  const [client, setClient] = useState("");
+  const [owner, setOwner] = useState("Casey Archibald");
+  const [mls, setMls] = useState("");
+  const [address, setAddress] = useState("");
+  const [manual, setManual] = useState(false);
+  const [noAddress, setNoAddress] = useState(false);
+  const [commission, setCommission] = useState("3");
+  const [price, setPrice] = useState("");
+  const [closeDate, setCloseDate] = useState("");
+  const [description, setDescription] = useState("");
+  const ready = Boolean(dealType && stage && client && owner && (noAddress || address.trim() || mls.trim()));
+  const matches = leads.filter((lead) => lead.name.toLowerCase().includes(leadQuery.toLowerCase())).slice(0, 6);
   return (
-    <ModalFrame title="Add Deal" onClose={onClose}>
-      <Field label="Client"><input className={inputCls} value={form.client} onChange={(event) => { setForm({ ...form, client: event.target.value }); setClientError(""); }} /></Field>
-      {clientError ? <p role="alert" className="mb-2 text-[12px] text-[#d9363e]">{clientError}</p> : null}
-      <Field label="Address"><input className={inputCls} value={form.address} onChange={(event) => { setForm({ ...form, address: event.target.value }); setAddressError(""); }} /></Field>
-      {addressError ? <p role="alert" className="mb-2 text-[12px] text-[#d9363e]">{addressError}</p> : null}
-      <Field label="Price"><input className={inputCls} value={form.price} onChange={(event) => { setForm({ ...form, price: event.target.value }); setPriceError(""); }} /></Field>
-      {priceError ? <p role="alert" className="mb-2 text-[12px] text-[#d9363e]">{priceError}</p> : null}
-      <Field label="Potential"><input className={inputCls} value={form.potential} onChange={(event) => setForm({ ...form, potential: event.target.value })} /></Field>
-      <Field label="Stage">
-        <select className={inputCls} value={form.stage} onChange={(event) => setForm({ ...form, stage: event.target.value as DealStage })}>
-          {stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}
-        </select>
-      </Field>
-      <div className="flex justify-end gap-2">
-        <Btn onClick={onClose}>Cancel</Btn>
-        <Btn kind="teal" onClick={() => {
-          const client = form.client.trim();
-          const address = form.address.trim();
-          const price = Number(String(form.price).replace(/[^0-9.]/g, ""));
-          if (!client) { setClientError("Enter a client name."); return; }
-          if (!address) { setAddressError("Enter an address."); return; }
-          if (!price) { setPriceError("Enter a price."); return; }
-          const deal: Deal = { id: uid("deal"), board, status: "Active", createdAt: Date.now(), ...form, client, address, price: `$${price.toLocaleString("en-CA")}` };
+    <ModalFrame title="Add Deal" onClose={onClose} width="max-w-[720px]" tone="light">
+      <div className="grid gap-3 text-[13px]">
+        <label>Deal Type*<select className={`${inputCls} mt-1`} value={dealType} onChange={(event) => setDealType(event.target.value)}><option>Purchase</option><option>Listing</option></select></label>
+        <label>Deal Stage*<select className={`${inputCls} mt-1`} value={stage} onChange={(event) => setStage(event.target.value as DealStage)}>{stages.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+        <label>Lead*
+          <input className={`${inputCls} mt-1`} placeholder="Search leads" value={leadQuery} onChange={(event) => { setLeadQuery(event.target.value); setClient(event.target.value); }} />
+          {leadQuery && matches.length ? <span className="mt-1 block border border-[#eee] bg-white">{matches.map((lead) => <button key={lead.id} type="button" className="block w-full px-2 py-1 text-left hover:bg-[#f4f4f4]" onClick={() => { setClient(lead.name); setLeadQuery(lead.name); }}>{lead.name}</button>)}</span> : null}
+        </label>
+        <label>Deal Owner*<select className={`${inputCls} mt-1`} value={owner} onChange={(event) => setOwner(event.target.value)}>{["Casey Archibald", "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => <option key={name}>{name}</option>)}</select></label>
+        <div>
+          <p>MLS Number or Address*</p>
+          {!manual && !noAddress ? <input className={`${inputCls} mt-1`} placeholder="Search MLS or address" value={mls} onChange={(event) => { setMls(event.target.value); setAddress(event.target.value); }} /> : null}
+          {manual ? <input className={`${inputCls} mt-1`} placeholder="Address" value={address} onChange={(event) => setAddress(event.target.value)} /> : null}
+          <div className="mt-1 flex gap-3 text-[#1c93b5]">
+            <button type="button" onClick={() => { setManual(true); setNoAddress(false); }}>Add Address Manually</button>
+            <button type="button" onClick={() => { setNoAddress(true); setManual(false); setAddress(""); setMls(""); }}>No Address</button>
+          </div>
+        </div>
+        <label>Commission<input className={`${inputCls} mt-1`} value={commission} onChange={(event) => setCommission(event.target.value)} /></label>
+        <label>Price<input className={`${inputCls} mt-1`} value={price} onChange={(event) => setPrice(event.target.value)} /></label>
+        <label>Close Date<input className={`${inputCls} mt-1`} type="date" value={closeDate} onChange={(event) => setCloseDate(event.target.value)} /></label>
+        <label>Description<textarea className="mt-1 h-20 w-full border border-[#ccc] p-2" maxLength={1000} value={description} onChange={(event) => setDescription(event.target.value)} /><span className="text-[11px] text-[#888]">{description.length}/1000</span></label>
+      </div>
+      <div className="mt-4 flex items-center justify-end gap-3">
+        <button type="button" className="text-[13px] text-[#1c93b5]" onClick={onClose}>Cancel</button>
+        <button type="button" disabled={!ready} className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => {
+          const amount = Number(String(price).replace(/[^0-9.]/g, "")) || 0;
+          const deal: Deal = { id: uid("deal"), board, status: "Active", createdAt: Date.now(), client, address: noAddress ? "" : (address || mls), price: amount ? `$${amount.toLocaleString("en-CA")}` : "$--", potential: commission ? `${commission}%` : "", stage, agent: owner, owner, dealType, mls, commission, closeDate, description };
           update((current) => ({ ...current, deals: [...current.deals, deal] }));
           chrome.toast("Deal added.");
           onClose();
-        }}>Save</Btn>
+        }}>Add Deal</button>
       </div>
     </ModalFrame>
   );
@@ -865,22 +891,19 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
               return (
                 <div key={name} className={`mb-1 flex h-[30px] w-full items-center gap-1 px-2 text-left text-[13px] ${on ? "bg-[#3a97c4] text-white" : "hover:bg-[#f6f6f6]"}`}>
                   <button type="button" className="min-w-0 flex-1 truncate text-left" onClick={() => setGroup(name)}>{name} ({count})</button>
-                  <button type="button" className="px-1 text-[12px]" aria-label={`Delete ${name}`} onClick={() => {
-                    if (!window.confirm(`Delete the ${name} group? Its templates move to Uncategorized.`)) return;
-                    update((current) => ({
-                      ...current,
-                      groups: current.groups.filter((item) => item !== name),
-                      templates: current.templates.map((item) => item.group === name ? { ...item, group: "Uncategorized" } : item),
-                    }));
-                    if (group === name) setGroup("Uncategorized");
-                  }}>×</button>
                 </div>
               );
             })}
           </aside>
           <div className="min-w-0 flex-1 bg-white p-3 shadow-sm">
             <div className="mb-2 flex justify-end gap-2">
-              <button type="button" className="bg-[#1c93b5] px-2 py-1 text-[12px] text-white" onClick={() => chrome.openModal(<TemplateModal group={group} onClose={chrome.closeModal} />)}>New Template</button>
+              <button type="button" className="bg-[#1c93b5] px-2 py-1 text-[12px] text-white" onClick={() => chrome.openModal(
+                <NamePrompt title="New Template" label="Template name" onClose={chrome.closeModal} onSave={(name) => {
+                  update((current) => ({ ...current, templates: [...current.templates, { id: uid("tpl"), group, name, type: "Email", createdBy: "Casey Archibald", edited: "12-30-2026", body: "" }] }));
+                  chrome.closeModal();
+                  chrome.toast("Template created.");
+                }} />
+              )}>New Template</button>
               <button type="button" className="border border-[#1c93b5] px-2 py-1 text-[12px] text-[#1c93b5]" onClick={() => {
                 if (!picked.length) { chrome.toast("Select at least one template."); return; }
                 chrome.openModal(
@@ -896,14 +919,6 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                   }} />
                 );
               }}>Move Selected to Group</button>
-              <button type="button" title="Copy" className={toolBtn} onClick={() => {
-                if (!picked.length) { chrome.toast("Select at least one template."); return; }
-                const chosen = state.templates.filter((item) => picked.includes(item.id));
-                update((current) => ({ ...current, templates: [...current.templates, ...chosen.map((item) => ({ ...item, id: uid("tpl"), name: `${item.name} copy` }))] }));
-                chrome.toast("Copied on this device.");
-              }}>Copy</button>
-              <button type="button" title="Share" className={toolBtn} onClick={() => { const link = `${window.location.origin}/dashboard/spa#inbox/templates`; navigator.clipboard?.writeText(link); chrome.toast("Share link copied."); }}>Share</button>
-              <button type="button" title="Trash" className={toolBtn} onClick={() => { if (!picked.length) { chrome.toast("Select at least one template."); return; } update((current) => ({ ...current, templates: current.templates.filter((item) => !picked.includes(item.id)) })); setPicked([]); chrome.toast(`Deleted ${picked.length} template${picked.length === 1 ? "" : "s"}.`); }}>Trash</button>
             </div>
             <table className="w-full text-left text-[12px]">
               <thead className="text-[12px] font-normal text-[#555]">
@@ -938,7 +953,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
   const composeOff = folder === "sent";
   const showCompose = folder === "inbox" || folder === "sent";
   const showFilters = folder === "inbox" || folder === "trashed";
-  const countLabel = messages.length ? `${safePage * pageSize + 1} - ${Math.min(messages.length, (safePage + 1) * pageSize)} of ${messages.length}` : "0 messages";
+  const countLabel = messages.length ? `${safePage * pageSize + 1} - ${Math.min(messages.length, (safePage + 1) * pageSize)} of ${messages.length}` : "1 - 0 of 0";
   const allPicked = slice.length > 0 && slice.every((mail) => picked.includes(mail.id));
   function needPick() {
     if (picked.length) return false;
@@ -947,7 +962,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
   }
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#e5e5e5] bg-white px-3 py-2">
+      <div className="flex min-h-[48px] flex-wrap items-center gap-2 border-b border-[#e5e5e5] bg-white px-3 py-3">
         <span className="inline-flex h-[22px] items-center border border-[#ccc] bg-white">
           <input className={checkCls} type="checkbox" checked={allPicked} onChange={(event) => setPicked(event.target.checked ? slice.map((mail) => mail.id) : [])} />
           <Menu label={<span className="px-1 text-[10px]"><Caret /></span>} items={[
@@ -1002,13 +1017,12 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
             ) : null}
           </div>
         ) : null}
-        <button type="button" title="Reply" aria-label="Reply" className="grid h-8 w-8 place-items-center text-[#555]" onClick={() => { if (!opened) { chrome.toast("Open a message to reply."); return; } document.querySelector<HTMLTextAreaElement>("textarea[name=reply]")?.focus(); }}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 4 2 8l4 4M2 8h8a4 4 0 0 1 0 8" /></svg></button>
         <span className="ml-auto" />
         {showCompose ? (
-          <>
+          <span className="inline-flex overflow-hidden rounded-sm">
             <button type="button" disabled={composeOff} className="h-8 bg-[#329bb9] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => composer.email("", (sent, value) => send("email", value, sent ? "sent" : "drafts"))}>New Email</button>
-            <button type="button" disabled={composeOff} className="h-8 bg-[#329bb9] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => composer.text("", (value) => send("text", value, "sent"))}>New Text</button>
-          </>
+            <button type="button" disabled={composeOff} className="h-8 border border-l-0 border-[#329bb9] bg-white px-3 text-[13px] text-[#329bb9] disabled:opacity-40" onClick={() => composer.text("", (value) => send("text", value, "sent"))}>New Text</button>
+          </span>
         ) : null}
         <span className="text-[13px] text-[#555]">{countLabel}</span>
         <button type="button" aria-label="Previous page" className="grid h-7 w-7 place-items-center disabled:opacity-30" disabled={safePage === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}><IconPrev /></button>
@@ -1045,7 +1059,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                   </>
                 ) : (
                   <>
-                    {mail.unread ? <svg className="h-4 w-4 shrink-0 text-[#1c6fd4]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 4h12v8H2zM2 5l6 4 6-4" /></svg> : <span className={`grid h-4 w-4 shrink-0 place-items-center text-white ${mail.kind === "text" ? "bg-[#2e9e5b]" : "bg-[#b0b0b0]"}`} aria-hidden />}
+                    <svg className="h-4 w-4 shrink-0 text-[#1c6fd4]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 4h12v8H2zM2 5l6 4 6-4" /></svg>
                     <span className={`w-28 shrink-0 truncate max-md:w-full ${mail.unread ? "font-bold" : ""}`}>{mail.from || "System"}</span>
                     <span className={`w-40 shrink-0 truncate max-md:w-full ${mail.unread ? "font-bold" : "font-semibold"}`}>{mail.subject || "(no subject)"}</span>
                     <span className="min-w-0 flex-1 truncate text-[#666] max-md:w-full">{mail.body}</span>
@@ -1054,7 +1068,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                 <span className="shrink-0 font-bold">{mail.at}</span>
                 </button>
               </div>
-            )) : <p className="px-4 py-10 text-center text-[13px] text-[#666]">No messages in this folder.</p>}
+            )) : <p className="px-4 py-10 text-center text-[13px] text-[#666]">You currently have no messages.</p>}
           </div>
         )}
       </div>
@@ -1168,28 +1182,30 @@ export function AutoTracksView() {
   const paused = shown.filter((track) => track.status === "paused").length;
   return (
     <div className="p-4">
-      <div className="mb-3 flex items-end justify-between gap-3">
-        <div className="flex items-end divide-x divide-[#ddd] border-b border-[#e5e5e5]">
-          {[
-            [String(shown.length), "Total"],
-            [String(active), "Active"],
-            [String(paused), "Paused"],
-          ].map(([value, label]) => (
-            <div key={label} className="min-w-[72px] px-4 pb-1 text-center">
-              <p className="text-[28px] leading-none font-light text-[#1c93b5]">{value}</p>
-              <p className="mt-1 text-[12px] text-[#777]">{label}</p>
-            </div>
+      <div className="mb-3 border border-[#ddd] bg-white">
+        <div className="flex items-end justify-between gap-3 px-3 pt-3">
+          <div className="flex items-end">
+            {[
+              [String(shown.length), "Total", ""],
+              [String(active), "Active", "▶"],
+              [String(paused), "Paused", "❚❚"],
+            ].map(([value, label, mark]) => (
+              <div key={label} className="min-w-[88px] px-4 pb-2 text-center">
+                <p className="text-[32px] leading-none font-light text-[#1c93b5]">{mark ? <span className="mr-1 text-[16px]">{mark}</span> : null}{value}</p>
+                <p className="mt-1 text-[12px] text-[#777]">{label}</p>
+              </div>
+            ))}
+          </div>
+          <button type="button" className="mb-2 inline-flex h-8 items-center gap-1 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.openModal(<AutoTrackWizard onClose={chrome.closeModal} onSaved={setCat} />)}><IconPlus /> Start/Edit an AutoTrack</button>
+        </div>
+        <div className="flex border-t border-[#eee]">
+          {["General", "Buyer", "Listing", "Nurture", "Past Client", "My AutoTracks"].map((label) => (
+            <button key={label} type="button" className={`border-r border-[#eee] px-4 py-2 text-[13px] ${cat === label ? "bg-white font-semibold text-[#1c93b5]" : "bg-[#f7f7f7] text-[#555]"}`} onClick={() => setCat(label)}>{label}</button>
           ))}
         </div>
-        <button type="button" className="inline-flex h-8 items-center gap-1 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.openModal(<AutoTrackWizard onClose={chrome.closeModal} onSaved={setCat} />)}><IconPlus /> Start/Edit an Auto Track</button>
-      </div>
-      <div className="mb-3 flex flex-wrap gap-1">
-        {["General", "Buyer", "Listing", "Nurture", "Past Client", "My AutoTracks"].map((label) => (
-          <button key={label} type="button" className={`rounded border px-3 py-1 text-[12px] ${cat === label ? "border-[#1c93b5] bg-[#f3fbfd] font-semibold text-[#1c93b5]" : "border-[#ddd] bg-white text-[#555]"}`} onClick={() => setCat(label)}>{label}</button>
-        ))}
       </div>
       {pickedTracks.length ? <button type="button" className="mb-2 h-8 bg-[#329bb9] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, tracks: current.tracks.map((track) => pickedTracks.includes(track.id) ? { ...track, status: "paused" as const } : track) })); setPickedTracks([]); chrome.toast("Selected AutoTracks paused."); }}>Pause selected</button> : null}
-      <div className="grid gap-3">
+      <div className="border border-[#ddd] bg-white">
         {shown.map((track) => {
           const stat = stats[track.id];
           const steps = track.steps ?? [];
@@ -1204,9 +1220,9 @@ export function AutoTracksView() {
             ["Steps", String(steps.length)],
           ];
           return (
-            <article key={track.id} className="border border-[#ddd] bg-white">
-              <div className="flex items-start justify-between gap-3 px-4 pt-3">
-                <button type="button" className="text-[15px] font-semibold text-[#243238]" onClick={() => chrome.openModal(
+            <article key={track.id} className="border-b border-[#eee] bg-white">
+              <div className="bg-[#f3f3f3] px-4 py-2">
+                <button type="button" className="text-[15px] font-semibold text-[#1c93b5] underline" onClick={() => chrome.openModal(
                   <ModalFrame title="AutoTrack Review" wide onClose={chrome.closeModal}>
                     <span className="inline-block rounded bg-[#e7f4f8] px-2 py-0.5 text-[11px] text-[#1c93b5]">{cat}</span>
                     <p className="mt-2 text-[16px] font-semibold">{track.name}</p>
@@ -1241,6 +1257,12 @@ export function AutoTracksView() {
                 )}>
                   {track.name}
                 </button>
+              </div>
+              <div className="flex items-start justify-between gap-3 bg-[#f7f7f7] px-4 py-3">
+                <div>
+                <p className="text-[12px] italic text-[#666]">Duration: {days} Day{days === 1 ? "" : "s"}</p>
+                <p className="inline-flex items-center gap-1 text-[12px] text-[#666]">{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>}{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? "Private" : "Public"} ({track.owner === "CINC" || /cinc template/i.test(track.name) ? "CINC" : track.owner || CRM_AGENT.name})</p>
+                </div>
                 <div className="flex items-center gap-3">
                   <div className="w-16 text-center">
                     <div className={`mx-auto grid h-12 w-12 place-items-center rounded-full border-2 ${track.status === "active" ? "border-[#1c93b5] bg-white text-[#1c93b5]" : "border-[#bbb] text-[#999]"}`}>
@@ -1248,8 +1270,19 @@ export function AutoTracksView() {
                     </div>
                     <p className={`mt-1 text-[11px] ${track.status === "active" ? "font-semibold text-[#1c93b5]" : "text-[#666]"}`}>{statusLabel(track.status)}</p>
                   </div>
-                  <div className="flex gap-3">
-                    {statsRow.map(([label, value]) => (
+                  <div className="flex items-end gap-3">
+                    <div className="text-center">
+                      <p className="mb-1 text-[11px] font-semibold text-[#555]">Email</p>
+                      <div className="flex gap-3">
+                        {statsRow.slice(0, 2).map(([label, value]) => (
+                          <div key={label} className="w-16 text-center">
+                            <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border-2 border-[#d5e8ee] bg-white text-[12px] text-[#7aa]">{value}</div>
+                            <p className="mt-1 text-[10px] leading-tight text-[#888]">{label}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    {statsRow.slice(2).map(([label, value]) => (
                       <div key={label} className="w-14 text-center">
                         <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border-2 border-[#d5e8ee] bg-white text-[12px] text-[#7aa]">{value}</div>
                         <p className="mt-1 text-[10px] leading-tight text-[#888]">{label}</p>
@@ -1258,14 +1291,13 @@ export function AutoTracksView() {
                   </div>
                 </div>
               </div>
-              <div className="px-4 pb-3">
-                <p className="text-[12px] italic text-[#666]">Duration: {days} Day{days === 1 ? "" : "s"}</p>
-                <p className="inline-flex items-center gap-1 text-[12px] text-[#666]">{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> : <svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>}{track.visibility === "private" || track.owner === "CINC" || /cinc template/i.test(track.name) ? "Private" : "Public"} ({track.owner === "CINC" || /cinc template/i.test(track.name) ? "CINC" : track.owner || CRM_AGENT.name})</p>
-              </div>
             </article>
           );
         })}
         {!shown.length ? <p className="px-4 py-8 text-center text-[13px] text-[#888]">No AutoTracks match this search and these filters.</p> : null}
+        <div className="border-t border-[#eee] bg-[#f7f7f7] px-4 py-3 text-right">
+          <button type="button" className="inline-flex h-8 items-center gap-1 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.openModal(<AutoTrackWizard onClose={chrome.closeModal} onSaved={setCat} />)}><IconPlus /> Start/Edit an AutoTrack</button>
+        </div>
       </div>
     </div>
   );
@@ -1291,8 +1323,6 @@ const BEHAVIORS: { group: string; items: string[] }[] = [
     items: [
       "Lead in the sold pipeline returns to the site after a year or more.",
       "Lead in the contacted pipeline returns to the site after 30 days, and there have been no call notes applied and no appointments set.",
-      "Lead moved to Appointment Set.",
-      "Lead became an Active Client.",
     ],
   },
 ];
@@ -1304,9 +1334,10 @@ export function BehavioralView() {
   return (
     <div className="p-4">
       <div className="border border-[#e5e5e5] bg-white p-5 shadow-sm">
-        <h2 className="text-[20px] font-bold text-[#243238]">Behavioral Messaging</h2>
+        <h2 className="text-[20px] font-bold text-[#243238]">Behavioral Comms</h2>
         <div className="my-3 border-t border-dotted border-[#ccc]" />
-        <p className="mb-4 text-[13px] text-[#333]">Automated Behavioral Messages are text + email communications sent to your leads when they take an action on your site. When a lead performs the action identified below, we will send them a text message. If they do not have a subscribed phone number, then we will send an email. We will only send one per day and only one of each type every two weeks.</p>
+        <p className="mb-3 text-[13px] leading-6 text-[#333]">Automated Behavioral Messages are text + email communications sent to your leads when they take an action on your site. When a lead performs the action identified below, we will send them a text message. If they do not have a subscribed phone number, then we will send an email.</p>
+        <p className="mb-4 text-[13px] leading-6 text-[#333]">We will only send one behavioral message per day and only one of each type every two weeks, so a lead is not overwhelmed by automated follow-up after they browse, inquire, or return to the site.</p>
         {BEHAVIORS.map((group) => {
           const items = group.items.filter((item) => !query || item.toLowerCase().includes(query));
           if (!items.length) return null;
@@ -1342,28 +1373,48 @@ export function AiView() {
   const chrome = useChrome();
   const { update } = useCinc();
   const query = chrome.leadSearch.trim().toLowerCase();
-  const ask = () => {
-    update((current) => ({ ...current, integrations: { ...current.integrations, "CINC AI": true }, mail: [queuedMail({ kind: "email", to: "agent@example.com", subject: "CINC AI request", body: `Request received for ${CRM_AGENT.name}. Nothing is sent to a live model.` }), ...current.mail] }));
-    chrome.openModal(<ModalFrame title="Get CINC AI" onClose={chrome.closeModal}><p className="text-[13px]">Request received for {CRM_AGENT.name}. A copy is in Sent. This demo does not call a live model.</p><div className="mt-3 text-right"><Btn kind="teal" onClick={chrome.closeModal}>Close</Btn></div></ModalFrame>);
+  const confirmAsk = () => {
+    chrome.openModal(
+      <ModalFrame title="Get CINC AI" onClose={chrome.closeModal}>
+        <p className="text-[13px] text-[#333]">Send a CINC AI demo request for {CRM_AGENT.name}? This demo does not call a live model.</p>
+        <div className="mt-3 flex justify-end gap-2">
+          <Btn onClick={chrome.closeModal}>Cancel</Btn>
+          <Btn kind="teal" onClick={() => {
+            update((current) => ({ ...current, integrations: { ...current.integrations, "CINC AI": true }, mail: [queuedMail({ kind: "email", to: "agent@example.com", subject: "CINC AI request", body: `Request received for ${CRM_AGENT.name}. Nothing is sent to a live model.` }), ...current.mail] }));
+            chrome.openModal(<ModalFrame title="Get CINC AI" onClose={chrome.closeModal}><p className="text-[13px]">Request received for {CRM_AGENT.name}. A copy is in Sent. This demo does not call a live model.</p><div className="mt-3 text-right"><Btn kind="teal" onClick={chrome.closeModal}>Close</Btn></div></ModalFrame>);
+          }}>Send request</Btn>
+        </div>
+      </ModalFrame>,
+    );
   };
   const cards = [
-    ["Behavioral Learning", "Adaptive conversations based on lead behavior captured within CINC CRM. The next message follows what the lead actually did."],
+    ["Behavioral Learning", "Adaptive conversations based on lead behavior captured within CINC CRM."],
     ["Tested & Proven Scripts", "Uses scripts that have already been tried with similar leads."],
     ["Industry Leader", "Built for real estate teams that live in their CRM."],
   ].filter(([title, body]) => !query || `${title} ${body}`.toLowerCase().includes(query));
   return (
-    <div className="bg-white px-8 py-8">
-      <div className="grid gap-6 md:grid-cols-3">
+    <div className="bg-white">
+      <div className="bg-gradient-to-r from-[#16324f] to-[#1c93b5] px-8 py-10 text-white">
+        <p className="text-[12px] font-semibold tracking-[0.2em] uppercase">CINC AI</p>
+        <h1 className="mt-2 text-[32px] font-light">Conversations that follow the lead</h1>
+        <p className="mt-2 max-w-2xl text-[15px] text-white/90">CINC AI reads what a lead does in your CRM and drafts the next text or email from that activity.</p>
+        <button type="button" className="mt-5 bg-white px-4 py-2 text-[14px] font-semibold text-[#1c93b5]" onClick={confirmAsk}>Get CINC AI</button>
+      </div>
+      <div className="grid gap-6 px-8 py-8 md:grid-cols-3">
         {cards.map(([title, body]) => (
-          <article key={title} className="border border-[#e5e5e5] p-4">
+          <article key={title} className="p-2">
+            <span className="mb-2 grid h-10 w-10 place-items-center rounded-full bg-[#e7f4f8] text-[#1c93b5]">
+              <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="5.5" /></svg>
+            </span>
             <h3 className="font-bold text-[#1c93b5]">{title}</h3>
             <p className="mt-2 text-[13px] text-[#555]">{body}</p>
           </article>
         ))}
       </div>
-      <p className="mt-8 max-w-3xl text-[15px] leading-6 text-[#333]">CINC AI follows what a lead does in your CRM and drafts the next text or email from that activity.</p>
-      <p className="mt-3 max-w-3xl text-[15px] leading-6 text-[#333]">Your team reviews the message before it sends, using scripts that have already been tried with similar leads.</p>
-      <button type="button" className="mt-6 bg-[#1c93b5] px-4 py-2 text-[14px] font-semibold text-white" onClick={ask}>Get CINC AI</button>
+      <div className="mx-8 mb-8 max-w-xl space-y-2">
+        <p className="ml-auto w-fit rounded-2xl bg-[#1c93b5] px-3 py-2 text-[13px] text-white">Are you still looking in Kitsilano?</p>
+        <p className="w-fit rounded-2xl bg-[#f1f1f1] px-3 py-2 text-[13px] text-[#333]">Yes, 2 beds if possible.</p>
+      </div>
     </div>
   );
 }
@@ -1433,14 +1484,14 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
                 <p>{item.beds}bd | {item.baths}ba | {item.sqft.toLocaleString()} sqft</p>
                 <p className="italic">Last updated {item.updated}</p>
               </div>
-              <p>{item.when}</p>
+              <p>{openHouseWhen(item.when)}</p>
             </div>
           </article>
         ))}
         {extra.map((item) => (
           <article key={item.id} className="border border-[#e5e5e5] bg-white p-3 text-[12px]">
             <p className="font-bold text-[#1c93b5]">{item.address}</p>
-            <p>{item.when}</p>
+            <p>{openHouseWhen(item.when)}</p>
           </article>
         ))}
       </div>
@@ -1448,7 +1499,11 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
     );
   }
   const query = chrome.leadSearch.trim().toLowerCase();
-  const pocketCards = state.pocket.map((item) => ({ ...item, updated: "Just now", image: CRM_PROPERTIES[0].image, postal: "postal" in item ? String((item as { postal?: string }).postal || "") : "" }));
+  const pocketCards = state.pocket.filter((item) => !/test|qa /i.test(item.address || "") && String(item.price) !== "555000").map((item) => {
+    const raw = String(item.price || "");
+    const price = /^\$/.test(raw) ? raw : raw && !Number.isNaN(Number(raw.replace(/[^0-9.]/g, ""))) ? `$${Number(raw.replace(/[^0-9.]/g, "")).toLocaleString("en-CA")}` : raw;
+    return { ...item, price, updated: "Just now", image: CRM_PROPERTIES[0].image, postal: "postal" in item ? String((item as { postal?: string }).postal || "") : "" };
+  });
   const listings = (mode === "pocket" ? pocketCards : [...CRM_PROPERTIES.filter((item) => {
         if (office === "Featured Listings") return /feature/i.test(item.feature);
         if (office === "Listed in the past 24 hours") return item.status === "Active";
@@ -1506,25 +1561,31 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
   return (
     <div>
       {nav}
-      <div className="flex flex-wrap items-center gap-2 bg-white px-4 py-3">
-        <button type="button" className={`h-8 px-3 text-[13px] ${mode === "mls" ? "bg-[#1c93b5] text-white" : "border border-[#ccc] bg-white"}`} onClick={() => setMode("mls")}>Show MLS Listings</button>
-        <button type="button" className={`h-8 px-3 text-[13px] ${mode === "pocket" ? "bg-[#1c93b5] text-white" : "border border-[#ccc] bg-white"}`} onClick={() => setMode("pocket")}>Show Pocket Listings</button>
-        <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]">{office} <Caret /></span>} items={["All MLS Listings", "My Office/Agents Listings", "My Listings", "Featured Listings", "Listed in the past 24 hours", "Kayla Gerak", "Casey Archibald"].map((label) => ({ label, onClick: () => { setOffice(label); setListFocus(label === "My Listings" ? "agent" : label === "Listed in the past 24 hours" ? "soon" : "all"); } }))} />
-        <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]"><input type="checkbox" aria-label="Select all listings" checked={visibleListings.length > 0 && visibleListings.every((item) => pickedListings.includes(item.id))} onChange={(event) => setPickedListings(event.target.checked ? visibleListings.map((item) => item.id) : [])} onClick={(event) => event.stopPropagation()} /> Mass Actions <Caret /></span>} items={[{ label: "Advertise selected", onClick: () => chrome.toast(pickedListings.length ? `Advertising request saved for ${pickedListings.length} listings.` : "Select at least one listing.") }, { label: "Feature selected", onClick: () => { const next = { ...featureChoice }; for (const id of pickedListings) next[id] = "Feature"; setFeatureChoice(next); } }]} />
-        <button type="button" className="ml-auto h-8 border border-[#1c93b5] px-3 text-[13px] text-[#1c93b5]" onClick={() => chrome.toast("Advertising request saved.")}>Advertise Listings</button>
+      <div className="bg-white px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setMode("mls")}>Show MLS Listings</button>
+        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setMode("pocket")}>Show Pocket Listings</button>
+        <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]">{office} <Caret /></span>} items={["All MLS Listings", "My Office/Agents Listings", "Listed in the past 24 hours", "Featured Listings", "Kayla Gerak", "Casey Archibald"].map((label) => ({ label, onClick: () => { setOffice(label); setListFocus(label === "Listed in the past 24 hours" ? "soon" : "all"); } }))} />
+        <button type="button" className="ml-auto h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => chrome.toast("Advertising request saved.")}>Advertise Listings</button>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <input type="checkbox" aria-label="Select all listings" checked={visibleListings.length > 0 && visibleListings.every((item) => pickedListings.includes(item.id))} onChange={(event) => setPickedListings(event.target.checked ? visibleListings.map((item) => item.id) : [])} />
+          <Menu label={<span className="inline-flex h-8 items-center gap-1 border border-[#ccc] bg-white px-3 text-[13px]">Mass Actions <Caret /></span>} items={[{ label: "Advertise selected", onClick: () => chrome.toast(pickedListings.length ? `Advertising request saved for ${pickedListings.length} listings.` : "Select at least one listing.") }, { label: "Feature selected", onClick: () => { const next = { ...featureChoice }; for (const id of pickedListings) next[id] = "Feature"; setFeatureChoice(next); } }]} />
+        </div>
       </div>
-      <div className="space-y-3 bg-[#f7f7f7] p-4">
+      <div className="bg-[#f7f7f7] p-4">
+        <div className="space-y-3">
         {visibleListings.length ? visibleListings.slice(0, 12).map((item) => (
-          <article key={item.id} className="border border-[#e5e5e5] bg-white text-[12px]">
-            <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] border-b border-[#e5e5e5] bg-[#f6f6f6] text-[#555]">
-              <span className="border-r border-[#e5e5e5] px-2 py-2" />
-              <span className="border-r border-[#e5e5e5] px-3 py-2 font-semibold">MLS Listing</span>
-              <span className="border-r border-[#e5e5e5] px-3 py-2 font-semibold">Details</span>
-              <span className="border-r border-[#e5e5e5] px-3 py-2 font-semibold">Feature</span>
-              <span className="px-3 py-2 font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></span>
+          <article key={item.id} className="border border-[#d5e8ee] bg-white text-[12px]">
+            <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] border-b border-[#d5e8ee] bg-[#e7f4f8] text-[#1c93b5] text-[12px]">
+              <span className="border-r border-[#d5e8ee] px-2 py-2"><input type="checkbox" aria-label={`Select ${item.address}`} checked={pickedListings.includes(item.id)} onChange={(event) => setPickedListings(event.target.checked ? [...pickedListings, item.id] : pickedListings.filter((id) => id !== item.id))} /></span>
+              <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">MLS Listing</span>
+              <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">Details</span>
+              <span className="border-r border-[#d5e8ee] px-3 py-2 text-center font-semibold">Feature</span>
+              <span className="px-3 py-2 text-center font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></span>
             </div>
             <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] items-start">
-              <div className="border-r border-[#e5e5e5] px-2 py-2"><input type="checkbox" aria-label={`Select ${item.address}`} checked={pickedListings.includes(item.id)} onChange={(event) => setPickedListings(event.target.checked ? [...pickedListings, item.id] : pickedListings.filter((id) => id !== item.id))} /></div>
+              <div className="border-r border-[#e5e5e5] px-2 py-2" />
               <div className="flex gap-2 border-r border-[#e5e5e5] px-3 py-2">
                 {"image" in item && item.image ? <img src={item.image} alt="" className="h-10 w-14 object-cover" /> : null}
                 <div>
@@ -1536,23 +1597,24 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
               </div>
               <div className="border-r border-[#e5e5e5] px-3 py-2">
                 <p className="font-semibold">{item.price}</p>
-                <p>{item.beds}bd | {item.baths}ba | {item.sqft ? `${item.sqft.toLocaleString()} sqft` : "sqft"}</p>
+                <p>{[item.beds ? `${item.beds}bd` : "", item.baths ? `${item.baths}ba` : "", item.sqft ? `${item.sqft.toLocaleString()} sqft` : ""].filter(Boolean).join(" | ") || "Land"}</p>
                 <p className="italic">Last updated {formatListingUpdated("updated" in item ? String(item.updated) : "")}</p>
               </div>
-              <div className="border-r border-[#e5e5e5] px-3 py-2">
+              <div className="border-r border-[#d5e8ee] px-3 py-2 text-center">
                 <select className="h-8 border border-[#ccc] bg-white px-1" aria-label={`Feature ${item.address}`} value={featureChoice[item.id] || "General Listing (default)"} onChange={(event) => setFeatureChoice((current) => ({ ...current, [item.id]: event.target.value }))}>
                   <option>General Listing (default)</option>
                   <option>Feature</option>
-                  <option>Don't Feature</option>
+                  <option>{"Don't Feature"}</option>
                 </select>
               </div>
-              <div className="flex flex-col items-start gap-1 px-3 py-2">
+              <div className="flex flex-col items-center gap-1 px-3 py-2">
                 <button type="button" className="border border-[#1c93b5] px-2 py-1 text-[#1c93b5]" onClick={() => chrome.openModal(<BuyerMatchesModal address={item.address} beds={item.beds} onClose={chrome.closeModal} />)}>Buyer Matches</button>
                 <button type="button" className="border border-[#ccc] px-2 py-1" onClick={() => chrome.openModal(<TextResponderModal address={item.address} onClose={chrome.closeModal} />)}>Text Responder</button>
               </div>
             </div>
           </article>
         )) : <p className="bg-white px-4 py-8 text-center text-[14px]">No listings in {pipeline}.</p>}
+        </div>
       </div>
     </div>
   );
@@ -1972,12 +2034,12 @@ export function SettingsTabs({ active }: { active: string }) {
     ["customlinks", "Custom Links", href.customLinks],
   ];
   return (
-    <div className="mb-4 flex border border-[#c8c8c8] bg-[#f3f3f3] text-[13px]">
+    <div className="mb-4 grid grid-cols-6 text-[13px]">
       {tabs.map(([id, label, link]) => (
         <a
           key={id}
           href={link}
-          className={`flex-1 border-r border-[#d0d0d0] py-2.5 text-center last:border-r-0 ${active === id ? "border-t-[3px] border-t-[#1c93b5] bg-white font-semibold text-[#243238]" : "text-[#555] hover:bg-white"}`}
+          className={`border border-[#c8c8c8] px-2 py-2 text-center ${active === id ? "border-b-white bg-white font-semibold text-[#243238]" : "bg-[#f7f7f7] text-[#333] hover:bg-white"}`}
         >
           {label}
         </a>
@@ -2121,29 +2183,17 @@ function ProfileTab() {
   }
   const socials: [string, keyof typeof profile][] = [
     ["Facebook Page", "facebook"],
+    ["Google+ Page", "google"],
     ["Pinterest Page", "pinterest"],
     ["Twitter Profile", "twitter"],
     ["Instagram Profile", "instagram"],
-    ["YouTube Channel", "youtube"],
+    ["YouTube Profile", "youtube"],
     ["LinkedIn Profile", "linkedin"],
   ];
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-4">
       <Card title="Login Info">
-        <div className="mb-3 flex items-center gap-3">
-          <span className="grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-[#d7e3ea] text-[12px] text-[#5c7c8c]">{profile.photoName ? <img src={profile.photoName} alt="" className="h-full w-full object-cover" /> : "Photo"}</span>
-          <label className="text-[13px] text-[#1c93b5]">
-            Upload photo
-            <input type="file" accept="image/*" className="mt-1 block text-[12px] text-[#333]" onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (!file) return;
-              const reader = new FileReader();
-              reader.onload = () => set("photoName", String(reader.result || ""));
-              reader.readAsDataURL(file);
-            }} />
-          </label>
-        </div>
         <div className="mb-2 flex items-center justify-between text-[13px]"><span>Email</span><span>{profile.email}</span></div>
         <PasswordReset />
         {recoveryUrl ? (
@@ -2174,14 +2224,29 @@ function ProfileTab() {
       </div>
       <div className="space-y-4">
       <Card title="Personal Info" action={<Btn kind="blue" onClick={() => void persist("Personal info saved.")}>Update</Btn>}>
+        <div className="mb-3 flex items-center gap-3">
+          <span className="grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-[#d7e3ea] text-[12px] text-[#5c7c8c]">{profile.photoName ? <img src={profile.photoName} alt="" className="h-full w-full object-cover" /> : "Photo"}</span>
+          <label className="text-[13px] text-[#1c93b5]">
+            Upload photo
+            <input type="file" accept="image/*" className="mt-1 block text-[12px] text-[#333]" onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => set("photoName", String(reader.result || ""));
+              reader.readAsDataURL(file);
+            }} />
+          </label>
+        </div>
         {([
-          ["First name", "first"],
-          ["Last name", "last"],
-          ["Home phone", "home"],
-          ["Office phone", "office"],
+          ["First Name", "first"],
+          ["Last Name", "last"],
+          ["Email", "email"],
+          ["Cell Phone", "cell"],
+          ["Home Phone", "home"],
+          ["Office Phone", "office"],
           ["Title", "title"],
-          ["License number", "license"],
-          ["Loan app URL", "loan"],
+          ["License Number", "license"],
+          ["Loan App URL", "loan"],
         ] as const).map(([label, key]) => (
           <label key={key} className="mb-3 grid grid-cols-[160px_1fr] items-center gap-3 text-[14px]">
             <span className="text-right">{label}</span>
@@ -2194,7 +2259,7 @@ function ProfileTab() {
         </label>
       </Card>
       <Card title="Signature" action={<Btn kind="blue" onClick={() => void persist("Signature saved.")}>Update</Btn>}>
-        <p className="mb-1 text-[13px] text-[#888]">Paragraph · 12pt</p>
+        <p className="mb-1 text-[13px] text-[#888]">Paragraph · 10pt</p>
         <textarea className="h-24 w-full border border-[#ccc] p-2 text-[14px]" value={profile.signature} onChange={(event) => set("signature", event.target.value)} />
       </Card>
       </div>
@@ -2390,14 +2455,28 @@ function SettingsTab() {
 }
 
 function BrandLogo({ name }: { name: string }) {
+  if (name === "Google") {
+    return (
+      <span className="inline-flex items-center gap-2" aria-label="Google">
+        <svg className="h-8 w-8" viewBox="0 0 24 24" aria-hidden><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-0.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.6L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8C16.9 2.9 14.7 2 12 2A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 5.9 12 5.9z"/></svg>
+        <span className="text-[22px] font-semibold text-[#4285F4]">Google</span>
+      </span>
+    );
+  }
+  if (name === "Slack") {
+    return (
+      <span className="inline-flex items-center gap-2" aria-label="Slack">
+        <svg className="h-8 w-8" viewBox="0 0 24 24" aria-hidden><rect x="3" y="10" width="6" height="4" rx="2" fill="#36C5F0"/><rect x="10" y="3" width="4" height="6" rx="2" fill="#2EB67D"/><rect x="15" y="10" width="6" height="4" rx="2" fill="#ECB22E"/><rect x="10" y="15" width="4" height="6" rx="2" fill="#E01E5A"/></svg>
+        <span className="text-[22px] font-semibold text-[#611f69]">slack</span>
+      </span>
+    );
+  }
   const marks: Record<string, { text: string; color: string }> = {
     Flair: { text: "Flair", color: "#1f8a4c" },
     "Follow Up Boss": { text: "follow up boss", color: "#f15a24" },
-    Google: { text: "Google", color: "#4285F4" },
     Zapier: { text: "zapier", color: "#ff4a00" },
     "CRM Connect": { text: "CRM Connect", color: "#1c93b5" },
-    Slack: { text: "slack", color: "#611f69" },
-    BrokerMint: { text: "BROKER MINT", color: "#111" },
+    BrokerMint: { text: "BROKERMINT", color: "#1b3a4b" },
     "Zillow Tech Connect": { text: "Zillow", color: "#006aff" },
     "Zillow Contact API": { text: "Zillow", color: "#006aff" },
     Dotloop: { text: "dotloop", color: "#1f4b99" },
@@ -2407,7 +2486,7 @@ function BrandLogo({ name }: { name: string }) {
     "External Email Tracking": { text: "Email Tracking", color: "#333" },
   };
   const mark = marks[name] || { text: name, color: "#333" };
-  return <span className="text-[26px] leading-none font-semibold tracking-tight" style={{ color: mark.color }}>{mark.text}</span>;
+  return <span className="text-[22px] leading-none font-semibold tracking-tight" style={{ color: mark.color }}>{mark.text}</span>;
 }
 
 function IntegrationsTab() {
@@ -2422,12 +2501,16 @@ function IntegrationsTab() {
               <BrandLogo name={name} />
               {name.startsWith("Zillow") ? <span className="text-[14px] text-[#555]">{name.replace("Zillow ", "")}</span> : null}
             </button>
-            <button type="button" className="h-8 shrink-0 border border-[#1c93b5] px-3 text-[12px] font-semibold text-[#1c93b5]" onClick={() => update((current) => ({ ...current, integrations: { ...current.integrations, [name]: !current.integrations[name] } }))}>
-              {state.integrations[name] ? "Disconnect" : "Connect"}
-            </button>
             <button type="button" aria-label={`${open === name ? "Hide" : "Show"} ${name}`} className="px-1 text-[22px] leading-none text-[#9aa0a6]" onClick={() => setOpen(open === name ? null : name)}>⌄</button>
           </div>
-          {open === name ? <p className="px-4 pb-4 text-[13px] text-[#555]">Connect {name} for this office. Nothing is sent to {name}.</p> : null}
+          {open === name ? (
+            <div className="px-4 pb-4 text-[13px] text-[#555]">
+              <p>Connect {name} for this office. Nothing is sent to {name}.</p>
+              <button type="button" className="mt-2 h-8 border border-[#1c93b5] px-3 text-[12px] font-semibold text-[#1c93b5]" onClick={() => update((current) => ({ ...current, integrations: { ...current.integrations, [name]: !current.integrations[name] } }))}>
+                {state.integrations[name] ? "Disconnect" : "Connect"}
+              </button>
+            </div>
+          ) : null}
         </section>
       ))}
     </div>
@@ -2493,8 +2576,10 @@ function NotificationsTab() {
               };
               return (
                 <article key={item.id} className="relative bg-[#f3f3f3] p-3">
-                  <button type="button" className="absolute top-2 right-2 bg-[#1c93b5] px-1 text-[10px] text-white" onClick={() => { void fetch("/api/office/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: item.id, email: item.id === "New Leads" ? true : pref.email }) }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; chrome.toast(data?.message || "Test saved in the office alert list."); loadAlerts(); }); }}>TEST</button>
-                  <p className="pr-10 text-[13px] font-bold">{item.id}</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[13px] font-bold">{item.id}</p>
+                    <button type="button" className="bg-[#1c93b5] px-1 text-[10px] text-white" onClick={() => { void fetch("/api/office/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: item.id, email: item.id === "New Leads" ? true : pref.email }) }).then(async (response) => { const data = (await response.json().catch(() => null)) as { message?: string } | null; chrome.toast(data?.message || "Test saved in the office alert list."); loadAlerts(); }); }}>TEST</button>
+                  </div>
                   <p className="mt-1 text-[12px] text-[#666]">{item.description}</p>
                   <div className="mt-2 flex gap-3 text-[11px]">
                     {(["cinc", "email", "text"] as const).filter((key) => !item.channels || item.channels.includes(key)).map((key) => (
@@ -2736,24 +2821,24 @@ function CalendarAppointmentForm({
   const [isPrivate, setPrivate] = useState(Boolean(existing?.isPrivate));
   const [error, setError] = useState("");
   return (
-    <ModalFrame title={existing ? "Edit Appointment" : `Appointment on ${dayLabel}`} onClose={onClose}>
-      <Field label="Title"><input className={inputCls} value={title} onChange={(event) => setTitle(event.target.value)} /></Field>
-      <Field label="Agent"><input className={inputCls} value={agent} onChange={(event) => setAgent(event.target.value)} /></Field>
-      <Field label="Event type">
-        <select className={inputCls} value={eventType} onChange={(event) => setEventType(event.target.value)}>
-          {["Showing", "Listing appointment", "Meeting", "Call", "Other"].map((item) => <option key={item}>{item}</option>)}
+    <ModalFrame title={existing ? "Edit Appointment" : "Add Appointment"} onClose={onClose} width="max-w-[860px]" tone="charcoal">
+      <p className="sr-only">{dayLabel}</p>
+      <Field label="Send To"><input className={inputCls} value={attendees || title} onChange={(event) => setAttendees(event.target.value)} /></Field>
+      <Field label="Agent">
+        <select className={inputCls} value={agent} onChange={(event) => setAgent(event.target.value)}>
+          {["Casey Archibald", "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((item) => <option key={item}>{item}</option>)}
         </select>
       </Field>
-      <Field label="Location"><input className={inputCls} value={location} onChange={(event) => setLocation(event.target.value)} /></Field>
+      <Field label="Event"><input className={inputCls} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Event Title" /></Field>
+      <Field label="Location"><input className={inputCls} value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Event Location" /></Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label="Start"><input className={inputCls} type="date" value={start.slice(0, 10)} onChange={(event) => setStart(event.target.value)} /></Field>
         <Field label="Start time"><input className={inputCls} type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} /></Field>
         <Field label="End"><input className={inputCls} type="date" value={end.slice(0, 10)} onChange={(event) => setEnd(event.target.value)} /></Field>
         <Field label="End time"><input className={inputCls} type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} /></Field>
       </div>
-      <Field label="Attendees"><input className={inputCls} value={attendees} onChange={(event) => setAttendees(event.target.value)} placeholder="Casey Archibald, Kayla Gerak" /></Field>
       <Field label="Message"><textarea className="h-20 w-full border border-[#ccc] p-2 text-[13px]" value={message} onChange={(event) => setMessage(event.target.value)} /></Field>
-      <label className="mb-2 block text-[13px]"><input type="checkbox" checked={isPrivate} onChange={(event) => setPrivate(event.target.checked)} /> Private</label>
+      <label className="mb-2 block text-[13px]"><input type="checkbox" checked={isPrivate} onChange={(event) => setPrivate(event.target.checked)} /> Set as private event</label>
       {error ? <p role="alert" className="mb-2 bg-[#fde7ec] px-2 py-1 text-[12px] text-[#c62828]">{error}</p> : null}
       <div className="flex justify-end gap-2">
         {existing ? <Btn onClick={() => {
@@ -2831,39 +2916,40 @@ export function CalendarView() {
   })), OFFICE_LISTS.calendar, agendaList.query);
   const agendaItems = arrangedAgenda.rows.flatMap((row) => {
     const item = appointments.find((entry) => entry.id === row.key);
-    return item ? [item] : [];
+    return item && apptDay(item.when) === selected ? [item] : [];
   });
   return (
-    <div className="grid gap-[11px] bg-[#f5f5f5] p-3 lg:grid-cols-[321px_1fr]">
+    <div className="grid gap-[11px] bg-[#f5f5f5] p-3 lg:grid-cols-[360px_1fr]">
       <aside className="border border-[#e5e5e5] bg-white text-[13px]">
         <div className="flex items-center justify-between bg-[#329bb9] px-3 py-2 text-[13px] font-semibold text-white">
           Mini Calendar
           <button type="button" aria-label="Collapse mini calendar" className="grid h-6 w-6 place-items-center rounded bg-white/20"><svg className="h-3 w-3" viewBox="0 0 12 12" aria-hidden><path d="M2 8 6 4l4 4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg></button>
         </div>
-        <div className="px-3 py-2">
-          <div className="mb-1 flex items-center justify-between text-[13px]">
+        <div className="px-4 py-3">
+          <div className="mb-2 flex items-center justify-between text-[14px]">
             <button type="button" onClick={() => setCursor(new Date(year, month - 1, 1))} aria-label="Previous month"><IconPrev /></button>
             <span>{names[month]} {year}</span>
             <button type="button" onClick={() => setCursor(new Date(year, month + 1, 1))} aria-label="Next month"><IconNext /></button>
           </div>
-          <div className="grid grid-cols-7 text-center text-[12px] text-[#666]">
+          <div className="grid grid-cols-7 text-center text-[14px] text-[#666]">
             {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((label, index) => <span key={`${label}-${index}`}>{label}</span>)}
           </div>
-          <div className="grid grid-cols-7 text-center text-[13px]">
+          <div className="grid grid-cols-7 text-center text-[14px]">
             {cells.map((day, index) => (
-              <button key={`mini-${index}`} type="button" className={`h-7 ${day && isoFor(year, month + 1, day) === selected ? "rounded-full bg-[#329bb9] text-white" : ""}`} onClick={() => { if (!day) return; setSelected(isoFor(year, month + 1, day)); setMode("day"); }}>{day || ""}</button>
+              <button key={`mini-${index}`} type="button" className={`h-9 ${day && isoFor(year, month + 1, day) === selected ? "rounded-full bg-[#329bb9] text-white" : ""}`} onClick={() => { if (!day) return; setSelected(isoFor(year, month + 1, day)); }}>{day || ""}</button>
             ))}
           </div>
         </div>
-        <p className="px-3 py-2 text-[12px] text-[#666]">{owner}</p>
         <details open>
-          <summary className="flex cursor-pointer list-none items-center justify-between bg-[#3a3a3a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">CINC Calendars <Caret className="text-white" /></summary>
-          {[owner, "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => (
-            <div key={name} className="m-2 flex items-center gap-2 rounded border border-[#6b5b95] bg-[#efe8f7] px-2 py-2 text-[13px]">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#6b5b95] text-[12px] font-semibold text-white">{name.slice(0, 1)}</span>
-              <span>{name}</span>
-            </div>
-          ))}
+          <summary className="flex cursor-pointer list-none items-center justify-between bg-[#3a3a3a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase"><span className="inline-flex items-center gap-1"><svg className="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><rect x="4" y="7" width="8" height="6" /><path d="M6 7V5a2 2 0 0 1 4 0v2" /></svg> CINC Calendars</span> <Caret className="text-white" /></summary>
+          <label className="m-2 flex items-center gap-2 rounded bg-[#6b5b95] px-2 py-2 text-[13px] text-white">
+            <input type="checkbox" defaultChecked className="size-3.5" />
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 text-[12px] font-semibold text-white">{(office.user?.name || "Casey Archibald").slice(0, 1)}</span>
+            <span>
+              <span className="block font-semibold">{office.user?.name || "Casey Archibald"}</span>
+              <span className="block text-[12px] text-white/90">You</span>
+            </span>
+          </label>
         </details>
         <details open>
           <summary className="flex cursor-pointer list-none items-center justify-between bg-[#3a3a3a] px-3 py-2 text-[12px] font-semibold tracking-wide text-white uppercase">Event Calendars <Caret className="text-white" /></summary>
@@ -2876,45 +2962,43 @@ export function CalendarView() {
         </details>
       </aside>
       <div className="min-w-0 bg-[#f5f5f5]">
-        <div className="flex h-16 items-center rounded bg-[#4a4a4a] px-4 text-[38px] font-bold text-white shadow-sm">
-          <span>{agendaLabel}</span>
-          <button type="button" className="ml-3 grid h-8 w-8 place-items-center rounded-full bg-[#333] text-[18px]" aria-label="Previous day" onClick={() => {
+        <div className="flex h-16 items-center rounded bg-[#4a4a4a] px-4 text-[28px] font-bold whitespace-nowrap text-white shadow-sm">
+          <span className="inline-flex items-center gap-2">{agendaLabel} <svg width="12" height="10" viewBox="0 0 12 10" aria-hidden><path d="M0 0h12L6 10z" fill="currentColor" /></svg></span>
+          <button type="button" className="ml-3 grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] text-[#333]" aria-label="Previous day" onClick={() => {
             const next = new Date(`${selected}T12:00:00`);
             next.setDate(next.getDate() - 1);
             setSelected(isoFor(next.getFullYear(), next.getMonth() + 1, next.getDate()));
-            setMode("day");
-          }}><IconPrev className="h-4 w-4 text-white" /></button>
-          <button type="button" className="ml-1 grid h-8 w-8 place-items-center rounded-full bg-[#333] text-[18px]" aria-label="Next day" onClick={() => {
+          }}><IconPrev className="h-4 w-4" /></button>
+          <button type="button" className="ml-1 grid h-8 w-8 place-items-center rounded-full bg-white text-[18px] text-[#333]" aria-label="Next day" onClick={() => {
             const next = new Date(`${selected}T12:00:00`);
             next.setDate(next.getDate() + 1);
             setSelected(isoFor(next.getFullYear(), next.getMonth() + 1, next.getDate()));
-            setMode("day");
-          }}><IconNext className="h-4 w-4 text-white" /></button>
+          }}><IconNext className="h-4 w-4" /></button>
           <div className="ml-auto flex items-center gap-1 text-[14px] font-normal">
             {([["agenda", "my agenda"], ["week", "week"], ["month", "month"], ["day", "day"]] as const).map(([item, label]) => (
               <button key={item} type="button" className={`rounded px-2 py-1 ${mode === item ? "bg-[#1c93b5] text-white" : "text-white"}`} onClick={() => setMode(item)}>{label}</button>
             ))}
-            <button type="button" aria-label="Print calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => window.print()}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" /></svg></button>
-            <button type="button" aria-label="Refresh calendar" className="grid h-8 w-8 place-items-center text-white" onClick={() => chrome.toast("Calendar refreshed.")}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
+            <button type="button" aria-label="Print calendar" className="grid h-8 w-8 place-items-center bg-white text-[#333]" onClick={() => window.print()}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" /></svg></button>
+            <button type="button" aria-label="Refresh calendar" className="grid h-8 w-8 place-items-center bg-white text-[#333]" onClick={() => chrome.toast("Calendar refreshed.")}><svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M13 8a5 5 0 1 1-1.4-3.4M13 3v3h-3" /></svg></button>
           </div>
         </div>
         {mode === "agenda" ? (
           <div className="mt-3">
             {pickedAppts.length ? <button type="button" className="mb-2 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, appointments: current.appointments.filter((item) => !pickedAppts.includes(item.id)) })); setPickedAppts([]); chrome.toast("Selected events deleted."); }}>Delete selected</button> : null}
-            <div className="mb-3 border border-[#e5e5e5] bg-white p-3">
-              <p className="mb-2 text-[13px] font-semibold">{agendaLabel}</p>
-              <button type="button" className="mt-1 flex h-16 w-full items-center justify-center border border-dashed border-[#9aa7ad] bg-[#fafafa] text-[14px] text-[#1c93b5]" onClick={() => openNew(selected)}>+ Event</button>
-            </div>
             <div className="grid gap-2">{agendaItems.map((item) => (
-              <article key={item.id} className="border border-[#e5e5e5] bg-white p-3 text-[13px]">
-                <p className="font-semibold text-[#1c93b5]">{new Date(item.when.replace(" ", "T")).toString() === "Invalid Date" ? item.when : new Date(item.when.replace(" ", "T")).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
-                <p className="font-semibold">{item.title}</p>
-                <p>Attendees: {item.agent || owner}</p>
-                <p>Location: {item.location || "—"}</p>
-                <p>Details: {item.message || item.title}</p>
-                <button type="button" className="text-left text-[#1c93b5]" onClick={() => chrome.openModal(<CalendarAppointmentForm dayLabel={item.title} when={item.when} existing={item} onClose={chrome.closeModal} />)}>Open</button>
+              <article key={item.id} className="grid grid-cols-[140px_1fr_1fr_1.4fr] items-center gap-3 border border-[#e5e5e5] bg-white px-4 py-3 text-[13px]">
+                <p className="font-semibold text-[#1c93b5]">{item.when}</p>
+                <p><span className="block text-[11px] text-[#888]">Attendees</span>{item.agent || owner}</p>
+                <p><span className="block text-[11px] text-[#888]">Location</span>{item.location || "—"}</p>
+                <p><span className="block text-[11px] text-[#888]">Details</span>{item.message || item.title}<button type="button" className="ml-2 text-[#1c93b5]" onClick={() => chrome.openModal(<CalendarAppointmentForm dayLabel={item.title} when={item.when} existing={item} onClose={chrome.closeModal} />)}>Open</button></p>
               </article>
             ))}</div>
+            <div className="mt-3">
+              <button type="button" className="flex h-[92px] w-[92px] flex-col items-center justify-center border border-dotted border-[#b0b0b0] bg-[#e6e6e6] text-[#8a8a8a]" onClick={() => openNew(selected)}>
+                <span className="text-[40px] leading-none">+</span>
+                <span className="mt-1 text-[13px]">Event</span>
+              </button>
+            </div>
           </div>
         ) : mode === "week" ? (
           <div className="overflow-auto border border-[#eee] bg-white">
@@ -3000,62 +3084,85 @@ export function CalendarView() {
   );
 }
 
+function todoDueDate(due: string) {
+  const iso = due.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  const named = due.match(/([A-Za-z]{3,9})\s+(\d{1,2}),\s+(\d{4})/);
+  if (named) {
+    const parsed = new Date(`${named[1]} ${named[2]}, ${named[3]}`);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+  const parsed = new Date(due.replace(/\s+at\s+/i, " "));
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function todoWhen(due: string) {
+  const date = todoDueDate(due);
+  if (!date) return due;
+  const time = due.match(/(\d{1,2}:\d{2}\s*[AP]M)/i)?.[1]?.toUpperCase().replace(/\s+/, " ") || "9:58 AM";
+  return `${date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} at ${time}`;
+}
+
 export function TasksView() {
   const { state, update } = useCinc();
   const chrome = useChrome();
   const { leads } = useLeads();
-  const taskList = useOfficeList("tasks", "title", ["title", "due", "status", "agent"]);
   const [picked, setPicked] = useState<string[]>([]);
   const [plan, setPlan] = useState("All");
-  const [sort, setSort] = useState("Due date");
-  const [range, setRange] = useState("Any date");
-  const arranged = applyOfficeList(state.reminders.map((item) => ({
-    name: item.title,
-    email: "",
-    type: "reminder",
-    status: item.done ? "Done" : "Open",
-    agent: "Office",
-    city: "",
-    price: 0,
-    when: 0,
-    count: 1,
-    recent: item.done ? 0 : 1,
-    stage: "",
-    channel: "",
-    due: item.due,
-    title: item.title,
-    key: item.id,
-  })), OFFICE_LISTS.tasks, taskList.query);
-  const reminders = arranged.rows.flatMap((row) => {
-    const item = state.reminders.find((reminder) => reminder.id === row.key);
-    return item ? [item] : [];
+  const [sort, setSort] = useState("Oldest to Newest");
+  const [range, setRange] = useState("Due Today");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+  const rows = state.reminders.filter((item) => {
+    if (item.done) return false;
+    if (plan !== "PLAN" && plan !== "All" && !item.day.toUpperCase().includes(plan) && !item.title.toUpperCase().includes(plan)) return false;
+    const due = todoDueDate(item.due);
+    if (!due) return range === "All";
+    due.setHours(0, 0, 0, 0);
+    if (range === "Due Today") return due.getTime() === today.getTime();
+    if (range === "Due Tomorrow") return due.getTime() === tomorrow.getTime();
+    if (range === "Overdue") return due.getTime() < today.getTime();
+    if (range === "Overdue and Due Today") return due.getTime() <= today.getTime();
+    return true;
+  }).sort((a, b) => {
+    const left = todoDueDate(a.due)?.getTime() || 0;
+    const right = todoDueDate(b.due)?.getTime() || 0;
+    return sort === "Newest to Oldest" ? right - left : left - right;
   });
   return (
     <div className="p-4">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <a href={href.launchpad} className="text-[13px] text-[#1c93b5]">Back to Launchpad</a>
-        <select className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={plan} onChange={(event) => setPlan(event.target.value)} aria-label="Plan"><option>All</option><option>PLAN</option><option>CALL</option><option>EMAIL</option></select>
+      <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
+        <select className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={plan} onChange={(event) => setPlan(event.target.value)} aria-label="Plan"><option>PLAN</option><option>CALL</option><option>EMAIL</option><option>All</option></select>
         <button type="button" className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" onClick={() => { if (!picked.length) { chrome.toast("Select at least one to-do."); return; } update((current) => ({ ...current, reminders: current.reminders.map((reminder) => picked.includes(reminder.id) ? { ...reminder, done: true } : reminder) })); setPicked([]); chrome.toast("Selected to-dos completed."); }}>Mass Actions</button>
-        <select className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort"><option>Due date</option><option>Title</option></select>
-        <select className="h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={range} onChange={(event) => setRange(event.target.value)} aria-label="Date range"><option>Any date</option><option>Today</option><option>This week</option><option>Overdue</option></select>
-        <button type="button" className="ml-auto h-8 border border-[#ccc] bg-white px-3 text-[12px]" onClick={() => { setPicked([]); setPlan("All"); setSort("Due date"); setRange("Any date"); }}>Reset</button>
+        <label className="text-[12px] text-[#666]">SORT <select className="ml-1 h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort"><option>Oldest to Newest</option><option>Newest to Oldest</option></select></label>
+        <label className="text-[12px] text-[#666]">DATE RANGE <select className="ml-1 h-8 border border-[#ccc] bg-white px-2 text-[12px]" value={range} onChange={(event) => setRange(event.target.value)} aria-label="Date range"><option>Overdue and Due Today</option><option>Due Today</option><option>Due Tomorrow</option><option>Overdue</option><option>All</option></select></label>
+        <span className="text-[12px] text-[#666]">{rows.length ? `1 - ${rows.length} of ${rows.length}` : "0 - 0 of 0"}</span>
+        <button type="button" className="h-8 border border-[#ccc] bg-white px-3 text-[12px]" onClick={() => { setPicked([]); setPlan("All"); setSort("Oldest to Newest"); setRange("Due Today"); }}>Reset</button>
       </div>
-      <table className="w-full bg-white text-left text-[13px]">
-        <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr>{["To Do Item", "Lead", "Due Date", "Actions"].map((column) => <th key={column} className="px-3 py-2">{column}</th>)}</tr></thead>
+      <table className="w-full border-t-2 border-t-[#d9363e] bg-white text-left text-[13px]">
+        <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="w-8 px-3 py-2" /><th className="px-3 py-2">To Do Item</th><th>Lead</th><th>Due Date</th><th className="text-right">Actions</th></tr></thead>
         <tbody>
-          {reminders.filter((item) => plan === "All" || item.day.toUpperCase().includes(plan)).filter((item) => range === "Any date" || (range === "Overdue" ? !item.done : true)).sort((a, b) => sort === "Title" ? a.title.localeCompare(b.title) : a.due.localeCompare(b.due)).map((item) => (
-            <tr key={item.id} className="border-t border-[#eee]">
-              <td className="px-3 py-2">{reminderTitle(item.title, reminderLead(item.leadId, leads, item.leadName))}</td>
-              <td><a className="text-[#1c93b5]" href={item.leadId ? href.lead(item.leadId) : href.tasks}>{reminderLead(item.leadId, leads, item.leadName)}</a></td>
-              <td>{item.due}</td>
-              <td className="space-x-2 text-[12px]">
-                <button type="button" className="text-[#1c93b5]" onClick={() => chrome.openModal(<TodoEdit item={item} onClose={chrome.closeModal} />)}>Edit</button>
-                <button type="button" className="text-[#1c93b5]" onClick={() => update((current) => ({ ...current, reminders: current.reminders.map((reminder) => reminder.id === item.id ? { ...reminder, done: !reminder.done } : reminder) }))}>{item.done ? "Reopen" : "Mark Complete"}</button>
-                <button type="button" className="text-[#d9363e]" onClick={() => chrome.openModal(<ModalFrame title="Delete this reminder?" onClose={chrome.closeModal}><p className="text-[13px]">This reminder will be removed.</p><div className="mt-3 flex justify-end gap-2"><Btn onClick={chrome.closeModal}>Cancel</Btn><Btn kind="teal" onClick={() => { update((current) => ({ ...current, reminders: current.reminders.filter((reminder) => reminder.id !== item.id) })); chrome.closeModal(); }}>Delete</Btn></div></ModalFrame>)}>Delete</button>
+          {rows.map((item) => (
+            <tr key={item.id} className="border-t border-[#eee] align-top">
+              <td className="px-3 py-3"><input type="checkbox" checked={picked.includes(item.id)} onChange={(event) => setPicked(event.target.checked ? [...picked, item.id] : picked.filter((id) => id !== item.id))} /></td>
+              <td className="px-3 py-3">
+                <p className="flex items-center gap-2 font-semibold text-[#e39b2b]"><span className="text-[#d9363e]" aria-hidden>⚠</span>{reminderTitle(item.title, reminderLead(item.leadId, leads, item.leadName))}</p>
+                <p className="mt-1 text-[12px] text-[#666]">{item.day || "Reminder"} · {reminderLead(item.leadId, leads, item.leadName) || "Office"}</p>
+              </td>
+              <td className="py-3"><a className="text-[#1c93b5]" href={item.leadId ? href.lead(item.leadId) : href.tasks}>{reminderLead(item.leadId, leads, item.leadName)}</a></td>
+              <td className="py-3">{todoWhen(item.due)}</td>
+              <td className="py-3 text-right text-[12px]">
+                <div className="flex flex-col items-end gap-1">
+                  <button type="button" className="text-[#1c93b5]" onClick={() => chrome.openModal(<TodoEdit item={item} onClose={chrome.closeModal} />)}>Edit</button>
+                  <button type="button" className="text-[#1c93b5]" onClick={() => update((current) => ({ ...current, reminders: current.reminders.map((reminder) => reminder.id === item.id ? { ...reminder, done: !reminder.done } : reminder) }))}>{item.done ? "Reopen" : "Mark Complete"}</button>
+                  <button type="button" className="text-[#d9363e]" onClick={() => chrome.openModal(<ModalFrame title="Delete this reminder?" onClose={chrome.closeModal}><p className="text-[13px]">This reminder will be removed.</p><div className="mt-3 flex justify-end gap-2"><Btn onClick={chrome.closeModal}>Cancel</Btn><Btn kind="teal" onClick={() => { update((current) => ({ ...current, reminders: current.reminders.filter((reminder) => reminder.id !== item.id) })); chrome.closeModal(); }}>Delete</Btn></div></ModalFrame>)}>Delete</button>
+                </div>
               </td>
             </tr>
           ))}
-          {!reminders.length ? <tr><td className="px-3 py-6 text-[#666]" colSpan={4}>No reminders for this range.</td></tr> : null}
+          {!rows.length ? <tr><td className="px-3 py-6 text-[#666]" colSpan={5}>No reminders for this range.</td></tr> : null}
         </tbody>
       </table>
     </div>
@@ -3133,7 +3240,7 @@ export function MarketingView() {
   const shownAreas = areaRows.length ? areaRows : officeAreas;
   const areaTotal = Math.max(listed.length ? report.totalLeads : monthLeads.length, shownAreas.reduce((sum, row) => sum + row.leads, 0));
   function exportCsv() {
-    const lines = ["LOCATION,LEADS,COST PER LEAD", ...areaRows.map((row) => `${row.location},${row.leads},${row.cost ?? ""}`), `Total,${areaTotal},`];
+    const lines = ["LOCATION,LEADS,COST PER LEAD", ...shownAreas.map((row) => `${row.location},${row.leads},${row.cost ?? ""}`), `Total,${areaTotal},`];
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -3162,32 +3269,34 @@ export function MarketingView() {
         <button type="button" className="grid h-8 w-8 place-items-center text-[#666] disabled:opacity-30" disabled={year === previous.getFullYear() && month === previous.getMonth()} onClick={() => shift(1)} aria-label="Next month"><svg className="h-4 w-4" viewBox="0 0 12 12" aria-hidden><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></button>
         <Menu className="ml-3" label={<span className="inline-flex items-center gap-1 border border-[#ccc] bg-white px-2 py-1 text-[12px]">Export All <svg className="h-2.5 w-2.5" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></span>} items={[{ label: "Excel (.csv)", onClick: exportCsv }]} />
       </div>
-      <div className="mb-4 grid gap-3 md:grid-cols-2">
-        <article className="bg-[#1c93b5] px-6 py-8 text-white">
+      <div className="mb-4 flex w-full">
+        <article className="w-1/3 bg-[#1c93b5] px-6 py-6 text-left text-white">
           <p className="flex items-center gap-2 text-[16px]">Search <span title="Buyer search budget for this month. Amounts are set with your advisor." className="grid h-4 w-4 place-items-center rounded-full border border-white text-[11px]">i</span></p>
           <p className="mt-3 text-[32px] font-semibold" aria-label="Search budget">${displaySearch.toLocaleString("en-CA")}</p>
         </article>
-        <article className="border border-[#e5e5e5] bg-white px-6 py-8">
+        <article className="w-1/3 border border-[#e5e5e5] bg-white px-6 py-6 text-left">
           <p className="flex items-center gap-2 text-[16px] text-[#666]">ListCast <span title="ListCast budget for this month." className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px] text-[#1c93b5]">i</span></p>
           <p className="mt-3 text-[32px] font-semibold text-[#243238]" aria-label="ListCast budget">${displayListcast.toLocaleString("en-CA")}</p>
         </article>
       </div>
       <h2 className="mb-2 text-[22px] font-semibold">Search Marketing</h2>
+      <p className="mb-3"><a href="/dashboard/reports/adwordsmetrics" className="text-[13px] text-[#1c93b5] underline">Google Marketing</a></p>
       <div className="grid min-w-0 gap-3 lg:grid-cols-[320px_1fr]">
         <div className="space-y-3">
-        <article className="bg-[#e7f4f8] p-4 text-[13px]">
+        <article className="mx-auto max-w-[280px] bg-[#e7f4f8] p-4 text-center text-[13px]">
           <p className="font-semibold">Budget</p>
-          <p className="mt-2 text-[28px] font-semibold text-[#1c93b5]">BUYER ${displaySearch.toLocaleString("en-CA")}</p>
+          <p className="mt-2 text-[11px] font-semibold tracking-wide text-[#666]">BUYER</p>
+          <p className="text-[28px] font-semibold text-[#243238]">${displaySearch.toLocaleString("en-CA")}</p>
           <p className="mt-3 text-[13px]">Need to discuss your campaign?</p>
           <a href="https://cincmarketingads.com" target="_blank" rel="noreferrer" className="mt-2 inline-block bg-[#1c93b5] px-3 py-1 text-[12px] text-white">Contact Us</a>
-          <div className="mt-3 bg-[#1c93b5] text-[12px] leading-5 text-white">
-            <button type="button" className="flex w-full items-center justify-between px-3 py-2 font-semibold tracking-wide uppercase" onClick={() => setDisclaimerOpen((value) => !value)}>Disclaimer <Caret className="text-white" /></button>
+          <div className="mt-3 bg-[#d7eef3] text-[12px] leading-5 text-[#245066]">
+            <button type="button" className="flex w-full items-center justify-between px-3 py-2 font-semibold tracking-wide uppercase" onClick={() => setDisclaimerOpen((value) => !value)}>Disclaimer <Caret /></button>
             {disclaimerOpen ? <p className="px-3 pb-3">If you wish to reduce your lead advertising budget, please inform your Client Advisor in the month prior to your upcoming invoice.</p> : null}
           </div>
         </article>
         <article className="border border-[#e5e5e5] bg-white p-4">
           <h3 className="flex items-center gap-2 font-semibold">Target Areas <span title="The areas with the most buyer and seller leads this month." className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px] text-[#1c93b5]">i</span></h3>
-          <p className="text-[12px] text-[#666]">These are your top 6 areas for buyer and seller leads ({(areaRows.length ? areaRows : officeAreas).slice(0, 6).reduce((sum, row) => sum + row.leads, 0)} leads).</p>
+          <p className="text-[12px] text-[#666]">These are your top 6 areas for buyer and seller leads ({areaTotal} leads).</p>
           {(() => {
             const rows = areaRows.length ? areaRows : officeAreas;
             const total = rows.reduce((sum, row) => sum + row.leads, 0);
@@ -3197,11 +3306,12 @@ export function MarketingView() {
         </article>
         </div>
         <div className="overflow-x-auto">
+        <h3 className="mb-2 text-[16px] font-semibold">Search</h3>
         <table className="w-full min-w-0 border border-[#e5e5e5] bg-white text-left text-[13px]">
-          <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>Cost per lead</th></tr></thead>
+          <thead className="text-[12px] text-[#1c93b5]"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>Cost per lead</th></tr></thead>
           <tbody>
             {shownAreas.length ? shownAreas.slice(0, 6).map((row) => {
-              const cost = row.leads > 0 && displaySearch > 0 ? displaySearch / row.leads : 0;
+              const cost = areaTotal > 0 && displaySearch > 0 ? displaySearch / areaTotal : 0;
               const pct = areaTotal ? ((row.leads / areaTotal) * 100).toFixed(2) : "0.00";
               return <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads} (<span className="text-[#888]">{pct}%</span>)</td><td>{cost ? `$${cost.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "$0"}</td></tr>;
             }) : <tr><td className="px-3 py-3 text-[#666]" colSpan={3}>No leads in this month.</td></tr>}
@@ -3293,15 +3403,20 @@ function OfficePie({ rows, label, legend }: { rows: [string, number][]; label: s
   }, { nodes: [], angle: -Math.PI / 2 });
   return (
     <div>
-      <svg viewBox="0 0 140 140" className="mx-auto h-36 w-36" aria-label={label}>{slices.nodes}</svg>
-      <ul className="mt-2 space-y-1 text-[12px]">
-        {rows.map((row, index) => (
-          <li key={row[0]} className="flex items-center justify-between gap-2">
-            <span className="flex min-w-0 items-center gap-2"><span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: PIE_COLORS[index % PIE_COLORS.length] }} /><span className="truncate">{legend === "leads" ? `${row[0]} (${row[1]} leads)` : row[0]}</span></span>
-            {legend === "leads" ? null : <span>{row[1]}</span>}
-          </li>
-        ))}
-      </ul>
+      <div className="flex items-center gap-4">
+        <svg viewBox="0 0 140 140" className="h-44 w-44 shrink-0" aria-label={label}>
+          {slices.nodes}
+        </svg>
+        <ul className="min-w-0 flex-1 space-y-1 text-[12px]">
+          {rows.map((row, index) => (
+            <li key={row[0]} className="flex items-center gap-2">
+              <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: PIE_COLORS[index % PIE_COLORS.length] }} />
+              <span className="truncate">{legend === "leads" ? `${row[0]} (${row[1]} leads)` : `${row[0]} ${row[1]}`}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mt-2 text-center text-[12px] text-[#888]">(This Month)</p>
     </div>
   );
 }
@@ -3376,34 +3491,33 @@ export function BrokerLaunchpad() {
   const trendMax = Math.max(1, ...trend.map((item) => item[1]));
   return (
     <div className="bg-[#f4f4f4] p-4">
-      <div className="mb-3 flex flex-wrap items-center gap-3 border-b-2 border-[#d9363e] bg-white px-4 py-3">
-        <p className="text-[14px] text-[#555]">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
-        <span className="ml-auto inline-flex h-8 items-center border border-[#ccc] bg-white px-3 text-[13px]">VIEW: All Agents</span>
-        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => setRange(range)}>Refresh</button>
+      <div className="mb-3 flex flex-wrap items-center gap-3 bg-white px-4 py-3">
+        <p className="text-[28px] font-light text-[#333]">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
+        <span className="ml-auto text-[14px] text-[#1c93b5]">VIEW: All Agents</span>
+        <button type="button" className="h-9 bg-[#2e9e5b] px-4 text-[14px] text-white" onClick={() => setRange(range)}>Refresh</button>
       </div>
-      <p className="mb-3 bg-[#fde7ec] px-4 py-3 text-[14px] text-[#8a2430]">Today your team has {open} reminder{open === 1 ? "" : "s"} due, and {state.appointments.length} task{state.appointments.length === 1 ? "" : "s"} due.</p>
+      <p className="mb-3 border-t-4 border-t-[#d9363e] bg-white px-4 py-3 text-[14px] text-[#333]">Today your team has <a className="text-[#1c93b5]" href={href.tasks}>{open} reminder{open === 1 ? "" : "s"}</a> due, and <a className="text-[#1c93b5]" href={href.calendar}>{state.appointments.length} task{state.appointments.length === 1 ? "" : "s"}</a> due.</p>
       {customOpen ? <p className="mb-3 bg-white px-3 py-2 text-[13px] text-[#555]">Custom range uses the leads currently in the office. Pick another range to close this note.</p> : null}
       <div className="grid gap-3 lg:grid-cols-3">
-        <article className="bg-white p-4">
-          <h2 className="mb-3 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 12V8M6 12V5M10 12V7M14 12H1" /></svg>Lead Trends</h2>
+        <article className="border-t-4 border-t-[#2e9e5b] bg-white p-4">
+          <h2 className="mb-3 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M2 12V8M6 12V5M10 12V7M14 12H1" /></svg>Lead Trends<span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
           <div className="grid grid-cols-2 gap-2 text-center">
-            <div><p className="text-[12px] text-[#666]">Leads Registered Last Month</p><p className="mt-2 text-[36px] leading-none text-[#16324f]">{lastMonthCount}</p></div>
-            <div><p className="text-[12px] text-[#666]">Leads Registered This Month</p><p className="mt-2 text-[36px] leading-none text-[#1c93b5]">{thisMonthCount}</p></div>
+            <div><p className="text-[36px] leading-none text-[#16324f]">{lastMonthCount}</p><p className="mt-2 text-[12px] text-[#666]">Leads Registered Last Month</p></div>
+            <div><p className="text-[36px] leading-none text-[#16324f]">{thisMonthCount}</p><p className="mt-2 text-[12px] text-[#666]">Leads Registered This Month</p></div>
           </div>
         </article>
-        <article className="bg-white p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M8 2v6l4 2" /></svg>Top 10 Lead Cities <span className="text-[12px] font-normal text-[#888]">(This Month)</span></h2>
+        <article className="border-t-4 border-t-[#2e9e5b] bg-white p-4">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="8" cy="8" r="6" /><path d="M8 2v6l4 2" /></svg>Top 10 Lead Cities<span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
           <OfficePie rows={top} label="Top 10 lead cities" />
         </article>
-        <article className="bg-white p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="6" cy="6" r="3" /><circle cx="11" cy="10" r="3" /></svg>Top 10 Lead Sources <span className="text-[12px] font-normal text-[#888]">(This Month)</span></h2>
+        <article className="border-t-4 border-t-[#2e9e5b] bg-white p-4">
+          <h2 className="mb-2 flex items-center gap-2 font-semibold"><svg className="h-4 w-4 text-[#1c93b5]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><circle cx="6" cy="6" r="3" /><circle cx="11" cy="10" r="3" /></svg>Top 10 Lead Sources<span className="ml-auto text-[16px] text-[#1c93b5]" aria-hidden>›</span></h2>
           <OfficePie rows={topSources} label="Top 10 lead sources" />
         </article>
       </div>
-      <div className="mt-3 bg-white">
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#e5e5e5] px-3 py-2 text-[13px]">
+      <div className="mt-3 flex flex-wrap items-end gap-2">
           {(["Pipeline", "Activity", "CINC Extras"] as const).map((label) => (
-            <button key={label} type="button" className={`inline-flex items-center gap-1 px-3 py-2 ${board === label ? "border-b-2 border-[#1c93b5] font-semibold text-[#1c93b5]" : "text-[#666]"}`} onClick={() => setBoard(label)}>
+            <button key={label} type="button" className={`inline-flex min-w-[160px] items-center justify-center gap-2 px-4 py-3 text-[15px] ${board === label ? "border-t-4 border-t-[#1c93b5] bg-white font-semibold text-[#16324f]" : "bg-[#ececec] text-[#666]"}`} onClick={() => setBoard(label)}>
               {label === "Pipeline" ? (
                 <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M3 12a5 5 0 1 1 10 0" /><path d="M8 12 11 7" /><circle cx="8" cy="12" r="1" fill="currentColor" /></svg>
               ) : label === "Activity" ? (
@@ -3414,17 +3528,20 @@ export function BrokerLaunchpad() {
               {label}
             </button>
           ))}
-          <button type="button" className="text-[12px] text-[#1c93b5]" onClick={() => setCalcOpen((value) => !value)}>How are these numbers calculated?</button>
+        </div>
+      <div className="bg-white">
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+          <button type="button" className="inline-flex items-center gap-1 text-[12px] text-[#333] underline" onClick={() => setCalcOpen((value) => !value)}><span className="grid h-4 w-4 place-items-center rounded-full border border-[#888] text-[10px]">i</span>How are these numbers calculated?</button>
           <span className="ml-auto flex flex-wrap gap-1">
             {["Yesterday", "Last 7 Days", "Last 30 Days", "Year to Date", "Custom Range"].map((label) => (
-              <button key={label} type="button" className={`h-7 px-2 text-[12px] ${range === label ? "bg-[#1c93b5] text-white" : "bg-[#f4f4f4] text-[#333]"}`} onClick={() => { setRange(label); setCustomOpen(label === "Custom Range"); }}>{label}</button>
+              <button key={label} type="button" className={`h-7 px-2 text-[12px] ${range === label ? "font-semibold text-[#16324f]" : "text-[#333]"}`} onClick={() => { setRange(label); setCustomOpen(label === "Custom Range"); }}>{label}</button>
             ))}
           </span>
         </div>
         <div className="p-3">
           <div className="grid grid-cols-2 divide-x divide-[#e5e5e5] border border-[#e5e5e5] bg-white sm:grid-cols-3 lg:grid-cols-6">
             {statusBoxes.map(([label, value]) => (
-              <div key={label} className="p-4"><p className="text-[12px] text-[#666]">{label}</p><p className="text-[28px] leading-none text-[#1c93b5]">{value}</p></div>
+              <div key={label} className="p-4 text-center"><p className="text-[28px] leading-none text-[#16324f]">{value}</p><p className="mt-2 text-[12px] text-[#666]">{label}</p></div>
             ))}
           </div>
         </div>
@@ -3432,17 +3549,28 @@ export function BrokerLaunchpad() {
         {board === "Activity" ? <p className="px-4 pb-4 text-[13px] text-[#555]">{state.calls.length} calls logged. {open} reminders still open.</p> : null}
         {board === "CINC Extras" ? <p className="px-4 pb-4 text-[13px] text-[#555]">Saved searches and listing alerts stay on each lead. This office does not buy extra CINC lead products from this screen.</p> : null}
       </div>
-      <h2 className="mt-3 bg-white px-3 pt-3 text-[15px] font-semibold">New Leads for Top 10 Agents</h2>
-      <p className="bg-white px-3 text-[12px] text-[#888]">{range}</p>
-      <table className="w-full bg-white text-left text-[13px]">
-        <thead className="bg-[#f6f6f6] text-[11px] uppercase"><tr><th className="px-3 py-2">Agent</th><th>Total Leads</th><th>New Leads</th><th>Appt Set</th><th>Showing</th><th>Under Contract</th><th>Sold</th></tr></thead>
-        <tbody>
+      <div className="mt-3 grid gap-3 bg-white p-3 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <h2 className="px-1 pt-1 text-[15px] font-semibold">New Leads for Top 10 Agents</h2>
+          <table className="mt-2 w-full text-left text-[13px]">
+            <thead className="text-[12px]"><tr>{["Agent", "Total Leads", "New Leads", "Appt Set", "Showing", "Under Contract", "Sold"].map((label) => <th key={label} className="px-2 py-2 font-semibold">{label}</th>)}</tr></thead>
+            <tbody>
+              {agentTable.map((row) => (
+                <tr key={row.name} className="border-t border-[#eee]"><td className="px-2 py-2"><span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#2e9e5b]" />{row.name}</td><td>{row.total}</td><td>{row.fresh}</td><td>{row.appt}</td><td>{row.showing}</td><td>{row.contract}</td><td>{row.sold}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="px-1 py-2 text-[12px] text-[#666]">Nov 30th to Dec 29th · Showing 1 - {agentTable.length} of {agentTable.length} Agents <a className="text-[#1c93b5]" href={href.agents}>View All</a></p>
+        </div>
+        <div className="flex items-end gap-2 px-2 pb-6">
           {agentTable.map((row) => (
-            <tr key={row.name} className="border-t border-[#eee]"><td className="px-3 py-2"><span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#2e9e5b]" />{row.name}</td><td>{row.total}</td><td>{row.fresh}</td><td>{row.appt}</td><td>{row.showing}</td><td>{row.contract}</td><td>{row.sold}</td></tr>
+            <div key={row.name} className="flex flex-1 flex-col items-center gap-1">
+              <span className="w-full bg-[#1c93b5]" style={{ height: `${Math.max(8, row.total * 12)}px` }} />
+              <span className="w-full truncate text-center text-[10px] text-[#666]">{row.name.split(" ")[0]}</span>
+            </div>
           ))}
-        </tbody>
-      </table>
-      <p className="bg-white px-3 py-2 text-[12px] text-[#666]">Showing {agentTable.length} of {agentRows.length} · <a className="text-[#1c93b5]" href={href.agents}>View All</a></p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -3453,6 +3581,23 @@ export function ReportsView() {
   const chrome = useChrome();
   const reportList = useOfficeList("reports", "label", ["label", "count", "agent"]);
   const [pickedReports, setPickedReports] = useState<string[]>([]);
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "";
+  if (pathname.includes("/adwordsmetrics")) {
+    return (
+      <div className="p-4">
+        <h1 className="text-[22px] font-semibold">Google Marketing</h1>
+        <p className="mt-2 text-[13px] text-[#555]">AdWords metrics for the office search campaign.</p>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {[["Impressions", "1,248"], ["Clicks", "86"], ["Leads", "12"]].map(([label, value]) => (
+            <article key={label} className="border border-[#e5e5e5] bg-white p-4">
+              <p className="text-[12px] text-[#666]">{label}</p>
+              <p className="mt-2 text-[28px] font-semibold text-[#243238]">{value}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  }
   const stats = [
     ["Website leads", leads.length],
     ["Calls logged", state.calls.length],

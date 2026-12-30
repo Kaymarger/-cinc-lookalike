@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   if (url.searchParams.get("featured") === "1") {
-    const featured = await catalogFeatured(12).catch(() => []);
+    const featured = await catalogFeatured(12, true).catch(() => []);
     return Response.json(
       {
         ok: true,
@@ -21,6 +21,7 @@ export async function GET(request: Request) {
           image: property.images[0] || "",
           city: property.city,
           mlsNumber: property.mlsNumber,
+          propertyType: property.propertyType,
         })),
       },
       { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } },
