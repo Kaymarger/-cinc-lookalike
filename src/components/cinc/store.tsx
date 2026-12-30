@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { AutoTrackStep } from "@/lib/autotrack";
 import { TEMPLATE_GROUPS } from "@/lib/cinc-lists";
+import { crmSlice, mergeCrm, type OfficeCrm } from "@/lib/office-crm";
 
 const KEY = "gvhs-cinc-spa";
 
@@ -584,12 +585,56 @@ export function CincStoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setState(load(localStorage.getItem(KEY)));
-    setReady(true);
+    const local = load(localStorage.getItem(KEY));
+    setState(local);
+    void fetch("/api/office/crm", { cache: "no-store" }).then(async (response) => {
+      const data = (await response.json().catch(() => null)) as { crm?: OfficeCrm } | null;
+      if (!response.ok || !data?.crm) {
+        setReady(true);
+        return;
+      }
+      const merged = mergeCrm(data.crm, crmSlice(local));
+      setState((current) => ({
+        ...current,
+        notes: merged.notes as SpaState["notes"],
+        reminders: merged.reminders as SpaState["reminders"],
+        appointments: merged.appointments as SpaState["appointments"],
+        deals: merged.deals as SpaState["deals"],
+        trashed: merged.trashed,
+        pipeline: merged.pipeline,
+        labels: merged.labels,
+        stars: merged.stars,
+        assigned: merged.assigned,
+        leadType: merged.leadType,
+        alertFreq: merged.alertFreq,
+        signInAlert: merged.signInAlert,
+        info: merged.info,
+        leadTracks: merged.leadTracks as SpaState["leadTracks"],
+      }));
+      const migrated = localStorage.getItem("gvhs-cinc-spa-migrated") === "1";
+      if (!migrated) {
+        await fetch("/api/office/crm", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ crm: merged, migrate: true }),
+        }).catch(() => undefined);
+        localStorage.setItem("gvhs-cinc-spa-migrated", "1");
+      }
+      setReady(true);
+    }).catch(() => setReady(true));
   }, []);
 
   useEffect(() => {
-    if (ready) localStorage.setItem(KEY, JSON.stringify(state));
+    if (!ready) return;
+    localStorage.setItem(KEY, JSON.stringify(state));
+    const timer = window.setTimeout(() => {
+      void fetch("/api/office/crm", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ crm: crmSlice(state) }),
+      }).catch(() => undefined);
+    }, 350);
+    return () => window.clearTimeout(timer);
   }, [ready, state]);
 
   const patch = useCallback((partial: Partial<SpaState>) => {

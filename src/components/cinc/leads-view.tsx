@@ -1367,6 +1367,15 @@ function LeadDetail({
   const office = useOfficeSession();
   const { state, update, ready } = useCinc();
   const { leads } = useLeads();
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (document.querySelector('[role="dialog"]')) return;
+      go(href.leadsReturn);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [dialerConnected, setDialerConnected] = useState(false);
   useEffect(() => {
     void fetch("/api/office/send", { cache: "no-store" }).then(async (response) => {
@@ -1448,8 +1457,8 @@ function LeadDetail({
       {!expanded ? (
         <div className="z-20 flex w-[72px] shrink-0 flex-col items-center gap-2 bg-[#f5f5f5] pt-3 max-md:h-auto max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:px-2">
           {rail.map(([label, , action]) => (
-            <button key={label} type="button" title={label === "Email" ? "Email Lead" : label === "Text" ? "Text Lead" : label} className={`grid place-items-center ${label === "Dialer" && (!office.canDial || !dialerConnected) ? "text-[#999]" : "text-[#1c93b5]"}`} onClick={action}>
-              <span className={`grid h-11 w-11 place-items-center rounded-full text-white ${label === "Dialer" && (!office.canDial || !dialerConnected) ? "bg-[#bdbdbd]" : "bg-[#329bb9]"}`}><RailIcon name={label} /></span>
+            <button key={label} type="button" title={label === "Email" ? "Email Lead" : label === "Text" ? "Text Lead" : label} className={`grid place-items-center ${label === "Dialer" ? "text-[#999]" : "text-[#1c93b5]"}`} onClick={action}>
+              <span className={`grid h-11 w-11 place-items-center rounded-full text-white ${label === "Dialer" ? "bg-[#bdbdbd]" : "bg-[#329bb9]"}`}><RailIcon name={label} /></span>
               <span className="text-[12px] leading-tight">{label}</span>
             </button>
           ))}
