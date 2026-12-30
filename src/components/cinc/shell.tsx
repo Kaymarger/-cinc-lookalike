@@ -110,7 +110,7 @@ const NAV: {
       { label: "Billing & Invoices", href: href.officeBilling },
     ],
   },
-  { id: "marketing", label: "Marketing Dashboard", href: "dashboard/spa#marketing/leadsreport" },
+  { id: "marketing", label: "Marketing Dashboard", href: href.marketing },
 ];
 
 function childOn(label: string, route: CincRoute) {
@@ -539,6 +539,7 @@ export function Shell({ route, children }: { route: CincRoute; children: ReactNo
       setAccountOpen(false);
       setTitleOpen(false);
       setModal(null);
+      setRail(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

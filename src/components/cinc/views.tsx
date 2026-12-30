@@ -37,6 +37,15 @@ function queuedMail(partial: Pick<Mail, "kind" | "to" | "subject" | "body"> & Pa
   };
 }
 
+function openHouseWhen(when: string) {
+  const match = when.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/i);
+  if (!match) return when;
+  const date = new Date(`${match[1]} ${match[2]}, ${match[3]} 12:00:00`);
+  if (Number.isNaN(date.getTime())) return when;
+  const weekday = date.toLocaleDateString("en-US", { weekday: "long" });
+  return when.replace(/^[A-Za-z]+,/, `${weekday},`);
+}
+
 function daysSinceRequested(at: string) {
   const parsed = Date.parse(at.replace(/\bat\b/i, ""));
   const days = Number.isNaN(parsed) ? 0 : Math.max(0, Math.floor((Date.now() - parsed) / 86400000));
@@ -888,6 +897,13 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
           </aside>
           <div className="min-w-0 flex-1 bg-white p-3 shadow-sm">
             <div className="mb-2 flex justify-end gap-2">
+              <button type="button" className="bg-[#1c93b5] px-2 py-1 text-[12px] text-white" onClick={() => chrome.openModal(
+                <NamePrompt title="New Template" label="Template name" onClose={chrome.closeModal} onSave={(name) => {
+                  update((current) => ({ ...current, templates: [...current.templates, { id: uid("tpl"), group, name, type: "Email", createdBy: "Casey Archibald", edited: "12-30-2026", body: "" }] }));
+                  chrome.closeModal();
+                  chrome.toast("Template created.");
+                }} />
+              )}>New Template</button>
               <button type="button" className="border border-[#1c93b5] px-2 py-1 text-[12px] text-[#1c93b5]" onClick={() => {
                 if (!picked.length) { chrome.toast("Select at least one template."); return; }
                 chrome.openModal(
@@ -1468,14 +1484,14 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
                 <p>{item.beds}bd | {item.baths}ba | {item.sqft.toLocaleString()} sqft</p>
                 <p className="italic">Last updated {item.updated}</p>
               </div>
-              <p>{item.when}</p>
+              <p>{openHouseWhen(item.when)}</p>
             </div>
           </article>
         ))}
         {extra.map((item) => (
           <article key={item.id} className="border border-[#e5e5e5] bg-white p-3 text-[12px]">
             <p className="font-bold text-[#1c93b5]">{item.address}</p>
-            <p>{item.when}</p>
+            <p>{openHouseWhen(item.when)}</p>
           </article>
         ))}
       </div>
@@ -1558,20 +1574,18 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
         </div>
       </div>
       <div className="bg-[#f7f7f7] p-4">
-        <div className="border border-[#d5e8ee] bg-white">
-        {visibleListings.length ? (
-          <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] border-b border-[#d5e8ee] bg-[#e7f4f8] text-[#1c93b5] text-[12px]">
-            <span className="border-r border-[#d5e8ee] px-2 py-2" />
-            <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">MLS Listing</span>
-            <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">Details</span>
-            <span className="border-r border-[#d5e8ee] px-3 py-2 text-center font-semibold">Feature</span>
-            <span className="px-3 py-2 text-center font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></span>
-          </div>
-        ) : null}
+        <div className="space-y-3">
         {visibleListings.length ? visibleListings.slice(0, 12).map((item) => (
-          <article key={item.id} className="border-b border-[#d5e8ee] bg-white text-[12px] last:border-b-0">
+          <article key={item.id} className="border border-[#d5e8ee] bg-white text-[12px]">
+            <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] border-b border-[#d5e8ee] bg-[#e7f4f8] text-[#1c93b5] text-[12px]">
+              <span className="border-r border-[#d5e8ee] px-2 py-2"><input type="checkbox" aria-label={`Select ${item.address}`} checked={pickedListings.includes(item.id)} onChange={(event) => setPickedListings(event.target.checked ? [...pickedListings, item.id] : pickedListings.filter((id) => id !== item.id))} /></span>
+              <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">MLS Listing</span>
+              <span className="border-r border-[#d5e8ee] px-3 py-2 font-semibold">Details</span>
+              <span className="border-r border-[#d5e8ee] px-3 py-2 text-center font-semibold">Feature</span>
+              <span className="px-3 py-2 text-center font-semibold"><span className="inline-flex items-center gap-1">Actions <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden><path d="M6 3h7v7M13 3 7 9M4 6v7h7" /></svg></span></span>
+            </div>
             <div className="grid grid-cols-[28px_1.4fr_1fr_1fr_1fr] items-start">
-              <div className="border-r border-[#e5e5e5] px-2 py-2"><input type="checkbox" aria-label={`Select ${item.address}`} checked={pickedListings.includes(item.id)} onChange={(event) => setPickedListings(event.target.checked ? [...pickedListings, item.id] : pickedListings.filter((id) => id !== item.id))} /></div>
+              <div className="border-r border-[#e5e5e5] px-2 py-2" />
               <div className="flex gap-2 border-r border-[#e5e5e5] px-3 py-2">
                 {"image" in item && item.image ? <img src={item.image} alt="" className="h-10 w-14 object-cover" /> : null}
                 <div>
@@ -1590,7 +1604,7 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
                 <select className="h-8 border border-[#ccc] bg-white px-1" aria-label={`Feature ${item.address}`} value={featureChoice[item.id] || "General Listing (default)"} onChange={(event) => setFeatureChoice((current) => ({ ...current, [item.id]: event.target.value }))}>
                   <option>General Listing (default)</option>
                   <option>Feature</option>
-                  <option>Don't Feature</option>
+                  <option>{"Don't Feature"}</option>
                 </select>
               </div>
               <div className="flex flex-col items-center gap-1 px-3 py-2">
@@ -2020,12 +2034,12 @@ export function SettingsTabs({ active }: { active: string }) {
     ["customlinks", "Custom Links", href.customLinks],
   ];
   return (
-    <div className="mb-4 flex justify-start gap-1 text-[13px]">
+    <div className="mb-4 grid grid-cols-6 text-[13px]">
       {tabs.map(([id, label, link]) => (
         <a
           key={id}
           href={link}
-          className={`border border-[#c8c8c8] px-4 py-2 ${active === id ? "border-b-white bg-white font-semibold text-[#243238]" : "bg-[#f7f7f7] text-[#333] hover:bg-white"}`}
+          className={`border border-[#c8c8c8] px-2 py-2 text-center ${active === id ? "border-b-white bg-white font-semibold text-[#243238]" : "bg-[#f7f7f7] text-[#333] hover:bg-white"}`}
         >
           {label}
         </a>
@@ -2441,14 +2455,28 @@ function SettingsTab() {
 }
 
 function BrandLogo({ name }: { name: string }) {
+  if (name === "Google") {
+    return (
+      <span className="inline-flex items-center gap-2" aria-label="Google">
+        <svg className="h-8 w-8" viewBox="0 0 24 24" aria-hidden><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-0.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.6L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8C16.9 2.9 14.7 2 12 2A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 5.9 12 5.9z"/></svg>
+        <span className="text-[22px] font-semibold text-[#4285F4]">Google</span>
+      </span>
+    );
+  }
+  if (name === "Slack") {
+    return (
+      <span className="inline-flex items-center gap-2" aria-label="Slack">
+        <svg className="h-8 w-8" viewBox="0 0 24 24" aria-hidden><rect x="3" y="10" width="6" height="4" rx="2" fill="#36C5F0"/><rect x="10" y="3" width="4" height="6" rx="2" fill="#2EB67D"/><rect x="15" y="10" width="6" height="4" rx="2" fill="#ECB22E"/><rect x="10" y="15" width="4" height="6" rx="2" fill="#E01E5A"/></svg>
+        <span className="text-[22px] font-semibold text-[#611f69]">slack</span>
+      </span>
+    );
+  }
   const marks: Record<string, { text: string; color: string }> = {
     Flair: { text: "Flair", color: "#1f8a4c" },
     "Follow Up Boss": { text: "follow up boss", color: "#f15a24" },
-    Google: { text: "Google", color: "#4285F4" },
     Zapier: { text: "zapier", color: "#ff4a00" },
     "CRM Connect": { text: "CRM Connect", color: "#1c93b5" },
-    Slack: { text: "slack", color: "#611f69" },
-    BrokerMint: { text: "BROKER MINT", color: "#111" },
+    BrokerMint: { text: "BROKERMINT", color: "#1b3a4b" },
     "Zillow Tech Connect": { text: "Zillow", color: "#006aff" },
     "Zillow Contact API": { text: "Zillow", color: "#006aff" },
     Dotloop: { text: "dotloop", color: "#1f4b99" },
@@ -2458,12 +2486,7 @@ function BrandLogo({ name }: { name: string }) {
     "External Email Tracking": { text: "Email Tracking", color: "#333" },
   };
   const mark = marks[name] || { text: name, color: "#333" };
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span className="grid h-9 w-9 place-items-center rounded bg-[#f3f3f3] text-[13px] font-bold" style={{ color: mark.color }} aria-hidden>{mark.text.slice(0, 1).toUpperCase()}</span>
-      <span className="text-[22px] leading-none font-semibold tracking-tight" style={{ color: mark.color }}>{mark.text}</span>
-    </span>
-  );
+  return <span className="text-[22px] leading-none font-semibold tracking-tight" style={{ color: mark.color }}>{mark.text}</span>;
 }
 
 function IntegrationsTab() {
@@ -3246,13 +3269,13 @@ export function MarketingView() {
         <button type="button" className="grid h-8 w-8 place-items-center text-[#666] disabled:opacity-30" disabled={year === previous.getFullYear() && month === previous.getMonth()} onClick={() => shift(1)} aria-label="Next month"><svg className="h-4 w-4" viewBox="0 0 12 12" aria-hidden><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></button>
         <Menu className="ml-3" label={<span className="inline-flex items-center gap-1 border border-[#ccc] bg-white px-2 py-1 text-[12px]">Export All <svg className="h-2.5 w-2.5" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></span>} items={[{ label: "Excel (.csv)", onClick: exportCsv }]} />
       </div>
-      <div className="mb-4 flex justify-center gap-3">
-        <article className="w-[220px] bg-[#1c93b5] px-6 py-6 text-center text-white">
-          <p className="flex items-center justify-center gap-2 text-[16px]">Search <span title="Buyer search budget for this month. Amounts are set with your advisor." className="grid h-4 w-4 place-items-center rounded-full border border-white text-[11px]">i</span></p>
+      <div className="mb-4 flex w-full">
+        <article className="w-1/3 bg-[#1c93b5] px-6 py-6 text-left text-white">
+          <p className="flex items-center gap-2 text-[16px]">Search <span title="Buyer search budget for this month. Amounts are set with your advisor." className="grid h-4 w-4 place-items-center rounded-full border border-white text-[11px]">i</span></p>
           <p className="mt-3 text-[32px] font-semibold" aria-label="Search budget">${displaySearch.toLocaleString("en-CA")}</p>
         </article>
-        <article className="w-[220px] border border-[#e5e5e5] bg-white px-6 py-6 text-center">
-          <p className="flex items-center justify-center gap-2 text-[16px] text-[#666]">ListCast <span title="ListCast budget for this month." className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px] text-[#1c93b5]">i</span></p>
+        <article className="w-1/3 border border-[#e5e5e5] bg-white px-6 py-6 text-left">
+          <p className="flex items-center gap-2 text-[16px] text-[#666]">ListCast <span title="ListCast budget for this month." className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px] text-[#1c93b5]">i</span></p>
           <p className="mt-3 text-[32px] font-semibold text-[#243238]" aria-label="ListCast budget">${displayListcast.toLocaleString("en-CA")}</p>
         </article>
       </div>
@@ -3288,7 +3311,7 @@ export function MarketingView() {
           <thead className="text-[12px] text-[#1c93b5]"><tr><th className="px-3 py-2">Location</th><th>Leads</th><th>Cost per lead</th></tr></thead>
           <tbody>
             {shownAreas.length ? shownAreas.slice(0, 6).map((row) => {
-              const cost = row.leads > 0 && displaySearch > 0 ? displaySearch / row.leads : 0;
+              const cost = areaTotal > 0 && displaySearch > 0 ? displaySearch / areaTotal : 0;
               const pct = areaTotal ? ((row.leads / areaTotal) * 100).toFixed(2) : "0.00";
               return <tr key={row.location} className="border-t border-[#eee]"><td className="px-3 py-2">{row.location}</td><td>{row.leads} (<span className="text-[#888]">{pct}%</span>)</td><td>{cost ? `$${cost.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "$0"}</td></tr>;
             }) : <tr><td className="px-3 py-3 text-[#666]" colSpan={3}>No leads in this month.</td></tr>}
@@ -3553,6 +3576,11 @@ export function BrokerLaunchpad() {
 }
 
 export function ReportsView() {
+  const { leads } = useLeads();
+  const { state } = useCinc();
+  const chrome = useChrome();
+  const reportList = useOfficeList("reports", "label", ["label", "count", "agent"]);
+  const [pickedReports, setPickedReports] = useState<string[]>([]);
   const pathname = typeof window !== "undefined" ? window.location.pathname : "";
   if (pathname.includes("/adwordsmetrics")) {
     return (
@@ -3570,11 +3598,6 @@ export function ReportsView() {
       </div>
     );
   }
-  const { leads } = useLeads();
-  const { state } = useCinc();
-  const chrome = useChrome();
-  const reportList = useOfficeList("reports", "label", ["label", "count", "agent"]);
-  const [pickedReports, setPickedReports] = useState<string[]>([]);
   const stats = [
     ["Website leads", leads.length],
     ["Calls logged", state.calls.length],

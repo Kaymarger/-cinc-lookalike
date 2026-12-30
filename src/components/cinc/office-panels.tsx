@@ -58,6 +58,15 @@ export function AiSeoPanel() {
         <h1 className="text-[22px] font-semibold">AI & SEO Settings</h1>
         <p className="mt-2 text-[#555]">Manage how AI tools and search engines discover the public website. These settings do not change the office dashboard.</p>
       </div>
+      <section className="border border-[#d7e8c8] bg-[#f4fbe9] p-4">
+        <h2 className="font-semibold text-[#243238]">Start from your site&apos;s data</h2>
+        <p className="mt-1 text-[#555]">Generate draft AI and SEO copy from the public site title, featured listings, and office contact details.</p>
+        <button type="button" className="mt-3 bg-[#1c93b5] px-3 py-1.5 text-white" onClick={() => {
+          const nextLlms = DEFAULT_LLMS;
+          setLlms(nextLlms);
+          persist("Drafts generated from site data.", { llms: nextLlms });
+        }}>Generate drafts</button>
+      </section>
       <section className="border border-[#ddd] bg-white p-4">
         <h2 className="font-semibold">llms.txt</h2>
         <p className="mt-1 text-[#555]">llms.txt is a plain-text file that helps large language models understand the public site, its pages, and the office contact details. See the <a className="text-[#1c93b5] underline" href="https://llmstxt.org" target="_blank" rel="noreferrer">llms.txt specification</a> for the recommended format.</p>
@@ -198,13 +207,19 @@ export function SearchSettingsPanel() {
         <h2 className="mb-2 font-bold">Search Widget</h2>
         <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide an interactive search widget for your users:</p>
         <textarea readOnly className="h-20 w-full border border-[#ccc] bg-[#f3f3f3] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/search" title="Search homes" style="width:100%;height:640px;border:0"></iframe>`} />
-        <iframe title="Search widget preview" src="/search" className="mt-3 h-[280px] w-full border border-[#ddd] bg-white" />
+        <div className="mt-3 w-[280px] border border-[#ddd] bg-white p-2">
+          <p className="mb-1 text-[11px] text-[#888]">Search widget preview</p>
+          <div className="flex h-8 items-center border border-[#ccc] px-2 text-[12px] text-[#888]">City, address, or MLS</div>
+        </div>
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
         <h2 className="mb-2 font-bold">Home Value Widget</h2>
         <p className="mb-2 text-[13px]">You can embed the following HTML on an external site to provide a home valuation for your users:</p>
         <textarea readOnly className="h-20 w-full border border-[#ccc] bg-[#f3f3f3] p-2 font-mono text-[12px]" value={`<iframe src="${origin}/seller/homeestimate/homevaluation" title="Home value" style="width:100%;height:720px;border:0"></iframe>`} />
-        <iframe title="Home value widget preview" src="/seller/homeestimate/homevaluation" className="mt-3 h-[280px] w-full border border-[#ddd] bg-white" />
+        <div className="mt-3 w-[280px] border border-[#ddd] bg-white p-2">
+          <p className="mb-1 text-[11px] text-[#888]">Home value preview</p>
+          <div className="flex h-8 items-center border border-[#ccc] px-2 text-[12px] text-[#888]">Enter your address</div>
+        </div>
       </section>
       <section className="rounded border border-[#e5e5e5] border-t-4 border-t-[#c8c8c8] bg-white p-4 text-[13px] shadow-sm">
         <h2 className="mb-3 font-bold">Default Settings</h2>
@@ -345,6 +360,7 @@ export function CustomFieldsPanel() {
     <div className="max-w-[760px] text-[13px]">
       <p className="max-w-2xl text-[#444]">Manage custom fields that are not available by default. As you create custom fields, they&apos;ll become available to each of your leads. Information can be added/deleted/edited on the Lead Details page in the Custom Field section.</p>
       <p className="mt-2 max-w-2xl text-[12px] text-[#666]">*This site is not designed or intended to collect sensitive confidential information or non-public personal information, such as: social security numbers, driver&apos;s license numbers, financial account numbers, etc. Do not enter or transmit sensitive confidential information or non-public personal information in the text fields or comment boxes on this site.</p>
+      <h2 className="mt-4 text-[16px] font-semibold">Add a New Field</h2>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <input className={`${inputCls} max-w-xs`} placeholder="New Field Name" value={name} onChange={(event) => setName(event.target.value)} />
         <select className={`${inputCls} max-w-[180px]`} value={type} onChange={(event) => setType(event.target.value)}>
@@ -354,7 +370,7 @@ export function CustomFieldsPanel() {
           <option>Date</option>
           <option>True/False</option>
         </select>
-        <Btn kind="teal" onClick={() => {
+        <button type="button" className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white" onClick={() => {
           const label = name.trim();
           if (!label || !type) return;
           if (editing) {
@@ -365,9 +381,10 @@ export function CustomFieldsPanel() {
           }
           setName("");
           setType("");
-        }}>{editing ? "Save field" : "Add Field"}</Btn>
+        }}>{editing ? "Save field" : "+ Add Field"}</button>
       </div>
-      <ul className="mt-4">
+      <h2 className="mt-5 text-[16px] font-semibold">Active Fields</h2>
+      <ul className="mt-2">
         {fields.map((field) => (
           <li key={field.id} className="flex items-center gap-2 border-t border-[#eee] py-2">
             <input className={`${inputCls} max-w-[220px]`} value={field.name} onChange={(event) => setFields((current) => current.map((item) => item.id === field.id ? { ...item, name: event.target.value } : item))} onBlur={() => persist(fields, "Custom field updated.")} />

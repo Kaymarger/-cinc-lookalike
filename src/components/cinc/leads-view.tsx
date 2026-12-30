@@ -1367,6 +1367,13 @@ function LeadDetail({
   const office = useOfficeSession();
   const { state, update, ready } = useCinc();
   const { leads } = useLeads();
+  const [dialerConnected, setDialerConnected] = useState(false);
+  useEffect(() => {
+    void fetch("/api/office/send", { cache: "no-store" }).then(async (response) => {
+      const data = (await response.json().catch(() => null)) as { channels?: { voice?: boolean } } | null;
+      setDialerConnected(Boolean(data?.channels?.voice));
+    }).catch(() => setDialerConnected(false));
+  }, []);
   async function sendLead(channel: "email" | "sms", value: { to: string; body: string; subject?: string; cc?: string; bcc?: string; attachments?: string[] }) {
     if (channel === "email" && !office.canSendEmail) { chrome.toast("Your permissions do not include email."); return; }
     if (channel === "sms" && !office.canSendText) { chrome.toast("Your permissions do not include text."); return; }
@@ -1421,7 +1428,7 @@ function LeadDetail({
     ["Call", "☎", () => chrome.openModal(
       <DialerPanel title={`Call ${row.name}`} name={row.name} phone={row.phone} onClose={chrome.closeModal} onLog={(outcome, notes) => { onLog(row, "call", `Call: ${outcome}`, notes || outcome); chrome.closeModal(); chrome.toast(`${outcome} logged for ${row.phone}.`); }} />,
     )],
-    ["Dialer", "▦", () => { if (!office.canDial) { chrome.toast("Your permissions do not include the dialer."); return; } chrome.openModal(
+    ["Dialer", "▦", () => { if (!office.canDial || !dialerConnected) { chrome.toast(dialerConnected ? "Your permissions do not include the dialer." : "The dialer is not connected."); return; } chrome.openModal(
       <DialerPanel title="Dialer" name={row.name} phone={row.phone} onClose={chrome.closeModal} onLog={(outcome, notes) => { onLog(row, "call", `Dialer: ${outcome}`, notes || outcome); chrome.closeModal(); chrome.toast(`${outcome} logged.`); }} />,
     ); }],
     ["Text", "💬", () => composer.text(row.phone, (value) => sendLead("sms", value), row.name, !row.phoneValid)],
@@ -1441,8 +1448,8 @@ function LeadDetail({
       {!expanded ? (
         <div className="z-20 flex w-[72px] shrink-0 flex-col items-center gap-2 bg-[#f5f5f5] pt-3 max-md:h-auto max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:px-2">
           {rail.map(([label, , action]) => (
-            <button key={label} type="button" title={label === "Email" ? "Email Lead" : label === "Text" ? "Text Lead" : label} className={`grid place-items-center ${label === "Dialer" && !office.canDial ? "text-[#999]" : "text-[#1c93b5]"}`} onClick={action}>
-              <span className={`grid h-11 w-11 place-items-center rounded-full text-white ${label === "Dialer" && !office.canDial ? "bg-[#bdbdbd]" : "bg-[#329bb9]"}`}><RailIcon name={label} /></span>
+            <button key={label} type="button" title={label === "Email" ? "Email Lead" : label === "Text" ? "Text Lead" : label} className={`grid place-items-center ${label === "Dialer" && (!office.canDial || !dialerConnected) ? "text-[#999]" : "text-[#1c93b5]"}`} onClick={action}>
+              <span className={`grid h-11 w-11 place-items-center rounded-full text-white ${label === "Dialer" && (!office.canDial || !dialerConnected) ? "bg-[#bdbdbd]" : "bg-[#329bb9]"}`}><RailIcon name={label} /></span>
               <span className="text-[12px] leading-tight">{label}</span>
             </button>
           ))}

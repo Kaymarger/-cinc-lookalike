@@ -19,6 +19,10 @@ function installDom() {
     __gvhsGtagConfigured: true,
     __gvhsAdsOptOut: false,
     dispatchEvent() {},
+    addEventListener() {},
+    removeEventListener() {},
+    setTimeout,
+    __gvhsPageViewQueued: true,
   };
   const documentMock = {
     querySelector() {
