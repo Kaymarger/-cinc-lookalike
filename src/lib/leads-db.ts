@@ -616,6 +616,13 @@ export async function deleteAuditTestLeads(): Promise<void> {
   `;
 }
 
+export async function listCapturedLeadIds(): Promise<string[]> {
+  const sql = await ready();
+  if (!sql) return [];
+  const rows = await sql<{ id: string }[]>`SELECT id FROM captured_leads`;
+  return rows.map((row) => row.id);
+}
+
 export async function listLeads(limit = 500, scope?: LeadScope | null): Promise<StoredLead[]> {
   const sql = await ready();
   if (!sql) return [];
