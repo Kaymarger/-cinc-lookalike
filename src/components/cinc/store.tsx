@@ -6,12 +6,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import type { AutoTrackStep } from "@/lib/autotrack";
 import { TEMPLATE_GROUPS } from "@/lib/cinc-lists";
-import { crmSlice, mergeCrm, type OfficeCrm } from "@/lib/office-crm";
+import { applyCrmWrite, crmSlice, EMPTY_CRM, loadCrm, sanitizeCrm, stampCrmChanges, type OfficeCrm } from "@/lib/office-crm";
 
 const KEY = "gvhs-cinc-spa";
 
@@ -579,59 +580,140 @@ type Ctx = {
 };
 
 const CincStoreContext = createContext<Ctx | null>(null);
+const MIGRATE_KEY = "gvhs-cinc-spa-migrated";
+
+function migrationDone(userId?: string) {
+  if (typeof localStorage === "undefined") return false;
+  if (userId && localStorage.getItem(`${MIGRATE_KEY}:${userId}`) === "1") return true;
+  if (localStorage.getItem(MIGRATE_KEY) === "1") return true;
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (key?.startsWith(`${MIGRATE_KEY}:`) && localStorage.getItem(key) === "1") return true;
+  }
+  return false;
+}
+
+function markMigrated(userId?: string) {
+  localStorage.setItem(MIGRATE_KEY, "1");
+  if (userId) localStorage.setItem(`${MIGRATE_KEY}:${userId}`, "1");
+}
+
+function applyCrm(state: SpaState, crm: OfficeCrm): SpaState {
+  return {
+    ...state,
+    notes: crm.notes as SpaState["notes"],
+    reminders: crm.reminders as SpaState["reminders"],
+    appointments: crm.appointments as SpaState["appointments"],
+    deals: crm.deals as SpaState["deals"],
+    trashed: crm.trashed,
+    pipeline: crm.pipeline,
+    labels: crm.labels,
+    stars: crm.stars,
+    assigned: crm.assigned,
+    leadType: crm.leadType,
+    alertFreq: crm.alertFreq,
+    signInAlert: crm.signInAlert,
+    info: crm.info,
+    leadTracks: crm.leadTracks as SpaState["leadTracks"],
+  };
+}
+
+function persistLocal(state: SpaState, migrated: boolean) {
+  if (!migrated) {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return;
+  }
+  localStorage.setItem(KEY, JSON.stringify({
+    ...state,
+    notes: {},
+    reminders: [],
+    appointments: [],
+    deals: [],
+    trashed: [],
+    pipeline: {},
+    labels: {},
+    stars: {},
+    assigned: {},
+    leadType: {},
+    alertFreq: {},
+    signInAlert: {},
+    info: {},
+    leadTracks: {},
+  }));
+}
 
 export function CincStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SpaState>(DEFAULT);
   const [ready, setReady] = useState(false);
+  const ack = useRef<OfficeCrm>(EMPTY_CRM);
+  const migrated = useRef(false);
+  const synced = useRef(false);
 
   useEffect(() => {
     const local = load(localStorage.getItem(KEY));
-    setState(local);
-    void fetch("/api/office/crm", { cache: "no-store" }).then(async (response) => {
-      const data = (await response.json().catch(() => null)) as { crm?: OfficeCrm } | null;
-      if (!response.ok || !data?.crm) {
+    const already = migrationDone();
+    migrated.current = already;
+    setState(already ? applyCrm(local, EMPTY_CRM) : local);
+    void Promise.all([
+      fetch("/api/office/me", { cache: "no-store" }).then(async (response) => {
+        const data = (await response.json().catch(() => null)) as { user?: { id?: string } } | null;
+        return data?.user?.id ?? "";
+      }).catch(() => ""),
+      fetch("/api/office/crm", { cache: "no-store" }).then(async (response) => {
+        const data = (await response.json().catch(() => null)) as { crm?: OfficeCrm } | null;
+        return response.ok ? data?.crm : null;
+      }).catch(() => null),
+    ]).then(async ([id, server]) => {
+      if (!server) {
         setReady(true);
         return;
       }
-      const merged = mergeCrm(data.crm, crmSlice(local));
-      setState((current) => ({
-        ...current,
-        notes: merged.notes as SpaState["notes"],
-        reminders: merged.reminders as SpaState["reminders"],
-        appointments: merged.appointments as SpaState["appointments"],
-        deals: merged.deals as SpaState["deals"],
-        trashed: merged.trashed,
-        pipeline: merged.pipeline,
-        labels: merged.labels,
-        stars: merged.stars,
-        assigned: merged.assigned,
-        leadType: merged.leadType,
-        alertFreq: merged.alertFreq,
-        signInAlert: merged.signInAlert,
-        info: merged.info,
-        leadTracks: merged.leadTracks as SpaState["leadTracks"],
-      }));
-      const migrated = localStorage.getItem("gvhs-cinc-spa-migrated") === "1";
-      if (!migrated) {
-        await fetch("/api/office/crm", {
+      synced.current = true;
+      const done = migrationDone(id);
+      migrated.current = done;
+      const next = loadCrm(server, crmSlice(local), done);
+      ack.current = sanitizeCrm(next);
+      setState((current) => applyCrm(current, next));
+      if (!done) {
+        const saved = await fetch("/api/office/crm", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ crm: merged, migrate: true }),
-        }).catch(() => undefined);
-        localStorage.setItem("gvhs-cinc-spa-migrated", "1");
+          body: JSON.stringify({ crm: next, migrate: true }),
+        }).then(async (response) => {
+          const data = (await response.json().catch(() => null)) as { crm?: OfficeCrm } | null;
+          return data?.crm ? sanitizeCrm(data.crm) : next;
+        }).catch(() => next);
+        ack.current = saved;
+        setState((current) => applyCrm(current, saved));
+        markMigrated(id);
+        migrated.current = true;
+      } else {
+        markMigrated(id);
       }
+      persistLocal(applyCrm(local, next), true);
       setReady(true);
     }).catch(() => setReady(true));
   }, []);
 
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(KEY, JSON.stringify(state));
+    persistLocal(state, migrated.current);
+    if (!synced.current) return;
     const timer = window.setTimeout(() => {
+      const outgoing = stampCrmChanges(ack.current, crmSlice(state));
       void fetch("/api/office/crm", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ crm: crmSlice(state) }),
+        body: JSON.stringify({ crm: outgoing }),
+      }).then(async (response) => {
+        const data = (await response.json().catch(() => null)) as { crm?: OfficeCrm } | null;
+        if (!response.ok || !data?.crm) return;
+        const saved = sanitizeCrm(data.crm);
+        ack.current = saved;
+        setState((current) => {
+          const next = applyCrm(current, applyCrmWrite(saved, stampCrmChanges(saved, crmSlice(current))));
+          return JSON.stringify(crmSlice(current)) === JSON.stringify(crmSlice(next)) ? current : next;
+        });
       }).catch(() => undefined);
     }, 350);
     return () => window.clearTimeout(timer);
