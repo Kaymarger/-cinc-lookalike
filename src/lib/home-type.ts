@@ -63,11 +63,12 @@ export function matchesHomeType(
 
 export function listingNeighbourhood(city: string, neighborhood: string | undefined, remarks: string): string {
   const stored = (neighborhood || "").trim();
-  const sameCity = stored.toLowerCase() === city.trim().toLowerCase();
+  const cityName = String(city || "");
+  const sameCity = stored.toLowerCase() === cityName.trim().toLowerCase();
   if (stored && !sameCity) return stored;
-  const lower = remarks.toLowerCase();
+  const lower = String(remarks || "").toLowerCase();
   const places = PLACES.filter(
-    (place) => place.kind === "neighbourhood" && place.city.toLowerCase() === city.trim().toLowerCase()
+    (place) => place.kind === "neighbourhood" && place.city.toLowerCase() === cityName.trim().toLowerCase()
   ).sort((a, b) => b.label.length - a.label.length);
   for (const place of places) {
     if (lower.includes(place.label.toLowerCase())) return place.label;
@@ -76,7 +77,7 @@ export function listingNeighbourhood(city: string, neighborhood: string | undefi
 }
 
 export function spacedCommas(value: string): string {
-  return value.replace(/,(?=\S)/g, ", ");
+  return String(value || "").replace(/,(?=\S)/g, ", ");
 }
 
 export function exteriorLabel(remarks: string): string {
@@ -87,7 +88,7 @@ export function exteriorLabel(remarks: string): string {
     [/garden/i, "Garden"],
     [/\byard\b/i, "Yard"],
   ] as const;
-  return hits.filter(([pattern]) => pattern.test(remarks)).map(([, label]) => label).join(", ");
+  return hits.filter(([pattern]) => pattern.test(String(remarks || ""))).map(([, label]) => label).join(", ");
 }
 
 export function lotLabel(remarks: string): string {
@@ -97,21 +98,23 @@ export function lotLabel(remarks: string): string {
     [/garden/i, "Garden"],
     [/\blot\b/i, "Lot"],
   ] as const;
-  return hits.filter(([pattern]) => pattern.test(remarks)).map(([, label]) => label).join(", ");
+  return hits.filter(([pattern]) => pattern.test(String(remarks || ""))).map(([, label]) => label).join(", ");
 }
 
 export function heatingLabel(remarks: string): string {
-  if (/heat pump/i.test(remarks)) return "Heat pump";
-  if (/forced air/i.test(remarks)) return "Forced air";
-  if (/baseboard/i.test(remarks)) return "Baseboard";
-  if (/radiant/i.test(remarks)) return "Radiant";
-  if (/natural gas|gas furnace|gas heat/i.test(remarks)) return "Natural gas";
-  if (/electric heat/i.test(remarks)) return "Electric";
+  const text = String(remarks || "");
+  if (/heat pump/i.test(text)) return "Heat pump";
+  if (/forced air/i.test(text)) return "Forced air";
+  if (/baseboard/i.test(text)) return "Baseboard";
+  if (/radiant/i.test(text)) return "Radiant";
+  if (/natural gas|gas furnace|gas heat/i.test(text)) return "Natural gas";
+  if (/electric heat/i.test(text)) return "Electric";
   return "";
 }
 
 export function laundryLabel(remarks: string): string {
-  if (/in-?\s*suite laundry|in-?\s*unit laundry|laundry in (suite|unit)/i.test(remarks)) return "In suite";
-  if (/shared laundry/i.test(remarks)) return "Shared";
+  const text = String(remarks || "");
+  if (/in-?\s*suite laundry|in-?\s*unit laundry|laundry in (suite|unit)/i.test(text)) return "In suite";
+  if (/shared laundry/i.test(text)) return "Shared";
   return "";
 }

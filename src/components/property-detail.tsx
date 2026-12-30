@@ -81,7 +81,7 @@ function SummaryBar({ property }: { property: Property }) {
         {property.sqft > 0 ? (
           <span className="inline-flex items-center gap-1.5">
             <Maximize className="size-4 text-[var(--cedar)]" />
-            {property.sqft.toLocaleString("en-CA")} sqft
+            {(Number(property.sqft) || 0).toLocaleString("en-CA")} sqft
           </span>
         ) : null}
         <span className="hidden text-[#666] lg:inline">
@@ -147,7 +147,7 @@ export function PropertyDetail({ property }: { property: Property }) {
     ...(halfBaths
       ? [{ label: "Half Baths:", value: String(halfBaths) }]
       : []),
-    { label: "Square Footage:", value: property.sqft.toLocaleString("en-CA") },
+    { label: "Square Footage:", value: (Number(property.sqft) || 0).toLocaleString("en-CA") },
     { label: "Year Built:", value: String(property.yearBuilt) },
     { label: "Listing ID #:", value: property.mlsNumber },
     { label: "Street Address:", value: spacedCommas(property.address) },
@@ -162,25 +162,25 @@ export function PropertyDetail({ property }: { property: Property }) {
   const building = [
     {
       label: "Approximate Total Liveable Area:",
-      value: `${property.sqft.toLocaleString("en-CA")}.0`,
+      value: `${(Number(property.sqft) || 0).toLocaleString("en-CA")}.0`,
     },
     {
       label: "Building Area Total:",
-      value: `${property.sqft.toLocaleString("en-CA")}.0`,
+      value: `${(Number(property.sqft) || 0).toLocaleString("en-CA")}.0`,
     },
     {
       label: "Exterior Features:",
       value:
-        property.features.filter((f) =>
+        (property.features || []).filter((f) =>
           /balcony|patio|garden|yard|deck/i.test(f)
         ).join(", ") || exteriorLabel(property.description),
     },
     {
       label: "Interior Features:",
       value:
-        property.features.filter((f) =>
+        (property.features || []).filter((f) =>
           /elevator|fireplace|hardwood|kitchen|laundry/i.test(f)
-        ).join(", ") || property.features.slice(0, 3).join(", "),
+        ).join(", ") || (property.features || []).slice(0, 3).join(", "),
     },
     { label: "Year Built:", value: String(property.yearBuilt) },
     {
@@ -192,7 +192,7 @@ export function PropertyDetail({ property }: { property: Property }) {
   const listing = [
     {
       label: "Association Amenities:",
-      value: property.features.slice(0, 5).join(", "),
+      value: (property.features || []).slice(0, 5).join(", "),
     },
     { label: "Originating System Name:", value: "Gvr" },
     { label: "Listing Brokerage:", value: property.brokerage },
@@ -222,7 +222,7 @@ export function PropertyDetail({ property }: { property: Property }) {
   ];
 
   const land = [
-    { label: "Lot Features:", value: property.features.filter((feature) => /yard|garden|lot|view/i.test(feature)).join(", ") || lotLabel(property.description) },
+    { label: "Lot Features:", value: (property.features || []).filter((feature) => /yard|garden|lot|view/i.test(feature)).join(", ") || lotLabel(property.description) },
     { label: "Neighbourhood:", value: neighbourhood || property.city },
     { label: "Zoning:", value: attached ? "Multi-family" : "Residential" },
   ];
@@ -235,7 +235,7 @@ export function PropertyDetail({ property }: { property: Property }) {
     { label: "Parking Description:", value: facts.parking },
     {
       label: "Pool:",
-      value: property.features.some((f) => /pool/i.test(f)) ? "Yes" : "No",
+      value: (property.features || []).some((f) => /pool/i.test(f)) ? "Yes" : "No",
     },
   ];
 
@@ -243,7 +243,7 @@ export function PropertyDetail({ property }: { property: Property }) {
     {
       label: "Heating:",
       value:
-        property.features.find((f) => /heat|radiant|furnace/i.test(f)) ||
+        (property.features || []).find((f) => /heat|radiant|furnace/i.test(f)) ||
         heating,
     },
     {
@@ -252,7 +252,7 @@ export function PropertyDetail({ property }: { property: Property }) {
     },
     {
       label: "Cooling System:",
-      value: property.features.some((f) => /air|ac|cooling/i.test(f))
+      value: (property.features || []).some((f) => /air|ac|cooling/i.test(f))
         ? "Central Air"
         : "None listed",
     },
@@ -372,7 +372,7 @@ export function PropertyDetail({ property }: { property: Property }) {
               </div>
             ) : null}
 
-            {property.features.length > 0 ? (
+            {(property.features || []).length > 0 ? (
             <section className="mt-10">
               <h2 className="font-[family-name:var(--font-display)] text-2xl text-[#222]">
                 Features

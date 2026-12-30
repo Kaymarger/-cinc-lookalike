@@ -14,7 +14,7 @@ export async function generateMetadata({
   if (!property) return { title: "Listing not found" };
   return {
     title: `${property.address}, ${property.city} ${property.province} ${property.postalCode} Home for Sale`,
-    description: `${formatPrice(property.price)} · ${property.description.slice(0, 140)}`,
+    description: `${formatPrice(property.price)} · ${(property.description || "No description is available for this listing.").slice(0, 140)}`,
   };
 }
 

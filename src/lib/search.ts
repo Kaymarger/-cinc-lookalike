@@ -4,15 +4,17 @@ import { insideCircle, parseShape, pointInPolygon } from "./geo";
 import type { Property, SearchFilters } from "./types";
 
 export function formatPrice(price: number): string {
+  const amount = Number(price);
   return new Intl.NumberFormat("en-CA", {
     style: "currency",
     currency: "CAD",
     maximumFractionDigits: 0,
-  }).format(price);
+  }).format(Number.isFinite(amount) ? amount : 0);
 }
 
 export function formatSqft(sqft: number): string {
-  return `${sqft.toLocaleString("en-CA")} SqFt`;
+  const amount = Number(sqft);
+  return `${(Number.isFinite(amount) ? amount : 0).toLocaleString("en-CA")} SqFt`;
 }
 
 /** Rough Canadian mortgage payment at 20% down, 4.79%, 25-year amort. */
@@ -43,7 +45,7 @@ export function listingKeyFacts(property: Property) {
     property.propertyType === "Condo" ||
     property.propertyType === "Apartment" ||
     property.propertyType === "Townhouse";
-  const parkingFeature = property.features.find((f) =>
+  const parkingFeature = (property.features || []).find((f) =>
     /park|garage/i.test(f)
   );
   const fromFeed = property.feed === "ddf";
