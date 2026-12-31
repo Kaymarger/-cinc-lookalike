@@ -577,6 +577,7 @@ type Ctx = {
   state: SpaState;
   patch: (partial: Partial<SpaState>) => void;
   update: (fn: (state: SpaState) => SpaState) => void;
+  flushCrm: () => Promise<void>;
 };
 
 const CincStoreContext = createContext<Ctx | null>(null);
@@ -648,6 +649,37 @@ export function CincStoreProvider({ children }: { children: ReactNode }) {
   const ack = useRef<OfficeCrm>(EMPTY_CRM);
   const migrated = useRef(false);
   const synced = useRef(false);
+  const stateRef = useRef(state);
+  const saveTimer = useRef(0);
+  const inflight = useRef(Promise.resolve());
+  stateRef.current = state;
+
+  const persistCrm = useCallback(async (keepalive = false) => {
+    if (!synced.current) return;
+    const outgoing = stampCrmChanges(ack.current, crmSlice(stateRef.current));
+    const response = await fetch("/api/office/crm", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ crm: outgoing }),
+      keepalive,
+    }).catch(() => null);
+    if (!response?.ok) return;
+    const data = (await response.json().catch(() => null)) as { crm?: OfficeCrm } | null;
+    if (!data?.crm) return;
+    const saved = sanitizeCrm(data.crm);
+    ack.current = saved;
+    if (keepalive) return;
+    setState((current) => {
+      const next = applyCrm(current, applyCrmWrite(saved, stampCrmChanges(saved, crmSlice(current))));
+      return JSON.stringify(crmSlice(current)) === JSON.stringify(crmSlice(next)) ? current : next;
+    });
+  }, []);
+
+  const flushCrm = useCallback(() => {
+    window.clearTimeout(saveTimer.current);
+    inflight.current = inflight.current.then(() => persistCrm(false)).catch(() => undefined);
+    return inflight.current;
+  }, [persistCrm]);
 
   useEffect(() => {
     const local = load(localStorage.getItem(KEY));
@@ -699,35 +731,38 @@ export function CincStoreProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     persistLocal(state, migrated.current);
     if (!synced.current) return;
-    const timer = window.setTimeout(() => {
-      const outgoing = stampCrmChanges(ack.current, crmSlice(state));
-      void fetch("/api/office/crm", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ crm: outgoing }),
-      }).then(async (response) => {
-        const data = (await response.json().catch(() => null)) as { crm?: OfficeCrm } | null;
-        if (!response.ok || !data?.crm) return;
-        const saved = sanitizeCrm(data.crm);
-        ack.current = saved;
-        setState((current) => {
-          const next = applyCrm(current, applyCrmWrite(saved, stampCrmChanges(saved, crmSlice(current))));
-          return JSON.stringify(crmSlice(current)) === JSON.stringify(crmSlice(next)) ? current : next;
-        });
-      }).catch(() => undefined);
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [ready, state]);
+    saveTimer.current = window.setTimeout(() => {
+      inflight.current = inflight.current.then(() => persistCrm(false)).catch(() => undefined);
+    }, 120);
+    return () => window.clearTimeout(saveTimer.current);
+  }, [ready, state, persistCrm]);
+
+  useEffect(() => {
+    const flush = () => {
+      window.clearTimeout(saveTimer.current);
+      void persistCrm(true);
+    };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+    };
+  }, [persistCrm]);
 
   const patch = useCallback((partial: Partial<SpaState>) => {
-    setState((current) => ({ ...current, ...partial }));
+    const next = { ...stateRef.current, ...partial };
+    stateRef.current = next;
+    setState(next);
   }, []);
 
   const update = useCallback((fn: (state: SpaState) => SpaState) => {
-    setState((current) => fn(current));
+    const next = fn(stateRef.current);
+    stateRef.current = next;
+    setState(next);
   }, []);
 
-  const value = useMemo(() => ({ ready, state, patch, update }), [ready, state, patch, update]);
+  const value = useMemo(() => ({ ready, state, patch, update, flushCrm }), [ready, state, patch, update, flushCrm]);
   return <CincStoreContext.Provider value={value}>{children}</CincStoreContext.Provider>;
 }
 

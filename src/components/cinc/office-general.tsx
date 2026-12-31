@@ -83,9 +83,8 @@ export function OfficeGeneralSettings() {
           </div>
           <div>
             <p className="mb-2">Home Cover Video</p>
-            <div className="mb-2 h-16 w-[220px] bg-[#d9d9d9]" />
+            <div className="mb-2 grid h-16 w-[220px] place-items-center border border-[#ccc] bg-white text-[12px] text-[#666]">No video uploaded</div>
             <button type="button" className="h-7 rounded bg-[#329bb9] px-2 text-[12px] text-white" onClick={() => chrome.toast("Home cover video can be linked from the site host. Nothing was uploaded.")}>Edit Video</button>
-            <p className="mt-2 text-[12px] text-[#666]">No video uploaded</p>
             <p className="mt-2 text-[12px] text-[#666]"><a className="text-[#329bb9]" href="https://support.cincpro.com" target="_blank" rel="noreferrer">Click here</a> for our recommended best practices for using the video theme</p>
           </div>
         </div>
@@ -183,7 +182,7 @@ function SocialIcon({ name }: { name: string }) {
 }
 function Toggle({ on, label, onClick, disabled }: { on: boolean; label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className={`relative h-6 w-11 shrink-0 rounded-full disabled:cursor-not-allowed ${on ? "bg-[#2e9e5b]" : "bg-[#c5c5c5]"}`}>
+    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className={`relative h-6 w-11 shrink-0 rounded-full disabled:cursor-not-allowed ${on ? "bg-[#1c93b5]" : "bg-[#c5c5c5]"}`}>
       <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow ${on ? "left-5" : "left-0.5"}`} />
     </button>
   );

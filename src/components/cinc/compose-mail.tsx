@@ -50,7 +50,7 @@ function Frame({
   const [min, setMin] = useState(false);
   const [wide, setWide] = useState(false);
   return (
-    <div className={`fixed right-4 bottom-4 z-[80] flex flex-col border border-[#cfcfcf] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.25)] ${wide ? "h-[90vh] w-[860px]" : "h-[78vh] w-[720px]"} max-w-[calc(100vw-2rem)]`}>
+    <div className={`fixed right-0 bottom-0 z-[80] flex flex-col border border-[#cfcfcf] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.25)] ${wide ? "h-[90vh] w-[720px]" : "h-[70vh] w-[560px]"} max-w-[calc(100vw-1rem)]`}>
       <header className="flex h-11 items-center gap-2 bg-[#3a3a3a] px-3 text-[13px] text-white">
         <span className="flex-1">{title}</span>
         <button type="button" aria-label="Minimize" className="grid h-6 w-6 place-items-center" onClick={() => setMin((value) => !value)}>
@@ -71,6 +71,7 @@ function Frame({
             <div className="flex gap-2">
               <button type="button" className="border border-[#ccc] bg-white px-3 py-1.5" onClick={onTemplate}>Save as Template</button>
               <button type="button" className="border border-[#ccc] bg-white px-3 py-1.5" onClick={onPreview}>Preview</button>
+              <button type="button" className="border border-[#ccc] bg-white px-3 py-1.5" onClick={onSend}>Send Via Mail Client</button>
               <button type="button" className="bg-[#1c93b5] px-4 py-1.5 text-white" onClick={onSend}>Send</button>
             </div>
           </footer>
@@ -222,7 +223,7 @@ export function EmailComposer({
     }} onSend={() => { if (!dest.trim()) { chrome.toast("Enter a recipient."); return; } onSend(payload()); }}>
       <div className="relative mb-2 grid grid-cols-[88px_1fr_auto] items-center gap-2">
         <span className="text-right">To *</span>
-        <input className="h-7 w-full border border-[#ccc] px-2" placeholder="Select a recipient" value={leadName || leads.find((lead) => lead.email === dest)?.name || dest} onChange={(event) => setDest(event.target.value)} />
+        {dest ? <span className="inline-flex h-7 items-center gap-1 rounded-full bg-[#e7f4f8] px-2 text-[12px]">{leadName || leads.find((lead) => lead.email === dest)?.name || dest} (lead) <button type="button" aria-label="Remove recipient" onClick={() => setDest("")}>×</button></span> : <input className="h-7 w-full border border-[#ccc] px-2" placeholder="Select a recipient" value={dest} onChange={(event) => setDest(event.target.value)} />}
         <button type="button" className="h-7 bg-[#1c93b5] px-2 text-[12px] text-white" onClick={() => setPeopleOpen((value) => !value)}>+ People</button>
         {peopleOpen ? (
           <div className="absolute top-8 left-16 z-10 max-h-40 w-64 overflow-auto border border-[#ddd] bg-white text-[12px] shadow">
@@ -341,7 +342,7 @@ export function EmailComposer({
         </div>
       ) : null}
       <RichEditor initial={signature} editorRef={editor} />
-      {previewHtml ? <div className="mt-2 border border-[#ddd] bg-[#fafafa] p-2 [&_li]:list-item [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: fillMergeTags(previewHtml, SAMPLE_MERGE) }} /> : null}
+      {previewHtml ? <div className="mt-2 border border-[#ddd] bg-[#fafafa] p-2 text-[13px]"><p className="mb-2 font-semibold">{subject || "(no subject)"}</p><div className="[&_li]:list-item [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: fillMergeTags(previewHtml, SAMPLE_MERGE) }} /></div> : null}
       <button type="button" className="mt-2 block text-left text-[#1c93b5]" onClick={() => fileRef.current?.click()}>Attachments: ({files.length ? files.join(", ") : "none"})</button>
       <input ref={fileRef} type="file" multiple className="hidden" onChange={(event) => { setFiles([...(event.target.files ?? [])].map((file) => file.name)); }} />
       <p>🏠 Properties: ({property || "none"})</p>

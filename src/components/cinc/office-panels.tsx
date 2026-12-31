@@ -452,7 +452,7 @@ export function PageEditor({ page }: { page: string }) {
   const [sections, setSections] = useState<EditorSection[]>(() => starterSections(page));
   const [note, setNote] = useState("");
   const [liveCards, setLiveCards] = useState<{ id: string; address: string; price: number; beds: number; baths: number; image: string; mls?: string; propertyType?: string }[]>([]);
-  const [cardsReady, setCardsReady] = useState(false);
+  const [cardsReady, setCardsReady] = useState(true);
   const [sectionName, setSectionName] = useState("");
   const [addingArea, setAddingArea] = useState(false);
   const [areaName, setAreaName] = useState("");
@@ -556,7 +556,7 @@ export function PageEditor({ page }: { page: string }) {
                     </div>
                   </div>
                 ))}
-                {cardsReady && !liveCards.length ? (
+                {!liveCards.length ? (
                   <div className="col-span-full grid h-36 place-items-center border border-dashed border-[#c8c8c8] bg-[#fafafa] text-center">
                     <div>
                       <p className="font-semibold text-[#243238]">No listings in the feed</p>
@@ -564,7 +564,6 @@ export function PageEditor({ page }: { page: string }) {
                     </div>
                   </div>
                 ) : null}
-                {!cardsReady ? <p className="col-span-full text-[12px] text-[#888]">Loading listings from the feed…</p> : null}
               </div>
             ) : null}
             {section.name === "Neighborhood Guides" ? (

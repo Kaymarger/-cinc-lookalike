@@ -144,9 +144,9 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
             </div>
           </form>
         ) : (
-          <button type="button" className="grid h-40 place-items-center bg-[#ececec] text-center text-[#888]" onClick={() => setDraft(blank())}>
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#c8c8c8] text-[28px] text-white">+</span>
-            <span className="mt-2 block text-[13px] font-semibold tracking-wide">ADD VENDOR</span>
+          <button type="button" className="grid h-40 place-items-center border border-dashed border-[#bbb] bg-white text-center text-[#888]" onClick={() => setDraft(blank())}>
+            <span className="block text-[13px] font-semibold tracking-wide">ADD VENDOR</span>
+            <span className="mt-2 grid h-12 w-12 place-items-center rounded-full bg-[#c8c8c8] text-[28px] text-white">+</span>
           </button>
         )}
         {shown.map((vendor) => (

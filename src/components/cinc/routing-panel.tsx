@@ -43,7 +43,8 @@ function AgentTable({
   return (
     <div>
       <h3 className="mb-1 text-[13px] font-semibold">{heading === "AGENT" ? "Agents" : heading === "LOAN OFFICER" ? "Loan Officers" : "Listing Agents"}</h3>
-      <table className="w-full text-left text-[12px]">
+      <div className="overflow-x-auto">
+      <table className={`text-left text-[12px] ${tab === "Advanced" ? "min-w-[1480px]" : "w-full"}`}>
         <thead>
           <tr>
             {columns.map((column) => (
@@ -106,6 +107,7 @@ function AgentTable({
           {!rows.length ? <tr className="bg-[#f3f3f3]"><td className="h-10" colSpan={columns.length} /></tr> : null}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -196,10 +198,13 @@ export function RoutingPanel({ users }: { users: RosterUser[] }) {
           Routing Overview
         </button>
       </div>
-      <div className="mb-3 flex items-end gap-1">
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div className="flex items-end gap-1">
         {(["Basic", "Advanced"] as const).map((label) => (
-          <button key={label} type="button" className={`border border-b-0 px-5 py-2 text-[15px] ${tab === label ? "bg-white font-semibold text-[#1c93b5]" : "bg-[#f3f3f3] text-[#666]"}`} onClick={() => setTab(label)}>{label}</button>
+          <button key={label} type="button" className={`border border-[#c8c8c8] border-b-0 px-6 py-2.5 text-[16px] ${tab === label ? "bg-white font-semibold text-[#1c93b5]" : "bg-[#f3f3f3] text-[#666]"}`} onClick={() => setTab(label)}>{label}</button>
         ))}
+        </div>
+        <button type="button" disabled={!dirty} className="h-9 min-w-[120px] bg-[#d7eef5] px-4 text-[13px] text-[#1c93b5] disabled:opacity-60" onClick={() => void updateTable()}>Update</button>
       </div>
       {overviewOpen ? (
         <p className="mb-3 bg-[#f4fafc] px-3 py-2 text-[13px] text-[#555]">
@@ -207,21 +212,30 @@ export function RoutingPanel({ users }: { users: RosterUser[] }) {
         </p>
       ) : null}
       {tab === "Advanced" ? (
-        <div className="mb-4 grid gap-2 text-[13px]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-[13px]">
+          <div className="flex flex-wrap gap-4">
+            <label className="inline-flex items-center gap-2">Routing Overflow
+              <select className={`${inputCls} w-[88px]`} value={overflow ? "Yes" : "No"} onChange={(event) => setOverflow(event.target.value === "Yes")}>
+                <option>No</option>
+                <option>Yes</option>
+              </select>
+            </label>
+            <label className="inline-flex items-center gap-2">Sink or Swim Pond Routing
+              <select className={`${inputCls} w-[88px]`} value={pond ? "Yes" : "No"} onChange={(event) => setPond(event.target.value === "Yes")}>
+                <option>No</option>
+                <option>Yes</option>
+              </select>
+            </label>
+          </div>
           <label><input type="checkbox" checked={normalized} onChange={(event) => setNormalized(event.target.checked)} /> Normalized Sources</label>
-          <label><input type="checkbox" checked={overflow} onChange={(event) => setOverflow(event.target.checked)} /> Routing Overflow</label>
-          <label><input type="checkbox" checked={pond} onChange={(event) => setPond(event.target.checked)} /> Sink or Swim Pond Routing</label>
         </div>
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <div className={tab === "Advanced" ? "grid gap-6" : "grid gap-6 lg:grid-cols-[1.3fr_1fr]"}>
         <AgentTable rows={agents.length ? agents : eligible} heading="AGENT" fallback="17" tab={tab} rowOf={rowOf} setRow={setRow} />
         <div className="space-y-6">
           <AgentTable rows={lenders} heading="LOAN OFFICER" fallback="0" tab={tab} rowOf={rowOf} setRow={setRow} />
           <AgentTable rows={listingAgents} heading="LISTING AGENT" fallback="17" tab={tab} rowOf={rowOf} setRow={setRow} />
         </div>
-      </div>
-      <div className="mt-4 text-center">
-        <button type="button" disabled={!dirty} className="h-9 min-w-[120px] bg-[#d7eef5] px-4 text-[13px] text-[#1c93b5] disabled:opacity-60" onClick={() => void updateTable()}>Update</button>
       </div>
       {message ? <p className="mt-3 text-center text-[13px] text-[#1c93b5]">{message}</p> : null}
     </section>

@@ -21,7 +21,7 @@ export const href = {
   trashed: `${SPA}#inbox/trashed`,
   templates: `${SPA}#inbox/templates`,
   gmail: `${SPA}#inbox/gmail`,
-  autotracks: `${SPA}#automations`,
+  autotracks: `${SPA}#automations/autotracks`,
   behavioral: `${SPA}#automations/behavioralcomms`,
   ai: `${SPA}#automations/ai`,
   properties: `${SPA}#properties`,
@@ -55,7 +55,7 @@ export const href = {
   tasks: `${SPA}#launchpad/todos`,
   importLeads: `${SPA}#leads/import`,
   leadSources: `${SPA}#leads/sources`,
-  marketing: `${SPA}#marketing/leadsreport`,
+  marketing: `dashboard/spa#marketing/leadsreport`,
   reports: `${SPA}#reports`,
   publicSite: "/",
   faq: "/faq",
@@ -260,7 +260,7 @@ export function titleOf(route: CincRoute): string {
       return "Communication";
     case "autotracks":
     case "behavioral":
-      return "Automations";
+      return "Behavioral Comms";
     case "ai":
       return "CINC AI";
     case "properties":
@@ -340,6 +340,11 @@ export function titleMenu(route: CincRoute): { label: string; href: string }[] {
     case "settings":
     case "users":
       return [];
+    case "tasks":
+      return [
+        { label: "Agent Launchpad", href: href.launchpad },
+        { label: "Broker Launchpad", href: href.broker },
+      ];
     case "calendar":
       return [
         { label: "My Agenda", href: `${href.calendar}` },
