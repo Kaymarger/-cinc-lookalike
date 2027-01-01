@@ -1,0 +1,35 @@
+/** Display helpers for the office SPA. Synthetic labels only. */
+
+export function officeAddedLead(notes = "", activityTitle = ""): boolean {
+  return notes.startsWith("Added by an agent")
+    || notes.startsWith("Added by the office")
+    || activityTitle === "Added by the office";
+}
+
+export function registeredPhrase(value: string): string {
+  const clean = value.replace(/\b1 hours\b/g, "1 hour").replace(/\b1 days\b/g, "1 day").replace(/\s*ago$/i, "").trim().toLowerCase();
+  return clean ? `${clean} ago` : "just now";
+}
+
+export function dealPotentialAmount(price: string, commission = "", stored = ""): number {
+  const amount = Number(String(price).replace(/[^0-9.]/g, "")) || 0;
+  const rate = Number(String(commission || "").replace(/[^0-9.]/g, "")) || 0;
+  const saved = Number(String(stored).replace(/[^0-9.]/g, "")) || 0;
+  if (/%/.test(stored) || (rate > 0 && rate <= 20 && (saved === 0 || saved === rate))) {
+    return Math.round(amount * ((rate || saved) / 100));
+  }
+  if (saved > 0 && saved !== rate) return saved;
+  if (amount && rate) return Math.round(amount * (rate / 100));
+  return saved;
+}
+
+export function templateAudienceFromChecks(buyers: boolean, sellers: boolean): string {
+  if (buyers && sellers) return "Buyers & Sellers";
+  if (sellers) return "Sellers";
+  if (buyers) return "Buyers";
+  return "Buyers";
+}
+
+export function officeDateLabel(date = new Date()): string {
+  return `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}-${date.getFullYear()}`;
+}

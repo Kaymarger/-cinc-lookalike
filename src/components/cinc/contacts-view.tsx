@@ -29,6 +29,7 @@ const blank = (): Vendor => ({
 export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
   const chrome = useChrome();
   const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [vendorsReady, setVendorsReady] = useState(false);
   const [filter, setFilter] = useState("Show All");
   const [type, setType] = useState("");
   const [draft, setDraft] = useState<Vendor | null>(null);
@@ -40,7 +41,7 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
     void fetch("/api/office/vendors", { cache: "no-store" }).then(async (response) => {
       const data = (await response.json().catch(() => null)) as { vendors?: Vendor[] } | null;
       setVendors(data?.vendors ?? []);
-    });
+    }).finally(() => setVendorsReady(true));
   }, [mode]);
   if (mode === "people") {
     return (
@@ -104,7 +105,8 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
           {types.map((item) => <option key={item}>{item}</option>)}
         </select>
       </div>
-      <p className="mb-3 flex items-center border-b-2 border-[#333] pb-2 text-[14px] font-semibold text-[#333]">ALL VENDORS • {shown.length}<button type="button" aria-label="Vendor settings" className="ml-auto grid h-8 w-8 place-items-center rounded-full bg-[#1c93b5] text-white" onClick={() => setSettingsOpen(true)}><IconGear /></button></p>
+      <p className="mb-3 flex items-center border-b-2 border-[#333] pb-2 text-[14px] font-semibold text-[#333]">ALL VENDORS • {vendorsReady ? shown.length : "…"}<button type="button" aria-label="Vendor settings" className="ml-auto grid h-8 w-8 place-items-center rounded-full bg-[#1c93b5] text-white" onClick={() => setSettingsOpen(true)}><IconGear /></button></p>
+      {!vendorsReady ? <p className="text-[13px] text-[#666]">Loading vendors…</p> : null}
       {settingsOpen ? (
         <div className="mb-3 border border-[#e5e5e5] bg-white p-3 text-[13px]">
           <p className="font-semibold">Vendor settings</p>
@@ -144,9 +146,9 @@ export function ContactsView({ mode }: { mode: "vendors" | "people" }) {
             </div>
           </form>
         ) : (
-          <button type="button" className="grid h-40 place-items-center bg-[#ececec] text-center text-[#888]" onClick={() => setDraft(blank())}>
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#c8c8c8] text-[28px] text-white">+</span>
-            <span className="mt-2 block text-[13px] font-semibold tracking-wide">ADD VENDOR</span>
+          <button type="button" className="grid h-40 place-items-center border border-dashed border-[#bbb] bg-white text-center text-[#888]" onClick={() => setDraft(blank())}>
+            <span className="block text-[13px] font-semibold tracking-wide">ADD VENDOR</span>
+            <span className="mt-2 grid h-12 w-12 place-items-center rounded-full bg-[#c8c8c8] text-[28px] text-white">+</span>
           </button>
         )}
         {shown.map((vendor) => (

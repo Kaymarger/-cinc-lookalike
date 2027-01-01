@@ -48,6 +48,7 @@ export const OFFICE_SHELL_PATHS = [
   "/dashboard/settings/theme",
   "/dashboard/settings/ai-seo",
   "/dashboard/pages/home",
+  "/dashboard/pages/about",
   "/dashboard/reports/adwordsmetrics",
   "/account/ai-seo",
 ] as const;
