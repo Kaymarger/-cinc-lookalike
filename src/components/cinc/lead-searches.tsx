@@ -15,7 +15,7 @@ import {
   STORIES_MIN,
 } from "@/lib/cinc-options";
 import { CRM_LEADS } from "@/lib/cinc-crm";
-import { filterDemoListings } from "@/lib/demo-listings";
+import { listingsForSavedSearch } from "@/lib/search-suggest";
 import { savedSearchSummary, type AlertFrequency, type LeadSavedSearch } from "@/lib/office-access";
 import { chipValue, suggestSearch, type SuggestHit } from "@/lib/search-suggest";
 import { useLeads } from "@/lib/leads";
@@ -282,7 +282,7 @@ function SearchEditor({
   const [link, setLink] = useState("");
   const set = (key: keyof Draft, value: string) => setDraft((current) => ({ ...current, [key]: value }));
   const suggestions = suggestSearch(placeQuery);
-  const matches = filterDemoListings({
+  const matches = listingsForSavedSearch({
     places: draft.places,
     city: draft.city,
     location: draft.location,
