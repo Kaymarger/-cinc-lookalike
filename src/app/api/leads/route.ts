@@ -6,9 +6,9 @@ import {
 } from "@/lib/lead-intake";
 import { cookies } from "next/headers";
 import { COOKIE_NAME, verifySession } from "@/lib/agent-auth";
-import { databaseStatus, insertLead, leadsDatabaseConfigured, listLeads, purgeTrashedQaAuditLeads, type StoredLead } from "@/lib/leads-db";
+import { databaseStatus, insertLead, leadsDatabaseConfigured, listLeads, type StoredLead } from "@/lib/leads-db";
 import { resolveNewLeadAssignee } from "@/lib/lead-routing";
-import { insertSearch } from "@/lib/lead-searches-db";
+import { insertSearch, listSearchCriteriaForLeads } from "@/lib/lead-searches-db";
 import { assignedAgentName, notifyAssignedAgent, sendWelcomeAndAlert } from "@/lib/notify-lead";
 import { publicSavedSearch } from "@/lib/saved-search-alerts";
 import { after } from "next/server";
@@ -117,19 +117,19 @@ export async function GET() {
     });
   }
   try {
-    await purgeTrashedQaAuditLeads().catch(() => 0);
     const leads = await listLeads(2000, {
       role: actor.user.role,
       userId: actor.user.id,
       name: actor.user.name,
     });
+    const searches = await listSearchCriteriaForLeads(leads.map((lead) => lead.id)).catch(() => ({} as Record<string, { city: string; minPrice: number | null; maxPrice: number | null; beds: number | null }[]>));
     return Response.json({
       ok: true,
       configured: true,
       database,
       viewer: actor.publicUser,
       seesAll: actor.seesAll,
-      leads: leads.map(publicLead),
+      leads: leads.map((lead) => ({ ...publicLead(lead), searchCriteria: searches[lead.id] ?? [] })),
     });
   } catch (error) {
     console.error("[leads] read failed", error instanceof Error ? error.name : "error");

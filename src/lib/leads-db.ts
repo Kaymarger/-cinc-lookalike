@@ -700,19 +700,6 @@ export async function setCapturedLeadTrashed(id: string, trashed: boolean): Prom
   return rows.length > 0;
 }
 
-export async function purgeTrashedQaAuditLeads(): Promise<number> {
-  const sql = await ready();
-  if (!sql) return 0;
-  const rows = await sql<{ id: string }[]>`
-    DELETE FROM captured_leads
-    WHERE name ~* '^qa([[:space:]]|$)'
-       OR email ~* '^qa[-+.]'
-       OR email ILIKE '%+qa%'
-    RETURNING id
-  `;
-  return rows.length;
-}
-
 export async function deleteCapturedLead(id: string): Promise<boolean> {
   const sql = await ready();
   if (!sql) return false;

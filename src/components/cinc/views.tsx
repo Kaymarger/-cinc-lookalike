@@ -13,7 +13,8 @@ import { OfficeGeneralSettings } from "./office-general";
 import { go, href } from "./route";
 import { INTEGRATIONS, NOTIFY_GROUPS, nowLabel, uid, useCinc, type Deal, type DealStage, type Mail, type Template } from "./store";
 import { templateAudience } from "@/lib/cinc-lists";
-import { dealPotentialAmount, isQaTestLead, isQaTestTemplate, officeDateLabel, templateAudienceFromChecks } from "@/lib/office-display";
+import { leadMatchesListing } from "@/lib/buyer-match";
+import { dealPotentialAmount, isQaTestTemplate, officeDateLabel, templateAudienceFromChecks } from "@/lib/office-display";
 import { assigneeName, chartCity, leadPlace, leadSourceLabel, listCity, registeredAt } from "@/lib/lead-place";
 import { AiSeoPanel, BillingPlaceholder, CustomFieldsPanel, DialerSettingsPanel, PageEditor, SearchSettingsPanel, ThemeLayoutPicker } from "./office-panels";
 import { loadOfficePrefs, saveOfficePrefs } from "./office-prefs";
@@ -1662,7 +1663,7 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
 function BuyerMatchesModal({ listing, onClose }: { listing: { address: string; price: string; mls: string; beds: number; baths: number; sqft: number; year?: number }; onClose: () => void }) {
   const { leads } = useLeads();
   const { state, ready } = useCinc();
-  const matches = leads.filter((lead) => !lead.trashed && !state.trashed.includes(lead.id) && lead.source !== "seller_signup" && lead.intent !== "seller" && !isQaTestLead(lead)).slice(0, 8);
+  const matches = leads.filter((lead) => lead.source !== "seller_signup" && lead.intent !== "seller" && leadMatchesListing(lead, listing, state.trashed)).slice(0, 8);
   const views = matches.reduce((sum, lead) => sum + (lead.viewedProperties?.length || 0), 0);
   const inquiries = matches.filter((lead) => lead.source === "ask_question" || lead.source === "showing_request").length;
   return (

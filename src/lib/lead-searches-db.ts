@@ -71,6 +71,21 @@ export async function listSearchesForLead(leadId: string): Promise<LeadSavedSear
   return rows.map(fromRow);
 }
 
+export async function listSearchCriteriaForLeads(leadIds: string[]): Promise<Record<string, { city: string; minPrice: number | null; maxPrice: number | null; beds: number | null }[]>> {
+  const sql = await officeDb();
+  const next: Record<string, { city: string; minPrice: number | null; maxPrice: number | null; beds: number | null }[]> = {};
+  if (!sql || !leadIds.length) return next;
+  const rows = await sql<{ lead_id: string; city: string; min_price: number | null; max_price: number | null; beds: number | null }[]>`
+    SELECT lead_id, city, min_price, max_price, beds
+    FROM lead_saved_searches
+    WHERE lead_id IN ${sql(leadIds)}
+  `;
+  for (const row of rows) {
+    next[row.lead_id] = [...(next[row.lead_id] ?? []), { city: row.city || "", minPrice: row.min_price, maxPrice: row.max_price, beds: row.beds }];
+  }
+  return next;
+}
+
 export async function listSearchesForEmail(email: string): Promise<LeadSavedSearch[]> {
   const sql = await officeDb();
   if (!sql) return [];

@@ -91,6 +91,7 @@ export type Lead = {
   partnerUserId?: string | null;
   listingAgent?: string;
   trashed?: boolean;
+  searchCriteria?: { city: string; minPrice: number | null; maxPrice: number | null; beds: number | null }[];
 };
 
 type CreateLeadInput = {
@@ -250,6 +251,7 @@ export function normalizeLead(raw: Partial<Lead> & Pick<Lead, "id" | "name" | "e
     partnerUserId: raw.partnerUserId,
     listingAgent: raw.listingAgent,
     trashed: Boolean(raw.trashed) || /^qa ads test 1127$/i.test(raw.name || ""),
+    searchCriteria: Array.isArray(raw.searchCriteria) ? raw.searchCriteria : [],
   };
 }
 
