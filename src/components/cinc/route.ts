@@ -20,11 +20,12 @@ export const href = {
   drafts: `${SPA}#inbox/drafts`,
   trashed: `${SPA}#inbox/trashed`,
   templates: `${SPA}#inbox/templates`,
-  gmail: `${SPA}#inbox/gmail`,
+  gmail: `${SPA}#gmail`,
   autotracks: `${SPA}#automations/autotracks`,
   behavioral: `${SPA}#automations/behavioralcomms`,
   ai: `${SPA}#automations/ai`,
-  properties: `${SPA}#properties`,
+  properties: `${SPA}#properties/listings`,
+  listings: `${SPA}#properties/listings`,
   textResponder: `${SPA}#properties/textresponder`,
   openHouses: `${SPA}#properties/openhouses`,
   virtualOpenHouses: `${SPA}#properties/virtualopenhouses`,
@@ -101,6 +102,10 @@ function asLeadTab(value: string | undefined): LeadTab {
 }
 
 export function parseRoute(pathname: string, hash: string): CincRoute {
+  if (pathname.startsWith("/dashboard/pages")) {
+    const slug = pathname.split("/").filter(Boolean)[2] || "home";
+    return { view: "website", page: slug };
+  }
   if (pathname.startsWith("/dashboard/spa/deals")) {
     const clean = hash.replace(/^#/, "").split("?")[0];
     if (clean.includes("tasks")) return { view: "tasks" };
@@ -259,8 +264,9 @@ export function titleOf(route: CincRoute): string {
     case "inbox":
       return "Communication";
     case "autotracks":
+      return "AutoTracks";
     case "behavioral":
-      return "Behavioral Comms";
+      return "Behavioral Messaging";
     case "ai":
       return "CINC AI";
     case "properties":

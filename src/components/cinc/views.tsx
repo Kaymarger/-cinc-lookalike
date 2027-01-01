@@ -13,6 +13,7 @@ import { OfficeGeneralSettings } from "./office-general";
 import { go, href } from "./route";
 import { INTEGRATIONS, NOTIFY_GROUPS, nowLabel, uid, useCinc, type Deal, type DealStage, type Mail, type Template } from "./store";
 import { templateAudience } from "@/lib/cinc-lists";
+import { dealPotentialAmount, officeDateLabel, templateAudienceFromChecks } from "@/lib/office-display";
 import { assigneeName, chartCity, leadPlace, leadSourceLabel, listCity, registeredAt } from "@/lib/lead-place";
 import { AiSeoPanel, BillingPlaceholder, CustomFieldsPanel, DialerSettingsPanel, PageEditor, SearchSettingsPanel, ThemeLayoutPicker } from "./office-panels";
 import { loadOfficePrefs, saveOfficePrefs } from "./office-prefs";
@@ -549,7 +550,7 @@ function DealDetail({ deal, board }: { deal?: Deal; board: "purchases" | "listin
                     ["Address", deal.address || "Address pending", "Address"],
                     ["Client", deal.client, "Client"],
                     ["Price", deal.price || "$--", "Price"],
-                    ["Potential", deal.potential || "$--", "Potential"],
+                    ["Potential", dealPotentialAmount(deal.price, deal.commission, deal.potential) ? `$${dealPotentialAmount(deal.price, deal.commission, deal.potential).toLocaleString("en-CA")}` : "$--", "Potential"],
                     ["Stage", stages.find((stage) => stage.id === deal.stage)?.label || deal.stage, ""],
                   ] as const).map(([label, value, kind]) => (
                     <tr key={label} className="border-b border-[#eee]">
@@ -576,7 +577,7 @@ function DealDetail({ deal, board }: { deal?: Deal; board: "purchases" | "listin
 }
 
 export function DealsView({ board, dealId }: { board: "purchases" | "listings"; dealId?: string }) {
-  const { state, update, flushCrm } = useCinc();
+  const { state, update, flushCrm, ready } = useCinc();
   const chrome = useChrome();
   const stages = board === "listings" ? LISTING_STAGES : PURCHASE_STAGES;
   const [status, setStatus] = useState("Active");
@@ -615,6 +616,7 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
 
   const money = (amount: number) => (amount > 0 ? `$${amount.toLocaleString("en-CA")}` : "-");
   if (dealId) return <DealDetail deal={state.deals.find((deal) => deal.id === dealId)} board={board} />;
+  if (!ready) return <p className="p-6 text-[13px] text-[#666]">Loading deals…</p>;
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#f5f5f5]">
       <div className="flex min-h-0 flex-1 flex-col">
@@ -648,7 +650,7 @@ export function DealsView({ board, dealId }: { board: "purchases" | "listings"; 
                   <span>{stage.label}</span>
                   <span className="text-[13px] font-normal text-[#888]">{cards.length}</span>
                 </div>
-                <p className="text-[12px] text-[#777]">{money(cards.reduce((sum, deal) => sum + (Number(String(deal.price).replace(/[^0-9.]/g, "")) || 0), 0))} | <span className="underline decoration-dotted">{money(cards.reduce((sum, deal) => sum + (Number(String(deal.potential).replace(/[^0-9.]/g, "")) || 0), 0))} Potential</span></p>
+                <p className="text-[12px] text-[#777]">{money(cards.reduce((sum, deal) => sum + (Number(String(deal.price).replace(/[^0-9.]/g, "")) || 0), 0))} | <span className="underline decoration-dotted">{money(cards.reduce((sum, deal) => sum + dealPotentialAmount(deal.price, deal.commission, deal.potential), 0))} Potential</span></p>
               </header>
               <div className="flex-1 space-y-2 bg-[#f3f3f3] px-2 py-2">
                 {cards.map((deal) => (
@@ -751,7 +753,7 @@ function DealModal({ board, onClose }: { board: "purchases" | "listings"; onClos
   const [stage, setStage] = useState(stages[0].id);
   const [leadQuery, setLeadQuery] = useState("");
   const [client, setClient] = useState("");
-  const [owner, setOwner] = useState("Casey Archibald");
+  const [owner, setOwner] = useState("");
   const [mls, setMls] = useState("");
   const [address, setAddress] = useState("");
   const [manual, setManual] = useState(false);
@@ -765,15 +767,15 @@ function DealModal({ board, onClose }: { board: "purchases" | "listings"; onClos
   return (
     <ModalFrame title="Add Deal" onClose={onClose} width="max-w-[720px]" tone="light">
       <div className="grid gap-3 text-[13px] md:grid-cols-2">
-        <label>Deal Type*<select className={`${inputCls} mt-1`} value={dealType} onChange={(event) => setDealType(event.target.value)}><option>Purchase</option><option>Listing</option></select></label>
-        <label>Deal Stage*<select className={`${inputCls} mt-1`} value={stage} onChange={(event) => setStage(event.target.value as DealStage)}>{stages.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-        <label>Lead*
+        <label>Deal Type<select className={`${inputCls} mt-1`} value={dealType} onChange={(event) => setDealType(event.target.value)}><option>Purchase</option><option>Listing</option></select></label>
+        <label>Deal Stage<select className={`${inputCls} mt-1`} value={stage} onChange={(event) => setStage(event.target.value as DealStage)}>{stages.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+        <label>Lead
           <input className={`${inputCls} mt-1`} placeholder="Search by Lead Name" value={leadQuery} onChange={(event) => { setLeadQuery(event.target.value); setClient(event.target.value); }} />
           {leadQuery && matches.length ? <span className="mt-1 block border border-[#eee] bg-white">{matches.map((lead) => <button key={lead.id} type="button" className="block w-full px-2 py-1 text-left hover:bg-[#f4f4f4]" onClick={() => { setClient(lead.name); setLeadQuery(lead.name); }}>{lead.name}</button>)}</span> : null}
         </label>
-        <label>Deal Owner*<select className={`${inputCls} mt-1`} value={owner} onChange={(event) => setOwner(event.target.value)}>{["Casey Archibald", "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => <option key={name}>{name}</option>)}</select></label>
+        <label>Deal Owner<select className={`${inputCls} mt-1`} value={owner} onChange={(event) => setOwner(event.target.value)}><option value="">Select a Deal Owner</option>{["Casey Archibald", "Kayla Gerak", "Anastasiia Borovyk", "Kevin Barrett"].map((name) => <option key={name}>{name}</option>)}</select></label>
         <div>
-          <p>MLS Number or Address*</p>
+          <p>MLS Number or Address</p>
           {!manual && !noAddress ? <input className={`${inputCls} mt-1`} placeholder="Search MLS Number or Address" value={mls} onChange={(event) => { setMls(event.target.value); setAddress(event.target.value); }} /> : null}
           {manual ? <input className={`${inputCls} mt-1`} placeholder="Address" value={address} onChange={(event) => setAddress(event.target.value)} /> : null}
           <div className="mt-1 flex gap-3 text-[#1c93b5]">
@@ -790,7 +792,8 @@ function DealModal({ board, onClose }: { board: "purchases" | "listings"; onClos
         <button type="button" className="text-[13px] text-[#1c93b5]" onClick={onClose}>Cancel</button>
         <button type="button" disabled={!ready} className="h-8 bg-[#1c93b5] px-3 text-[13px] text-white disabled:opacity-40" onClick={() => {
           const amount = Number(String(price).replace(/[^0-9.]/g, "")) || 0;
-          const deal: Deal = { id: uid("deal"), board, status: "Active", createdAt: Date.now(), client, address: noAddress ? "" : (address || mls), price: amount ? `$${amount.toLocaleString("en-CA")}` : "$--", potential: commission ? `${commission}%` : "", stage, agent: owner, owner, dealType, mls, commission, closeDate, description };
+          const potential = dealPotentialAmount(amount ? `$${amount.toLocaleString("en-CA")}` : "$--", commission, "");
+          const deal: Deal = { id: uid("deal"), board, status: "Active", createdAt: Date.now(), client, address: noAddress ? "" : (address || mls), price: amount ? `$${amount.toLocaleString("en-CA")}` : "$--", potential: potential ? `$${potential.toLocaleString("en-CA")}` : "", stage, agent: owner, owner, dealType, mls, commission, closeDate, description };
           update((current) => ({ ...current, deals: [...current.deals, deal] }));
           void flushCrm().finally(() => {
             chrome.toast("Deal added.");
@@ -805,6 +808,7 @@ function DealModal({ board, onClose }: { board: "purchases" | "listings"; onClos
 export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "trashed" | "templates" }) {
   const { state, update } = useCinc();
   const chrome = useChrome();
+  const office = useOfficeSession();
   const composer = useComposer();
   const [group, setGroup] = useState("Uncategorized");
   const [picked, setPicked] = useState<string[]>([]);
@@ -928,7 +932,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
             <div className="mb-2 flex justify-end gap-2">
               <button type="button" className="bg-[#1c93b5] px-2 py-1 text-[12px] text-white" onClick={() => chrome.openModal(
                 <NamePrompt title="New Template" label="Template name" onClose={chrome.closeModal} onSave={(name) => {
-                  update((current) => ({ ...current, templates: [...current.templates, { id: uid("tpl"), group, name, type: "Email", createdBy: "Casey Archibald", edited: "12-30-2026", body: "" }] }));
+                  update((current) => ({ ...current, templates: [...current.templates, { id: uid("tpl"), group, name, type: "Email", audience: "Buyers", createdBy: office.user?.name || "QA Audit", edited: officeDateLabel(), body: "" }] }));
                   chrome.closeModal();
                   chrome.toast("Template created.");
                 }} />
@@ -965,7 +969,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                   <tr key={row.id} className="h-6 border-t border-[#eee]">
                     <td><input className={checkCls} type="checkbox" checked={picked.includes(row.id)} onChange={(event) => setPicked(event.target.checked ? [...picked, row.id] : picked.filter((id) => id !== row.id))} /></td>
                     <td className="text-[#1c93b5]"><button type="button" className="text-[#1c93b5]" onClick={() => chrome.openModal(<TemplateModal group={row.group} initial={row} onClose={chrome.closeModal} />)}>{row.name.includes(" - ") ? row.name : row.name.replace(/ (Email|Text)$/, " - $1")}</button></td>
-                    <td>{templateAudience(row.name)}</td>
+                    <td>{templateAudience(row.name, row.audience)}</td>
                     <td>{row.createdBy}</td>
                     <td>{row.edited}</td>
                     <td><button type="button" className="text-[#1c93b5]" onClick={() => chrome.openModal(<ModalFrame title={`${row.name} analytics`} onClose={chrome.closeModal}><p className="text-[13px]">Sends 0 · Opens 0 · Clicks 0. Nothing has been sent from this template.</p><div className="mt-3 text-right"><Btn kind="teal" onClick={chrome.closeModal}>Close</Btn></div></ModalFrame>)}>Analytics</button></td>
@@ -1084,7 +1088,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                 ) : folder === "sent" ? (
                   <>
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#3a97c4] text-[11px] font-bold text-white">{(mail.from || "SA").slice(0, 2).toUpperCase()}</span>
-                    <span className="min-w-0 flex-1 truncate">Some Agent / Some subject</span>
+                    <span className="min-w-0 flex-1 truncate">{mail.from || "Office"} / {mail.subject || "(no subject)"}</span>
                   </>
                 ) : (
                   <>
@@ -1094,7 +1098,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                     <span className="min-w-0 flex-1 truncate text-[#666] max-md:w-full">{mail.body}</span>
                   </>
                 )}
-                <span className="shrink-0 font-bold">{mail.at}</span>
+                <span className="shrink-0 font-bold">{/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Yesterday|Today)\b/i.test(mail.at) ? new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : mail.at}</span>
                 </button>
               </div>
             )) : <p className="px-4 py-10 text-center text-[13px] text-[#666]">You currently have no messages.</p>}
@@ -1112,8 +1116,10 @@ function TemplateModal({ group, onClose, initial }: { group: string; onClose: ()
   const [type, setType] = useState<"Email" | "Text">(initial?.type ?? "Email");
   const [body, setBody] = useState(initial?.body ?? "");
   const [subject, setSubject] = useState(initial?.name ?? "");
-  const [buyers, setBuyers] = useState(true);
-  const [sellers, setSellers] = useState(false);
+  const office = useOfficeSession();
+  const initialAudience = templateAudience(initial?.name || "", initial?.audience);
+  const [buyers, setBuyers] = useState(initialAudience !== "Sellers");
+  const [sellers, setSellers] = useState(initialAudience === "Sellers" || initialAudience === "Buyers & Sellers");
   const [chosenGroup, setChosenGroup] = useState(initial?.group ?? group);
   const [preview, setPreview] = useState(false);
   return (
@@ -1140,8 +1146,8 @@ function TemplateModal({ group, onClose, initial }: { group: string; onClose: ()
           update((current) => ({
             ...current,
             templates: initial
-              ? current.templates.map((item) => item.id === initial.id ? { ...item, name: name || item.name, type, body: nextBody, group: chosenGroup, edited: officeDate() } : item)
-              : [...current.templates, { id: uid("tpl"), group: chosenGroup, name: name || subject || "Untitled", type, createdBy: CRM_AGENT.name, edited: officeDate(), body: nextBody }],
+              ? current.templates.map((item) => item.id === initial.id ? { ...item, name: name || item.name, type, body: nextBody, group: chosenGroup, audience: templateAudienceFromChecks(buyers, sellers), edited: officeDate() } : item)
+              : [...current.templates, { id: uid("tpl"), group: chosenGroup, name: name || subject || "Untitled", type, audience: templateAudienceFromChecks(buyers, sellers), createdBy: office.user?.name || "QA Audit", edited: officeDate(), body: nextBody }],
           }));
           chrome.toast(initial ? "Template updated." : "Template saved.");
           onClose();
@@ -1471,7 +1477,7 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
   const composer = useComposer();
   const [mode, setMode] = useState<"mls" | "pocket">("mls");
   const [listFocus, setListFocus] = useState<"all" | "soon" | "agent">("all");
-  const [office, setOffice] = useState("My Office/Agents Listings");
+  const [office, setOffice] = useState("All MLS Listings");
   const [statusFilter, setStatusFilter] = useState("Any");
   const [bedsFilter, setBedsFilter] = useState("Any");
   const [typeFilter, setTypeFilter] = useState("Any");
@@ -1638,7 +1644,7 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
                 </select>
               </div>
               <div className="flex flex-col items-center gap-1 px-3 py-2">
-                <button type="button" className="border border-[#1c93b5] px-2 py-1 text-[#1c93b5]" onClick={() => chrome.openModal(<BuyerMatchesModal address={item.address} beds={item.beds} onClose={chrome.closeModal} />)}>Buyer Matches</button>
+                <button type="button" className="border border-[#1c93b5] px-2 py-1 text-[#1c93b5]" onClick={() => chrome.openModal(<BuyerMatchesModal listing={item} onClose={chrome.closeModal} />)}>Buyer Matches</button>
                 <button type="button" className="border border-[#1c93b5] bg-white px-2 py-1 text-[#1c93b5]" onClick={() => chrome.openModal(<TextResponderModal address={item.address} onClose={chrome.closeModal} />)}>Text Responder</button>
               </div>
             </div>
@@ -1650,18 +1656,31 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
   );
 }
 
-function BuyerMatchesModal({ address, beds, onClose }: { address: string; beds: number; onClose: () => void }) {
+function BuyerMatchesModal({ listing, onClose }: { listing: { address: string; price: string; mls: string; beds: number; baths: number; sqft: number; year?: number }; onClose: () => void }) {
   const { leads } = useLeads();
-  const { state } = useCinc();
-  const matches = leads.filter((lead) => !lead.trashed && !state.trashed.includes(lead.id) && lead.source !== "seller_signup" && lead.intent !== "seller").slice(0, 8);
+  const { state, ready } = useCinc();
+  const matches = leads.filter((lead) => !lead.trashed && !state.trashed.includes(lead.id) && lead.source !== "seller_signup" && lead.intent !== "seller" && !/^qa audit/i.test(lead.name)).slice(0, 8);
+  const views = matches.reduce((sum, lead) => sum + (lead.viewedProperties?.length || 0), 0);
+  const inquiries = matches.filter((lead) => lead.source === "ask_question" || lead.source === "showing_request").length;
   return (
     <ModalFrame title="Buyer Matches" wide onClose={onClose}>
-      <p className="mb-2 text-[13px]">Leads whose search matches {address} ({beds} beds).</p>
-      <ul className="text-[13px]">
-        {matches.map((lead) => <li key={lead.id} className="border-t border-[#eee] py-1"><a className="text-[#1c93b5]" href={href.lead(lead.id)}>{lead.name}</a></li>)}
-        {!matches.length ? <li className="text-[#666]">No buyer matches for this listing.</li> : null}
-      </ul>
-      <div className="mt-3 text-right"><Btn kind="teal" onClick={onClose}>Close</Btn></div>
+      <div className="mb-3 grid gap-1 text-[13px] md:grid-cols-2">
+        <p><b>Address</b> {listing.address}</p>
+        <p><b>Price</b> {listing.price}</p>
+        <p><b>MLS #</b> {listing.mls}</p>
+        <p><b>Beds / Baths</b> {listing.beds} / {listing.baths}</p>
+        <p><b>Square Feet</b> {listing.sqft.toLocaleString()}</p>
+        <p><b>Year Built</b> {listing.year || "--"}</p>
+        <p><b>Total Views</b> {views}</p>
+        <p><b>Total Inquiries</b> {inquiries}</p>
+      </div>
+      {!ready ? <p className="text-[13px] text-[#666]">Loading matches…</p> : (
+        <ul className="text-[13px]">
+          {matches.map((lead) => <li key={lead.id} className="border-t border-[#eee] py-1"><a className="text-[#1c93b5]" href={href.lead(lead.id)}>{lead.name}</a></li>)}
+          {!matches.length ? <li className="text-[#666]">No buyer matches for this listing.</li> : null}
+        </ul>
+      )}
+      <div className="mt-3 text-right"><Btn kind="teal" onClick={onClose}>Ok</Btn></div>
     </ModalFrame>
   );
 }
@@ -3026,7 +3045,7 @@ export function CalendarView() {
             {pickedAppts.length ? <button type="button" className="mb-2 h-8 bg-[#d9363e] px-3 text-[13px] text-white" onClick={() => { update((current) => ({ ...current, appointments: current.appointments.filter((item) => !pickedAppts.includes(item.id)) })); setPickedAppts([]); chrome.toast("Selected events deleted."); }}>Delete selected</button> : null}
             <div className="grid gap-2">{agendaItems.map((item) => (
               <article key={item.id} className="grid grid-cols-[140px_1fr_1fr_1.4fr] items-center gap-3 border border-[#e5e5e5] bg-white px-4 py-3 text-[13px]">
-                <p className="font-semibold text-[#1c93b5]">{item.when}</p>
+                <p className="font-semibold text-[#1c93b5]">{item.when}<span className="mt-1 block text-[13px] text-[#243238]">{item.title}</span></p>
                 <p><span className="block text-[11px] text-[#888]">Attendees</span>{item.agent || owner}</p>
                 <p><span className="block text-[11px] text-[#888]">Location</span>{item.location || "—"}</p>
                 <p><span className="block text-[11px] text-[#888]">Details</span>{item.message || item.title}<button type="button" className="ml-2 text-[#1c93b5]" onClick={() => chrome.openModal(<CalendarAppointmentForm dayLabel={item.title} when={item.when} existing={item} onClose={chrome.closeModal} />)}>Open</button></p>
@@ -3212,7 +3231,8 @@ export function MarketingView() {
   const chrome = useChrome();
   const { leads } = useLeads();
   const now = new Date();
-  const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const previous = new Date(now.getFullYear(), now.getMonth() - 2, 1);
   const [year, setYear] = useState(previous.getFullYear());
   const [month, setMonth] = useState(previous.getMonth());
   const [monthReady, setMonthReady] = useState(true);
@@ -3236,7 +3256,7 @@ export function MarketingView() {
   }, [year, month, monthReady]);
   function shift(delta: number) {
     const next = new Date(year, month + delta, 1);
-    const cap = new Date(previous.getFullYear(), previous.getMonth(), 1);
+    const cap = new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 1);
     if (next.getFullYear() > cap.getFullYear() || (next.getFullYear() === cap.getFullYear() && next.getMonth() > cap.getMonth())) return;
     setYear(next.getFullYear());
     setMonth(next.getMonth());
@@ -3305,7 +3325,7 @@ export function MarketingView() {
       <div className="mb-3 flex items-center border border-[#e5e5e5] border-t-4 border-t-[#ddd] bg-white px-4 py-3">
         <button type="button" className="grid h-8 w-8 place-items-center text-[#666]" onClick={() => shift(-1)} aria-label="Previous month"><svg className="h-4 w-4" viewBox="0 0 12 12" aria-hidden><path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></button>
         <span className="flex-1 text-center text-[18px] font-semibold">{names[month]} {year}</span>
-        <button type="button" className="grid h-8 w-8 place-items-center text-[#666] disabled:opacity-30" disabled={year === previous.getFullYear() && month === previous.getMonth()} onClick={() => shift(1)} aria-label="Next month"><svg className="h-4 w-4" viewBox="0 0 12 12" aria-hidden><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></button>
+        <button type="button" className="grid h-8 w-8 place-items-center text-[#666] disabled:opacity-30" disabled={year === lastMonth.getFullYear() && month === lastMonth.getMonth()} onClick={() => shift(1)} aria-label="Next month"><svg className="h-4 w-4" viewBox="0 0 12 12" aria-hidden><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></button>
         <Menu className="ml-3" label={<span className="inline-flex items-center gap-1 border border-[#ccc] bg-white px-2 py-1 text-[12px]">Export All <svg className="h-2.5 w-2.5" viewBox="0 0 10 6" aria-hidden><path d="M0 0h10L5 6z" fill="currentColor" /></svg></span>} items={[{ label: "Excel (.csv)", onClick: exportCsv }]} />
       </div>
       <div className="mb-4 flex w-full gap-4">
@@ -3329,12 +3349,12 @@ export function MarketingView() {
           <a href="https://cincmarketingads.com" target="_blank" rel="noreferrer" className="mt-2 inline-block bg-[#1c93b5] px-3 py-1 text-[12px] text-white">Contact Us</a>
           <div className="mt-3 border border-[#9ec9d6] bg-[#d7eef3] text-[12px] leading-5 text-[#245066]">
             <button type="button" className="flex w-full items-center justify-between px-3 py-2 font-semibold tracking-wide uppercase" onClick={() => setDisclaimerOpen((value) => !value)}>Disclaimer <Caret /></button>
-            {disclaimerOpen ? <p className="px-3 pb-3">If you wish to reduce your lead advertising budget, please inform your Client Advisor in the month prior to your upcoming invoice.</p> : null}
+            {disclaimerOpen ? <p className="px-3 pb-3">If you wish to reduce your lead advertising budget, please inform your Client Advisor in the month prior to your upcoming invoice. Google Marketing</p> : null}
           </div>
         </article>
         <article className="border border-[#e5e5e5] bg-white p-4">
           <h3 className="flex items-center gap-2 font-semibold">Target Areas <span title="The areas with the most buyer and seller leads this month." className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px] text-[#1c93b5]">i</span></h3>
-          <p className="text-[12px] text-[#666]">These are your top 6 areas for buyer and seller leads ({areaTotal} leads).</p>
+          <p className="text-[12px] text-[#666]">These are your top 6 areas for buyer and seller leads.</p>
           {(() => {
             const rows = areaRows.length ? areaRows : officeAreas;
             const total = rows.reduce((sum, row) => sum + row.leads, 0);
@@ -3454,7 +3474,6 @@ function OfficePie({ rows, label, legend }: { rows: [string, number][]; label: s
           ))}
         </ul>
       </div>
-      <p className="mt-2 text-center text-[12px] text-[#888]">This Month</p>
     </div>
   );
 }

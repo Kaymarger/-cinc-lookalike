@@ -18,6 +18,7 @@ import { useChrome } from "./chrome-context";
 import { hashPath, hashSearch } from "@/lib/office-list";
 import { go, href, type LeadTab } from "./route";
 import { nowLabel, uid, useCinc, type Assign } from "./store";
+import { officeAddedLead, registeredPhrase } from "@/lib/office-display";
 import { loadOfficePrefs } from "./office-prefs";
 import { Btn, Caret, checkCls, Field, IconClose, IconExpand, IconNext, IconPrev, inputCls, Menu, ModalFrame, useComposer } from "./ui";
 
@@ -244,19 +245,19 @@ function siteRow(lead: Lead): Row {
     pipeline: SITE_PIPE[lead.status] ?? "New Lead",
     registered: ago(lead.createdAt),
     registeredAt: new Date(lead.createdAt).getTime() || 0,
-    source: lead.notes.startsWith("Added by an agent")
+    source: officeAddedLead(lead.notes, lead.activity[0]?.title)
       ? "Manual"
       : [
           officeLeadSource(lead.source, lead.attribution),
           lead.attribution?.device === "mobile" ? "Mobile" : lead.attribution?.device === "desktop" ? "Desktop" : "",
           lead.attribution?.firstTimeBuyer ? "First-time buyer" : "",
           lead.attribution?.preApproved ? "Pre-approved" : "",
-        ].filter(Boolean).join(" · ") || "-",
+        ].filter(Boolean).join(" · ") || "Manual",
     price: lead.propertyAddress ? "Inquiry" : "n/a",
     city: lead.searchLabel || (lead.propertyAddress ? "Inquiry" : "n/a"),
     timeframe: lead.attribution?.timeframe || "n/a",
-    lastLogin: lead.notes.startsWith("Added by an agent") ? "n/a" : ago(lead.updatedAt || lead.createdAt),
-    logins: lead.notes.startsWith("Added by an agent") ? 0 : Math.max(1, lead.activity.filter((item) => /login|sign/i.test(item.title)).length),
+    lastLogin: officeAddedLead(lead.notes, lead.activity[0]?.title) ? "n/a" : ago(lead.updatedAt || lead.createdAt),
+    logins: officeAddedLead(lead.notes, lead.activity[0]?.title) ? 0 : Math.max(1, lead.activity.filter((item) => /login|sign/i.test(item.title)).length),
     lastTouch: lead.activity[0]?.title || "Registration",
     touchCount: Math.max(1, lead.activity.length),
     reminderCount: lead.tasks.length,
@@ -281,7 +282,7 @@ function siteRow(lead: Lead): Row {
 
 function listPrice(value: string): string {
   const amount = Number(String(value).replace(/[^0-9.]/g, ""));
-  if (!amount) return "n/a";
+  if (!amount) return "$ n/a";
   if (amount >= 1_000_000) return `$ ${(amount / 1_000_000).toFixed(2)}M`;
   if (amount >= 1000) return `$ ${Math.round(amount / 1000)}k`;
   return `$ ${amount}`;
@@ -1145,8 +1146,15 @@ export function LeadsView({
                     </td>
                     {leadColumns.includes("Name/Info") ? <td className="px-2" style={{ order: leadColumns.indexOf("Name/Info") + 1 }}>
                       <div className="flex items-center gap-1">
-                        <a href={href.lead(row.id, "activity")} className="text-[14px] font-bold text-[#1a6f8a]">{row.name}</a>
+                        <a href={href.lead(row.id, "activity")} className="text-[16px] font-bold text-[#1a6f8a]">{row.name}</a>
                         <span title={row.verified ? "Verified" : "Locked"} className={row.verified ? "text-[#2f6fed]" : "text-[#888]"}><ValidityIcon ok={row.verified} /></span>
+                        <button type="button" className="text-[14px] text-[#1c93b5]" aria-label={`Add a label for ${row.name}`} onClick={() => chrome.openModal(
+                          <ApplyLabels
+                            selected={state.labels[row.id] ?? []}
+                            onClose={chrome.closeModal}
+                            onApply={(labels) => { update((current) => ({ ...current, labels: { ...current.labels, [row.id]: labels } })); chrome.closeModal(); }}
+                          />
+                        )}>+</button>
                       </div>
                       <div className="text-[12px]">
                         {row.phone} <span className={row.phoneValid ? "text-[#2e9e5b]" : "text-[#c9a227]"}><ValidityIcon ok={row.phoneValid} /></span>
@@ -1165,15 +1173,6 @@ export function LeadsView({
                         <span className="inline-flex items-center gap-1 rounded bg-[#eef3f6] px-1.5 py-0.5 text-[12px] text-[#243238]" aria-label={`Score ${scoreBadge(row.score)}`}><svg className="h-3 w-3 text-[#e39b2b]" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d="M8 1.6 9.8 6h4.4l-3.5 2.6 1.3 4.3L8 10.4 4 12.9l1.3-4.3L1.8 6h4.4z" /></svg> {scoreBadge(row.score)}</span>
                         <span className={`rounded px-1 text-[12px] ${row.type === "Seller" ? "bg-[#e5f6ea] text-[#2e9e5b]" : "bg-[#eee] text-[#666]"}`}>{row.type}</span>
                       </p>
-                    </td> : null}
-                    {leadColumns.includes("+") ? <td className="px-1 text-center" style={{ order: leadColumns.indexOf("+") + 1 }}>
-                      <button type="button" className="text-[16px] text-[#1c93b5]" aria-label={`Add a label for ${row.name}`} onClick={() => chrome.openModal(
-                        <ApplyLabels
-                          selected={state.labels[row.id] ?? []}
-                          onClose={chrome.closeModal}
-                          onApply={(labels) => { update((current) => ({ ...current, labels: { ...current.labels, [row.id]: labels } })); chrome.closeModal(); }}
-                        />
-                      )}>+</button>
                     </td> : null}
                     {leadColumns.includes("Labels") ? <td className="px-1" style={{ order: leadColumns.indexOf("Labels") + 1 }}>
                       <div className="flex flex-col items-center gap-1">
@@ -1195,7 +1194,7 @@ export function LeadsView({
                         items={PIPELINES.map((stage) => ({ label: stage, onClick: () => setPipeline(row.id, stage) }))}
                       />
                     </td> : null}
-                    {leadColumns.includes("Registered") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Registered") + 1 }}><span className="font-bold">{tidyTime(row.registered)}</span><br />{row.source}</td> : null}
+                    {leadColumns.includes("Registered") ? <td className="px-2 text-[13px]" style={{ order: leadColumns.indexOf("Registered") + 1 }}><span className="font-bold">{tidyTime(row.registered)}</span><br />{row.source}</td> : null}
                     {leadColumns.includes("Price/City") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Price/City") + 1 }}>{listPrice(row.price)}<br /><span className="inline-flex items-center gap-1" title="City"><MiniIcon kind="home" />{row.city && row.city !== "—" && row.city !== "-" ? row.city : "n/a"}</span></td> : null}
                     {leadColumns.includes("Timeframe") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Timeframe") + 1 }}>{row.timeframe}</td> : null}
                     {leadColumns.includes("Last Login") ? <td className="px-2 text-[12px]" style={{ order: leadColumns.indexOf("Last Login") + 1 }}>{row.logins === 0 ? "-" : <><span className="font-bold">{tidyTime(row.lastLogin)}</span><br />{row.logins} Total</>}</td> : null}
@@ -1222,7 +1221,7 @@ export function LeadsView({
                       {(["agent", "partner", "listing"] as const).map((slot) => (
                         <div key={slot} className="block">
                         <Menu
-                          label={<span className={`inline-flex items-center gap-1 text-[12px] text-[#329bb9] ${slot === "agent" ? "font-bold" : ""}`}>{row.assigned[slot]} <Caret /></span>}
+                          label={<span className={`inline-flex items-center gap-1 text-[12px] uppercase text-[#329bb9] ${slot === "agent" ? "font-bold" : ""}`}>{row.assigned[slot] || "UNASSIGNED"} <Caret /></span>}
                           items={(slot === "agent" ? assignChoices.agents : slot === "partner" ? assignChoices.partners : assignChoices.listing).map((name) => ({
                             label: name,
                             onClick: () => saveAssign(row.id, { ...row.assigned, [slot]: name }),
@@ -1420,7 +1419,7 @@ function LeadDetail({
     ["Email", "✉", () => composer.email(row.email, (sent, value) => { if (!sent) { onLog(row, "email", "Draft", value.body); chrome.toast("Draft saved."); return true; } return sendLead("email", value); })],
     ["Etta", "✦", () => chrome.openModal(
       <ModalFrame title="Etta" onClose={chrome.closeModal}>
-        <p className="text-[13px]">Suggested for {row.name}: follow up on {row.city} and ask about {row.timeframe}.</p>
+        <p className="text-[13px]">Suggested for {row.name}: {row.city && row.city !== "n/a" && row.timeframe && row.timeframe !== "n/a" ? `follow up on ${row.city} and ask about ${row.timeframe}.` : "follow up and ask about their home search."}</p>
         <div className="mt-3 flex justify-end gap-2">
           <Btn onClick={() => { onLog(row, "note", "Etta note", `Etta suggested a follow-up for ${row.name}.`); chrome.closeModal(); chrome.toast("Etta note saved."); }}>Save note</Btn>
           <Btn kind="teal" onClick={() => { onLog(row, "text", "Etta text", `Hi ${row.name.split(" ")[0]}, just checking in on your search.`); chrome.closeModal(); go(href.lead(row.id, "conversations")); chrome.toast("Etta text added to the thread."); }}>Send text</Btn>
@@ -1530,7 +1529,7 @@ function LeadDetail({
                 onClose={chrome.closeModal}
                 onApply={(labels) => { update((current) => ({ ...current, labels: { ...current.labels, [row.id]: labels } })); chrome.closeModal(); chrome.toast("Labels applied."); }}
               />
-            )}>+ Label</button>
+            )}>+Label</button>
             <div className="mt-1 flex flex-wrap justify-center gap-1">
               {(state.labels[row.id] ?? []).map((label) => (
                 <span key={label} className="inline-flex items-center gap-1 rounded-full bg-[#1c93b5] px-2 py-0.5 text-[10px] text-white">
@@ -1560,10 +1559,9 @@ function LeadDetail({
               <p className="border border-[#d5e8ee] p-2">0%<br />Email Clicks</p><p className="border border-[#d5e8ee] p-2">0%<br />Email Opens</p><p className="border border-[#d5e8ee] p-2">0%<br />Alert Opens</p>
             </div>
             <div className="grid grid-cols-2 bg-[#e7f4f8] text-left text-[11px]">
-              <p className="border border-[#d5e8ee] p-2">Peak Email Usage<br /><b>—</b></p><p className="border border-[#d5e8ee] p-2">Common Device<br /><b>—</b></p>
+              <p className="border border-[#d5e8ee] p-2">Peak Email Usage<br /><b>--</b></p><p className="border border-[#d5e8ee] p-2">Common Device<br /><b>--</b></p>
             </div>
-            <p className="mt-3 text-left text-[14px] text-[#666]">Registered {tidyTime(row.registered).replace(/\s*Ago$/i, "").toLowerCase()} ago from</p>
-            <p className="text-left text-[14px] text-[#666]">{row.source && row.source !== "-" ? row.source : "Manual"}</p>
+            <p className="mt-3 text-left text-[14px] text-[#666]">Registered {registeredPhrase(row.registered)} from {row.source && row.source !== "-" ? row.source : "Manual"}</p>
           </div>
         </aside>
       ) : null}
@@ -1809,17 +1807,25 @@ function LeadCustomFields({ leadId }: { leadId: string }) {
   const [values, setValues] = useState<Record<string, string>>({});
   useEffect(() => {
     void loadOfficePrefs().then((prefs) => {
-      if (Array.isArray(prefs.customFieldDefs)) setDefs((prefs.customFieldDefs as { id: string; name: string; type: string }[]).map((field) => field.name === "SpousePartner Birth Date" || field.id === "spouse-birth" ? { ...field, name: "Spouse/Partner Birth Date" } : field));
+      const seeded = [
+        { id: "birthdate", name: "Birthdate", type: "Date" },
+        { id: "birthday", name: "Birthday", type: "Date" },
+        { id: "main-birth", name: "Main Contact Birth Date", type: "Date" },
+        { id: "move-in", name: "Move In Date", type: "Date" },
+        { id: "spouse-birth", name: "Spouse/Partner Birth Date", type: "Date" },
+      ];
+      const saved = Array.isArray(prefs.customFieldDefs) ? prefs.customFieldDefs as { id: string; name: string; type: string }[] : seeded;
+      setDefs(saved.map((field) => field.name === "SpousePartner Birth Date" || field.id === "spouse-birth" ? { ...field, name: "Spouse/Partner Birth Date" } : field));
     });
     void fetch(`/api/office/lead-fields/${encodeURIComponent(leadId)}`, { cache: "no-store" }).then(async (response) => {
       const data = (await response.json().catch(() => null)) as { fields?: Record<string, string> } | null;
       if (data?.fields) setValues(data.fields);
     });
   }, [leadId]);
-  if (!defs.length) return null;
   return (
     <div className="mt-3">
       <p className="mb-2 border-b border-[#ddd] pb-1 font-semibold">Custom Fields</p>
+      {!defs.length ? <p className="text-[12px]">--</p> : null}
       {defs.map((field) => (
         <label key={field.id} className="mb-2 block">
           <span className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{field.name === "SpousePartner Birth Date" ? "Spouse/Partner Birth Date" : field.name}</span>
@@ -1916,7 +1922,7 @@ function InfoTab({
     home: saved.home || "",
     work: saved.work || "",
     address: saved.address || "",
-    city: saved.city || row.city,
+    city: saved.city || (row.city === "n/a" ? "" : row.city),
     state: saved.state || "",
     zip: saved.zip || "",
     timezone: saved.timezone || "",
@@ -1961,11 +1967,12 @@ function InfoTab({
       <div className="grid gap-6 text-[12px] lg:grid-cols-2">
         <div>
           <p className="mb-2 border-b border-[#ddd] pb-1 text-[12px] font-semibold">Details</p>
+          <p className="mb-2 text-[12px] font-semibold">Key Info</p>
           <div className="grid gap-x-6 md:grid-cols-2">
           {fields.map(([label, key]) => (
             <div key={key} className="mb-2">
               <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
-              {edit ? <input className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /> : <p className="text-[13px]">{key === "timezone" ? (form.timezone === "America/Vancouver" || form.timezone === "America/Edmonton" ? form.timezone === "America/Edmonton" ? "MST" : "PST" : "-") : (form[key] || "-")}</p>}
+              {edit ? <input className={inputCls} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /> : <p className="text-[13px]">{key === "timezone" ? (form.timezone === "America/Vancouver" || form.timezone === "America/Edmonton" ? form.timezone === "America/Edmonton" ? "MST" : "PST" : "N/A") : (form[key] || "--")}</p>}
             </div>
           ))}
           </div>
@@ -1989,10 +1996,30 @@ function InfoTab({
           </div>
           <div className="mt-4">
           <p className="mb-2 border-b border-[#ddd] pb-1 font-semibold">User Data</p>
+          {[
+            ["Registered", row.registered || "--"],
+            ["Source", row.source && row.source !== "-" ? row.source : "Manual"],
+            ["Source Page", row.source && row.source !== "-" ? row.source : "Manual"],
+            ["Inquiry Count", String(row.inq)],
+            ["Last Login", row.lastLogin || "--"],
+            ["Login Count", String(row.logins)],
+            ["Last Touch", row.lastTouch || "--"],
+            ["DISC Profile", "--"],
+            ["Favorite City", row.city && row.city !== "n/a" ? row.city : "--"],
+            ["Pre-Qualified", "Not specified"],
+            ["House to Sell", "No · View/Edit"],
+            ["Timeframe to Sell", "Not specified"],
+            ["First Time Buyer", "Not specified"],
+            ["IP Address", "--"],
+          ].map(([label, value]) => (
+            <div key={label} className="mb-1">
+              <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
+              <p>{value}</p>
+            </div>
+          ))}
           {([
             ["Timeframe to Buy", "timeframe", TIMEFRAMES],
             ["Secondary contact relation", "relation", CONTACT_RELATIONS],
-            ["Source", "source", LEAD_SOURCES],
           ] as const).map(([label, key, options]) => (
             <div key={key} className="mb-1">
               <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
@@ -2001,26 +2028,6 @@ function InfoTab({
                   {options.map((item) => <option key={item}>{item}</option>)}
                 </select>
               ) : <p>{form[key] || "Not specified"}</p>}
-            </div>
-          ))}
-          {[
-            ["Registered", row.registered || "-"],
-            ["Inquiry Count", String(row.inq)],
-            ["Last Login", row.lastLogin || "-"],
-            ["Login Count", String(row.logins)],
-            ["Last Touch", row.lastTouch || "-"],
-            ["DISC Profile", "-"],
-            ["Favorite City", row.city || "-"],
-            ["Pre-Qualified", "Not specified"],
-            ["Source Page", row.source || "-"],
-            ["House to Sell", "No · View/Edit"],
-            ["Timeframe to Sell", "Not specified"],
-            ["First Time Buyer", "Not specified"],
-            ["IP Address", "-"],
-          ].map(([label, value]) => (
-            <div key={label} className="mb-1">
-              <p className="text-[10px] font-bold tracking-wide text-[#888] uppercase">{label}</p>
-              <p>{value}</p>
             </div>
           ))}
           </div>

@@ -6,7 +6,7 @@ import {
 } from "@/lib/lead-intake";
 import { cookies } from "next/headers";
 import { COOKIE_NAME, verifySession } from "@/lib/agent-auth";
-import { databaseStatus, insertLead, leadsDatabaseConfigured, listLeads, type StoredLead } from "@/lib/leads-db";
+import { databaseStatus, insertLead, leadsDatabaseConfigured, listLeads, purgeTrashedQaAuditLeads, type StoredLead } from "@/lib/leads-db";
 import { resolveNewLeadAssignee } from "@/lib/lead-routing";
 import { insertSearch } from "@/lib/lead-searches-db";
 import { assignedAgentName, notifyAssignedAgent, sendWelcomeAndAlert } from "@/lib/notify-lead";
@@ -117,6 +117,7 @@ export async function GET() {
     });
   }
   try {
+    await purgeTrashedQaAuditLeads().catch(() => 0);
     const leads = await listLeads(2000, {
       role: actor.user.role,
       userId: actor.user.id,

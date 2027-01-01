@@ -60,6 +60,7 @@ export type Template = {
   createdBy: string;
   edited: string;
   body: string;
+  audience?: string;
 };
 
 export type TrackStep = AutoTrackStep;
@@ -760,7 +761,10 @@ export function CincStoreProvider({ children }: { children: ReactNode }) {
     const next = fn(stateRef.current);
     stateRef.current = next;
     setState(next);
-  }, []);
+    if (!synced.current) return;
+    window.clearTimeout(saveTimer.current);
+    inflight.current = inflight.current.then(() => persistCrm(false)).catch(() => undefined);
+  }, [persistCrm]);
 
   const value = useMemo(() => ({ ready, state, patch, update, flushCrm }), [ready, state, patch, update, flushCrm]);
   return <CincStoreContext.Provider value={value}>{children}</CincStoreContext.Provider>;

@@ -48,7 +48,7 @@ function AgentTable({
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column} className="border-b border-[#eee] py-2 font-semibold">{column}{column !== heading ? <Help /> : null}</th>
+              <th key={column} className="whitespace-nowrap border-b border-[#eee] px-2 py-2 font-semibold">{column}{column !== heading ? <Help /> : null}</th>
             ))}
           </tr>
         </thead>
@@ -58,47 +58,47 @@ function AgentTable({
             const pct = Math.round(((Number(row.weight) || 0) / total) * 100);
             return (
               <tr key={user.id} className="border-b border-[#f3f3f3]">
-                <td className="py-2">
+                <td className="px-2 py-2">
                   <a href="/dashboard/spa#settings/profile/profile" className="text-[#1c93b5]">{user.name}</a>
                   <div className="text-[11px] text-[#888]">{user.role === "broker" || user.role === "admin" ? "Broker" : user.role === "lender" ? "Loan Officer" : "Agent"}</div>
                   <div className="text-[11px] italic text-[#666]">{pct}%</div>
                 </td>
-                <td>
+                <td className="px-2">
                   <select className={`${inputCls} w-[72px]`} value={row.status || (user.active ? "YES" : "NO")} onChange={(event) => setRow(user.id, "status", event.target.value, fallback)} aria-label={`${user.name} status`}>
                     <option>YES</option>
                     <option>NO</option>
                   </select>
                 </td>
-                <td><input className={`${inputCls} w-[64px]`} value={row.weight} onChange={(event) => setRow(user.id, "weight", event.target.value, fallback)} /></td>
-                <td><input className={`${inputCls} w-[88px]`} value={money(row.min, "$0")} onChange={(event) => setRow(user.id, "min", event.target.value.replace(/\D/g, ""), fallback)} /></td>
-                <td><input className={`${inputCls} w-[110px]`} value={money(row.max, "$999,999,999")} onChange={(event) => setRow(user.id, "max", event.target.value.replace(/\D/g, "") || "999999999", fallback)} /></td>
+                <td className="px-2"><input className={`${inputCls} w-[64px]`} value={row.weight} onChange={(event) => setRow(user.id, "weight", event.target.value, fallback)} /></td>
+                <td className="px-2"><input className={`${inputCls} w-[88px]`} value={money(row.min, "$0")} onChange={(event) => setRow(user.id, "min", event.target.value.replace(/\D/g, ""), fallback)} /></td>
+                <td className="px-2"><input className={`${inputCls} w-[110px]`} value={money(row.max, "$999,999,999")} onChange={(event) => setRow(user.id, "max", event.target.value.replace(/\D/g, "") || "999999999", fallback)} /></td>
                 {tab === "Advanced" ? (
                   <>
-                    <td><input className={`${inputCls} w-[64px]`} value={row.cap || ""} onChange={(event) => setRow(user.id, "cap", event.target.value, fallback)} /></td>
-                    <td>
+                    <td className="px-2"><input className={`${inputCls} w-[64px]`} value={row.cap || ""} onChange={(event) => setRow(user.id, "cap", event.target.value, fallback)} /></td>
+                    <td className="px-2">
                       <select className={`${inputCls} w-[72px]`} value={row.reassign || "No"} onChange={(event) => setRow(user.id, "reassign", event.target.value, fallback)} aria-label={`${user.name} reassign`}>
                         <option>Yes</option>
                         <option>No</option>
                       </select>
                     </td>
-                    <td>
+                    <td className="px-2">
                       <select className={`${inputCls} w-[72px]`} value={row.auto || "No"} onChange={(event) => setRow(user.id, "auto", event.target.value, fallback)} aria-label={`${user.name} auto-reassign`}>
                         <option>Yes</option>
                         <option>No</option>
                       </select>
                     </td>
-                    <td>
+                    <td className="px-2">
                       <select className={`${inputCls} w-[72px]`} value={row.available || "Yes"} onChange={(event) => setRow(user.id, "available", event.target.value, fallback)}>
                         <option>Yes</option>
                         <option>No</option>
                       </select>
                     </td>
-                    <td><input className={`${inputCls} w-[80px]`} value={row.exclude || ""} onChange={(event) => setRow(user.id, "exclude", event.target.value, fallback)} /></td>
-                    <td><input className={`${inputCls} w-[80px]`} value={row.include || ""} onChange={(event) => setRow(user.id, "include", event.target.value, fallback)} /></td>
-                    <td><input className={`${inputCls} w-[80px]`} value={row.exclusive || ""} onChange={(event) => setRow(user.id, "exclusive", event.target.value, fallback)} /></td>
-                    <td><input className={`${inputCls} w-[80px]`} value={row.city || ""} onChange={(event) => setRow(user.id, "city", event.target.value, fallback)} /></td>
-                    <td><input className={`${inputCls} w-[72px]`} value={row.stateId || ""} onChange={(event) => setRow(user.id, "stateId", event.target.value, fallback)} /></td>
-                    <td><input className={`${inputCls} w-[80px]`} value={row.switchboard || ""} onChange={(event) => setRow(user.id, "switchboard", event.target.value, fallback)} /></td>
+                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.exclude || ""} onChange={(event) => setRow(user.id, "exclude", event.target.value, fallback)} /></td>
+                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.include || ""} onChange={(event) => setRow(user.id, "include", event.target.value, fallback)} /></td>
+                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.exclusive || ""} onChange={(event) => setRow(user.id, "exclusive", event.target.value, fallback)} /></td>
+                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.city || ""} onChange={(event) => setRow(user.id, "city", event.target.value, fallback)} /></td>
+                    <td className="px-2"><input className={`${inputCls} w-[72px]`} value={row.stateId || ""} onChange={(event) => setRow(user.id, "stateId", event.target.value, fallback)} /></td>
+                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.switchboard || ""} onChange={(event) => setRow(user.id, "switchboard", event.target.value, fallback)} /></td>
                   </>
                 ) : null}
               </tr>
@@ -230,12 +230,10 @@ export function RoutingPanel({ users }: { users: RosterUser[] }) {
           <label><input type="checkbox" checked={normalized} onChange={(event) => setNormalized(event.target.checked)} /> Normalized Sources</label>
         </div>
       ) : null}
-      <div className={tab === "Advanced" ? "grid gap-6" : "grid gap-6 lg:grid-cols-[1.3fr_1fr]"}>
+      <div className="grid gap-8">
         <AgentTable rows={agents.length ? agents : eligible} heading="AGENT" fallback="17" tab={tab} rowOf={rowOf} setRow={setRow} />
-        <div className="space-y-6">
-          <AgentTable rows={lenders} heading="LOAN OFFICER" fallback="0" tab={tab} rowOf={rowOf} setRow={setRow} />
-          <AgentTable rows={listingAgents} heading="LISTING AGENT" fallback="17" tab={tab} rowOf={rowOf} setRow={setRow} />
-        </div>
+        <AgentTable rows={lenders} heading="LOAN OFFICER" fallback="0" tab={tab} rowOf={rowOf} setRow={setRow} />
+        <AgentTable rows={listingAgents} heading="LISTING AGENT" fallback="17" tab={tab} rowOf={rowOf} setRow={setRow} />
       </div>
       {message ? <p className="mt-3 text-center text-[13px] text-[#1c93b5]">{message}</p> : null}
     </section>

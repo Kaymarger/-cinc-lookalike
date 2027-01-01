@@ -516,7 +516,7 @@ export function PageEditor({ page }: { page: string }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[18px] font-semibold">{title}</h1>
-          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `https://vancouverpropertysearch.ca${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a></p>
+          <p className="text-[13px]">Permalink: <a className="text-[#1c93b5] underline" href={permalink.startsWith("http") ? permalink : `${typeof window !== "undefined" ? window.location.origin : ""}${permalink.startsWith("/") ? permalink : `/${permalink}`}`} target="_blank" rel="noreferrer">{permalink.startsWith("http") ? permalink : `${typeof window !== "undefined" ? window.location.origin : ""}${permalink.startsWith("/") ? permalink : `/${permalink}`}`}</a></p>
           <p className="mt-1 text-[13px]"><button type="button" className="inline-flex items-center gap-1 text-[#1c93b5]" onClick={() => setMetaOpen((value) => !value)}>Custom Meta Values <span className="grid h-3.5 w-3.5 place-items-center rounded-full border border-[#1c93b5] text-[10px] leading-none">?</span></button></p>
         </div>
         <div className="flex gap-2">
@@ -552,7 +552,7 @@ export function PageEditor({ page }: { page: string }) {
                     {card.image ? <img src={card.image} alt="" className="h-28 w-full object-cover" /> : <div className="grid h-28 place-items-center bg-[#f4f7f8] text-[12px] text-[#888]">No photo</div>}
                     <div className="p-2">
                       <p className="font-semibold text-[#7ec8de]">{card.address}</p>
-                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"}{/land|lot/i.test(card.propertyType || "") || (card.beds <= 0 && card.baths <= 0) ? "" : ` | ${card.beds} beds | ${card.baths} baths`}</p>
+                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"}{` | ${card.beds || 0} beds | ${card.baths || 0} baths`}</p>
                     </div>
                   </div>
                 ))}
@@ -610,6 +610,10 @@ export function PageEditor({ page }: { page: string }) {
           </div>
         </div>
       ) : null}
+      <div className="mt-4 flex justify-end gap-2">
+        <button type="button" className="border border-[#1c93b5] px-3 py-1 text-[#1c93b5]" onClick={() => setAddingSection(true)}>Add Section</button>
+        <Btn kind="blue" onClick={savePage}>Save Page</Btn>
+      </div>
       {note ? <p className="mt-2 text-[#1c93b5]">{note}</p> : null}
     </div>
   );
