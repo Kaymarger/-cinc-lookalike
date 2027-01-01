@@ -120,11 +120,11 @@ function chip(value: string): { kind: string; label: string } {
   return { kind: value.slice(0, split), label: value.slice(split + 2) };
 }
 
-export function filterDemoListings(query: ListingQuery): DemoListing[] {
+export function filterDemoListings(query: ListingQuery, listings: DemoListing[] = DEMO_LISTINGS): DemoListing[] {
   const places = (query.places ?? []).map(chip);
   const loose = (query.location || "").trim().toLowerCase();
   const limit = daysLimit(query.daysOnSite);
-  return DEMO_LISTINGS.filter((listing) => {
+  return listings.filter((listing) => {
     if (query.city && listing.city.toLowerCase() !== query.city.toLowerCase() && listing.area.toLowerCase() !== query.city.toLowerCase()) return false;
     if (query.minPrice != null && listing.price < query.minPrice) return false;
     if (query.maxPrice != null && listing.price > query.maxPrice) return false;
