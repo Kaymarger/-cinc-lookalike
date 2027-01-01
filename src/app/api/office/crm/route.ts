@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const actor = await currentActor();
   if (!actor) return Response.json({ ok: false, message: "Sign in required." }, { status: 401 });
-  if (!actor.database.connected) return Response.json({ ok: true, crm: {}, database: actor.database });
+  if (!actor.database.connected) return Response.json({ ok: true, crm: null, database: actor.database });
   return Response.json({ ok: true, crm: await readOfficeCrm(), database: actor.database });
 }
 

@@ -620,28 +620,8 @@ function applyCrm(state: SpaState, crm: OfficeCrm): SpaState {
   };
 }
 
-function persistLocal(state: SpaState, migrated: boolean) {
-  if (!migrated) {
-    localStorage.setItem(KEY, JSON.stringify(state));
-    return;
-  }
-  localStorage.setItem(KEY, JSON.stringify({
-    ...state,
-    notes: {},
-    reminders: [],
-    appointments: [],
-    deals: [],
-    trashed: [],
-    pipeline: {},
-    labels: {},
-    stars: {},
-    assigned: {},
-    leadType: {},
-    alertFreq: {},
-    signInAlert: {},
-    info: {},
-    leadTracks: {},
-  }));
+function persistLocal(state: SpaState, _migrated: boolean) {
+  localStorage.setItem(KEY, JSON.stringify(state));
 }
 
 export function CincStoreProvider({ children }: { children: ReactNode }) {
@@ -694,7 +674,7 @@ export function CincStoreProvider({ children }: { children: ReactNode }) {
       }).catch(() => ""),
       fetch("/api/office/crm", { cache: "no-store" }).then(async (response) => {
         const data = (await response.json().catch(() => null)) as { crm?: OfficeCrm } | null;
-        return response.ok ? data?.crm : null;
+        return response.ok && data?.crm ? data.crm : null;
       }).catch(() => null),
     ]).then(async ([id, server]) => {
       if (!server) {
