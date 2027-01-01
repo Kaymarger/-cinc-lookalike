@@ -607,6 +607,7 @@ function applyCrm(state: SpaState, crm: OfficeCrm): SpaState {
     reminders: crm.reminders as SpaState["reminders"],
     appointments: crm.appointments as SpaState["appointments"],
     deals: crm.deals as SpaState["deals"],
+    templates: crm.templatesReady ? crm.templates as SpaState["templates"] : state.templates,
     trashed: crm.trashed,
     pipeline: crm.pipeline,
     labels: crm.labels,
@@ -684,14 +685,17 @@ export function CincStoreProvider({ children }: { children: ReactNode }) {
       synced.current = true;
       const done = migrationDone(id);
       migrated.current = done;
-      const next = loadCrm(server, crmSlice(local), done);
+      let next = loadCrm(server, crmSlice(local), done);
+      if (!sanitizeCrm(server).templatesReady) {
+        next = sanitizeCrm({ ...next, templates: local.templates, templatesReady: true });
+      }
       ack.current = sanitizeCrm(next);
       setState((current) => applyCrm(current, next));
-      if (!done) {
+      if (!done || !sanitizeCrm(server).templatesReady) {
         const saved = await fetch("/api/office/crm", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ crm: next, migrate: true }),
+          body: JSON.stringify({ crm: next, migrate: !done }),
         }).then(async (response) => {
           const data = (await response.json().catch(() => null)) as { crm?: OfficeCrm } | null;
           return data?.crm ? sanitizeCrm(data.crm) : next;

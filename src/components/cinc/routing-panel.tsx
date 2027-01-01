@@ -37,76 +37,65 @@ function AgentTable({
   setRow: (id: string, key: keyof WeightRow, value: string, fallback?: string) => void;
 }) {
   const total = rows.reduce((sum, user) => sum + (Number(rowOf(user.id, fallback).weight) || 0), 0) || 1;
-  const columns = tab === "Advanced"
-    ? [heading, "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE", "LEAD CAP", "REASSIGN", "AUTO-REASSIGN", "AVAILABLE", "EXCLUDED", "INCLUDED", "EXCLUSIVE", "CITY/ZIP", "STATE ID", "SWITCHBOARD"]
-    : [heading, "STATUS", "WEIGHT", "MIN PRICE", "MAX PRICE"];
+  const fields: { key: keyof WeightRow | "status"; label: string }[] = tab === "Advanced"
+    ? [
+        { key: "status", label: "Status" },
+        { key: "weight", label: "Weight" },
+        { key: "min", label: "Min Price" },
+        { key: "max", label: "Max Price" },
+        { key: "cap", label: "Lead Cap" },
+        { key: "reassign", label: "Reassign" },
+        { key: "auto", label: "Auto-Reassign" },
+        { key: "available", label: "Available" },
+        { key: "exclude", label: "Excluded" },
+        { key: "include", label: "Included" },
+        { key: "exclusive", label: "Exclusive" },
+        { key: "city", label: "City/ZIP" },
+        { key: "stateId", label: "State ID" },
+        { key: "switchboard", label: "Switchboard" },
+      ]
+    : [
+        { key: "status", label: "Status" },
+        { key: "weight", label: "Weight" },
+        { key: "min", label: "Min Price" },
+        { key: "max", label: "Max Price" },
+      ];
   return (
-    <div>
-      <h3 className="mb-1 text-[13px] font-semibold">{heading === "AGENT" ? "Agents" : heading === "LOAN OFFICER" ? "Loan Officers" : "Listing Agents"}</h3>
-      <div className="overflow-x-auto">
-      <table className={`text-left text-[12px] ${tab === "Advanced" ? "min-w-[1480px]" : "w-full"}`}>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th key={column} className="whitespace-nowrap border-b border-[#eee] px-2 py-2 font-semibold">{column}{column !== heading ? <Help /> : null}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((user) => {
-            const row = rowOf(user.id, fallback);
-            const pct = Math.round(((Number(row.weight) || 0) / total) * 100);
-            return (
-              <tr key={user.id} className="border-b border-[#f3f3f3]">
-                <td className="px-2 py-2">
-                  <a href="/dashboard/spa#settings/profile/profile" className="text-[#1c93b5]">{user.name}</a>
-                  <div className="text-[11px] text-[#888]">{user.role === "broker" || user.role === "admin" ? "Broker" : user.role === "lender" ? "Loan Officer" : "Agent"}</div>
-                  <div className="text-[11px] italic text-[#666]">{pct}%</div>
-                </td>
-                <td className="px-2">
-                  <select className={`${inputCls} w-[72px]`} value={row.status || (user.active ? "YES" : "NO")} onChange={(event) => setRow(user.id, "status", event.target.value, fallback)} aria-label={`${user.name} status`}>
-                    <option>YES</option>
-                    <option>NO</option>
-                  </select>
-                </td>
-                <td className="px-2"><input className={`${inputCls} w-[64px]`} value={row.weight} onChange={(event) => setRow(user.id, "weight", event.target.value, fallback)} /></td>
-                <td className="px-2"><input className={`${inputCls} w-[88px]`} value={money(row.min, "$0")} onChange={(event) => setRow(user.id, "min", event.target.value.replace(/\D/g, ""), fallback)} /></td>
-                <td className="px-2"><input className={`${inputCls} w-[110px]`} value={money(row.max, "$999,999,999")} onChange={(event) => setRow(user.id, "max", event.target.value.replace(/\D/g, "") || "999999999", fallback)} /></td>
-                {tab === "Advanced" ? (
-                  <>
-                    <td className="px-2"><input className={`${inputCls} w-[64px]`} value={row.cap || ""} onChange={(event) => setRow(user.id, "cap", event.target.value, fallback)} /></td>
-                    <td className="px-2">
-                      <select className={`${inputCls} w-[72px]`} value={row.reassign || "No"} onChange={(event) => setRow(user.id, "reassign", event.target.value, fallback)} aria-label={`${user.name} reassign`}>
-                        <option>Yes</option>
-                        <option>No</option>
+    <div className="w-full min-w-0">
+      <h3 className="mb-2 text-[13px] font-semibold">{heading === "AGENT" ? "Agents" : heading === "LOAN OFFICER" ? "Loan Officers" : "Listing Agents"}</h3>
+      <div className="grid gap-3">
+        {rows.map((user) => {
+          const row = rowOf(user.id, fallback);
+          const pct = Math.round(((Number(row.weight) || 0) / total) * 100);
+          return (
+            <article key={user.id} className="w-full min-w-0 border border-[#eee] bg-white p-3">
+              <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <a href="/dashboard/spa#settings/profile/profile" className="text-[13px] text-[#1c93b5]">{user.name}</a>
+                <span className="text-[11px] text-[#888]">{user.role === "broker" || user.role === "admin" ? "Broker" : user.role === "lender" ? "Loan Officer" : "Agent"}</span>
+                <span className="text-[11px] italic text-[#666]">{pct}%</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+                {fields.map((field) => (
+                  <label key={field.key} className="min-w-0 text-[11px] text-[#666]">
+                    <span className="mb-1 flex items-center">{field.label}<Help /></span>
+                    {field.key === "status" || field.key === "reassign" || field.key === "auto" || field.key === "available" ? (
+                      <select className={`${inputCls} w-full`} value={field.key === "status" ? (row.status || (user.active ? "YES" : "NO")) : (row[field.key] || (field.key === "available" ? "Yes" : "No"))} onChange={(event) => setRow(user.id, field.key, event.target.value, fallback)} aria-label={`${user.name} ${field.label}`}>
+                        {field.key === "status" ? <><option>YES</option><option>NO</option></> : <><option>Yes</option><option>No</option></>}
                       </select>
-                    </td>
-                    <td className="px-2">
-                      <select className={`${inputCls} w-[72px]`} value={row.auto || "No"} onChange={(event) => setRow(user.id, "auto", event.target.value, fallback)} aria-label={`${user.name} auto-reassign`}>
-                        <option>Yes</option>
-                        <option>No</option>
-                      </select>
-                    </td>
-                    <td className="px-2">
-                      <select className={`${inputCls} w-[72px]`} value={row.available || "Yes"} onChange={(event) => setRow(user.id, "available", event.target.value, fallback)}>
-                        <option>Yes</option>
-                        <option>No</option>
-                      </select>
-                    </td>
-                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.exclude || ""} onChange={(event) => setRow(user.id, "exclude", event.target.value, fallback)} /></td>
-                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.include || ""} onChange={(event) => setRow(user.id, "include", event.target.value, fallback)} /></td>
-                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.exclusive || ""} onChange={(event) => setRow(user.id, "exclusive", event.target.value, fallback)} /></td>
-                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.city || ""} onChange={(event) => setRow(user.id, "city", event.target.value, fallback)} /></td>
-                    <td className="px-2"><input className={`${inputCls} w-[72px]`} value={row.stateId || ""} onChange={(event) => setRow(user.id, "stateId", event.target.value, fallback)} /></td>
-                    <td className="px-2"><input className={`${inputCls} w-[80px]`} value={row.switchboard || ""} onChange={(event) => setRow(user.id, "switchboard", event.target.value, fallback)} /></td>
-                  </>
-                ) : null}
-              </tr>
-            );
-          })}
-          {!rows.length ? <tr className="bg-[#f3f3f3]"><td className="h-10" colSpan={columns.length} /></tr> : null}
-        </tbody>
-      </table>
+                    ) : (
+                      <input
+                        className={`${inputCls} w-full`}
+                        value={field.key === "min" ? money(row.min, "$0") : field.key === "max" ? money(row.max, "$999,999,999") : (row[field.key] || "")}
+                        onChange={(event) => setRow(user.id, field.key, field.key === "min" || field.key === "max" ? event.target.value.replace(/\D/g, "") : event.target.value, fallback)}
+                      />
+                    )}
+                  </label>
+                ))}
+              </div>
+            </article>
+          );
+        })}
+        {!rows.length ? <div className="h-10 bg-[#f3f3f3]" /> : null}
       </div>
     </div>
   );
@@ -131,7 +120,9 @@ export function RoutingPanel({ users }: { users: RosterUser[] }) {
   const [normalized, setNormalized] = useState(false);
   const [overflow, setOverflow] = useState(false);
   const [pond, setPond] = useState(false);
-  const dirty = useMemo(() => JSON.stringify(weights) !== savedWeights || normalized || overflow || pond, [weights, savedWeights, normalized, overflow, pond]);
+  const [overflowAgent, setOverflowAgent] = useState("");
+  const [pondAgent, setPondAgent] = useState("");
+  const dirty = useMemo(() => JSON.stringify({ weights, normalized, overflow, pond, overflowAgent, pondAgent }) !== savedWeights, [weights, savedWeights, normalized, overflow, pond, overflowAgent, pondAgent]);
 
   useEffect(() => {
     let cancelled = false;
@@ -148,8 +139,16 @@ export function RoutingPanel({ users }: { users: RosterUser[] }) {
           const saved = prefs.routingWeights;
           if (saved && typeof saved === "object") {
             setWeights(saved as Record<string, WeightRow>);
-            setSavedWeights(JSON.stringify(saved));
           }
+          const extra = prefs.routingAdvanced as { normalized?: boolean; overflow?: boolean; pond?: boolean; overflowAgent?: string; pondAgent?: string } | undefined;
+          if (extra) {
+            setNormalized(Boolean(extra.normalized));
+            setOverflow(Boolean(extra.overflow));
+            setPond(Boolean(extra.pond));
+            setOverflowAgent(extra.overflowAgent || "");
+            setPondAgent(extra.pondAgent || "");
+          }
+          setSavedWeights(JSON.stringify({ weights: saved && typeof saved === "object" ? saved : {}, normalized: Boolean(extra?.normalized), overflow: Boolean(extra?.overflow), pond: Boolean(extra?.pond), overflowAgent: extra?.overflowAgent || "", pondAgent: extra?.pondAgent || "" }));
         });
       })
       .catch(() => undefined);
@@ -175,9 +174,10 @@ export function RoutingPanel({ users }: { users: RosterUser[] }) {
 
   async function updateTable() {
     await save();
-    const error = await saveOfficePrefs({ routingWeights: weights });
+    const routingAdvanced = { normalized, overflow, pond, overflowAgent, pondAgent };
+    const error = await saveOfficePrefs({ routingWeights: weights, routingAdvanced });
     if (!error) {
-      setSavedWeights(JSON.stringify(weights));
+      setSavedWeights(JSON.stringify({ weights, ...routingAdvanced }));
       setMessage("Lead routing updated.");
     }
   }
@@ -191,7 +191,7 @@ export function RoutingPanel({ users }: { users: RosterUser[] }) {
   }
 
   return (
-    <section className="mb-4 bg-white p-4">
+    <section className="mb-4 w-full min-w-0 overflow-x-hidden bg-white p-4">
       <div className="mb-2 flex justify-end">
         <button type="button" className="inline-flex items-center gap-1 text-[13px] text-[#1c93b5]" onClick={() => setOverviewOpen((value) => !value)}>
           <span className="grid h-4 w-4 place-items-center rounded-full border border-[#1c93b5] text-[11px]">i</span>
@@ -220,12 +220,28 @@ export function RoutingPanel({ users }: { users: RosterUser[] }) {
                 <option>Yes</option>
               </select>
             </label>
+            {overflow ? (
+              <label className="inline-flex items-center gap-2">Overflow Agent
+                <select className={`${inputCls} min-w-[180px]`} value={overflowAgent} onChange={(event) => setOverflowAgent(event.target.value)} aria-label="Overflow Agent">
+                  <option value="">Select an Agent</option>
+                  {agents.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}
+                </select>
+              </label>
+            ) : null}
             <label className="inline-flex items-center gap-2">Sink or Swim Pond Routing
               <select className={`${inputCls} w-[88px]`} value={pond ? "Yes" : "No"} onChange={(event) => setPond(event.target.value === "Yes")}>
                 <option>No</option>
                 <option>Yes</option>
               </select>
             </label>
+            {pond ? (
+              <label className="inline-flex items-center gap-2">Pond Agent
+                <select className={`${inputCls} min-w-[180px]`} value={pondAgent} onChange={(event) => setPondAgent(event.target.value)} aria-label="Pond Agent">
+                  <option value="">Select an Agent</option>
+                  {agents.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}
+                </select>
+              </label>
+            ) : null}
           </div>
           <label><input type="checkbox" checked={normalized} onChange={(event) => setNormalized(event.target.checked)} /> Normalized Sources</label>
         </div>

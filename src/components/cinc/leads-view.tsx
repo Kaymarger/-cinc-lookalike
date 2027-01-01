@@ -1948,7 +1948,6 @@ function InfoTab({
   return (
     <div className="border border-[#e5e5e5] bg-white p-3 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="sr-only">Details</h3>
         <Btn kind="teal" onClick={() => {
           if (edit) {
             update((current) => ({ ...current, info: { ...current.info, [row.id]: form } }));

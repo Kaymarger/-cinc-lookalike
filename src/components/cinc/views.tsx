@@ -13,7 +13,7 @@ import { OfficeGeneralSettings } from "./office-general";
 import { go, href } from "./route";
 import { INTEGRATIONS, NOTIFY_GROUPS, nowLabel, uid, useCinc, type Deal, type DealStage, type Mail, type Template } from "./store";
 import { templateAudience } from "@/lib/cinc-lists";
-import { dealPotentialAmount, officeDateLabel, templateAudienceFromChecks } from "@/lib/office-display";
+import { dealPotentialAmount, isQaTestLead, isQaTestTemplate, officeDateLabel, templateAudienceFromChecks } from "@/lib/office-display";
 import { assigneeName, chartCity, leadPlace, leadSourceLabel, listCity, registeredAt } from "@/lib/lead-place";
 import { AiSeoPanel, BillingPlaceholder, CustomFieldsPanel, DialerSettingsPanel, PageEditor, SearchSettingsPanel, ThemeLayoutPicker } from "./office-panels";
 import { loadOfficePrefs, saveOfficePrefs } from "./office-prefs";
@@ -895,7 +895,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
 
   if (folder === "templates") {
     const templateQuery = query.trim().toLowerCase();
-    const rows = [...state.templates.filter((item) => item.group === group && (!templateQuery || `${item.name} ${item.type} ${item.createdBy}`.toLowerCase().includes(templateQuery)))].sort((a, b) => {
+    const rows = [...state.templates.filter((item) => !isQaTestTemplate(item) && item.group === group && (!templateQuery || `${item.name} ${item.type} ${item.createdBy}`.toLowerCase().includes(templateQuery)))].sort((a, b) => {
       const av = sortKey === "name" ? a.name : sortKey === "type" ? a.type : a.createdBy;
       const bv = sortKey === "name" ? b.name : sortKey === "type" ? b.type : b.createdBy;
       return av.localeCompare(bv);
@@ -919,7 +919,7 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
               )}>+ Add Group</button>
             </div>
             {state.groups.map((name) => {
-              const count = state.templates.filter((item) => item.group === name).length;
+              const count = state.templates.filter((item) => item.group === name && !isQaTestTemplate(item)).length;
               const on = group === name;
               return (
                 <div key={name} className={`mb-1 flex h-[30px] w-full items-center gap-1 px-2 text-left text-[13px] ${on ? "bg-[#3a97c4] text-white" : "hover:bg-[#f6f6f6]"}`}>
@@ -972,7 +972,10 @@ export function InboxView({ folder }: { folder: "inbox" | "sent" | "drafts" | "t
                     <td>{templateAudience(row.name, row.audience)}</td>
                     <td>{row.createdBy}</td>
                     <td>{row.edited}</td>
-                    <td><button type="button" className="text-[#1c93b5]" onClick={() => chrome.openModal(<ModalFrame title={`${row.name} analytics`} onClose={chrome.closeModal}><p className="text-[13px]">Sends 0 · Opens 0 · Clicks 0. Nothing has been sent from this template.</p><div className="mt-3 text-right"><Btn kind="teal" onClick={chrome.closeModal}>Close</Btn></div></ModalFrame>)}>Analytics</button></td>
+                    <td className="space-x-2">
+                      <button type="button" className="text-[#1c93b5]" onClick={() => chrome.openModal(<ModalFrame title={`${row.name} analytics`} onClose={chrome.closeModal}><p className="text-[13px]">Sends 0 · Opens 0 · Clicks 0. Nothing has been sent from this template.</p><div className="mt-3 text-right"><Btn kind="teal" onClick={chrome.closeModal}>Close</Btn></div></ModalFrame>)}>Analytics</button>
+                      <button type="button" className="text-[#d9363e]" onClick={() => chrome.openModal(<ModalFrame title="Delete this template?" onClose={chrome.closeModal}><p className="text-[13px]">This template will be removed from the office.</p><div className="mt-3 flex justify-end gap-2"><Btn onClick={chrome.closeModal}>Cancel</Btn><Btn kind="teal" onClick={() => { update((current) => ({ ...current, templates: current.templates.filter((item) => item.id !== row.id) })); chrome.closeModal(); chrome.toast("Template deleted."); }}>Delete</Btn></div></ModalFrame>)}>Delete</button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1659,7 +1662,7 @@ export function PropertiesView({ sub }: { sub: "list" | "text" | "open" | "virtu
 function BuyerMatchesModal({ listing, onClose }: { listing: { address: string; price: string; mls: string; beds: number; baths: number; sqft: number; year?: number }; onClose: () => void }) {
   const { leads } = useLeads();
   const { state, ready } = useCinc();
-  const matches = leads.filter((lead) => !lead.trashed && !state.trashed.includes(lead.id) && lead.source !== "seller_signup" && lead.intent !== "seller" && !/^qa audit/i.test(lead.name)).slice(0, 8);
+  const matches = leads.filter((lead) => !lead.trashed && !state.trashed.includes(lead.id) && lead.source !== "seller_signup" && lead.intent !== "seller" && !isQaTestLead(lead)).slice(0, 8);
   const views = matches.reduce((sum, lead) => sum + (lead.viewedProperties?.length || 0), 0);
   const inquiries = matches.filter((lead) => lead.source === "ask_question" || lead.source === "showing_request").length;
   return (

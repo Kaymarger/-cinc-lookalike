@@ -150,6 +150,33 @@ test("a stale tab edit cannot recreate a deleted note or revert pipeline, labels
   assert.equal(afterStale.leadType[lead], "Seller");
 });
 
+test("a deleted template stays deleted after reload and a stale save", () => {
+  const server = sanitizeCrm({
+    templates: [{ id: "tpl-qa", group: "Uncategorized", name: "Office Follow Up", type: "Email", createdBy: "Casey Archibald", edited: "01-01-2027", body: "Hello" }],
+    templatesReady: true,
+    stamps: { templates: { "tpl-qa": 10 } },
+  });
+  const browserA = loadCrm(server, server, true);
+  const saved = applyCrmWrite(server, stampCrmChanges(server, { ...server, templates: [] }, 20), 20);
+  const browserAReload = loadCrm(saved, browserA, true);
+  const staleSave = applyCrmWrite(saved, stampCrmChanges(browserA, browserA, 30), 30);
+  assert.equal(saved.templates.length, 0);
+  assert.equal(saved.tombstones["tpl-qa"], 20);
+  assert.equal(browserAReload.templates.length, 0);
+  assert.equal(staleSave.templates.length, 0);
+});
+
+test("QA test templates are dropped from the office document", () => {
+  const crm = sanitizeCrm({
+    templates: [
+      { id: "tpl-keep", group: "Uncategorized", name: "Day 12 - Email", type: "Email", createdBy: "Kayla Gerak", edited: "10-30-2026", body: "" },
+      { id: "tpl-qa", group: "Uncategorized", name: "QA Audit Template", type: "Email", createdBy: "QA Audit", edited: "01-01-2027", body: "" },
+    ],
+    templatesReady: true,
+  });
+  assert.deepEqual(crm.templates.map((item) => item.id), ["tpl-keep"]);
+});
+
 test("prune removes leftover trash and pipeline for a purged lead", () => {
   const leftover = sanitizeCrm({
     trashed: ["lead-qa-cb20", "crm-1"],

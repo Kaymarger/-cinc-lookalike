@@ -33,3 +33,21 @@ export function templateAudienceFromChecks(buyers: boolean, sellers: boolean): s
 export function officeDateLabel(date = new Date()): string {
   return `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}-${date.getFullYear()}`;
 }
+
+/** QA audit leads, such as "QA Newlead" or "QA Retest". A real name like Qasim does not match. */
+export function isQaTestLead(lead: { name?: string; email?: string }): boolean {
+  const name = (lead.name || "").trim();
+  const email = (lead.email || "").trim().toLowerCase();
+  return /^qa\b/i.test(name) || /^qa[-+.]/.test(email) || email.includes("+qa") || email.startsWith("qa-");
+}
+
+export function isQaTestTemplate(template: { name?: string }): boolean {
+  return /^qa\b/i.test((template.name || "").trim());
+}
+
+export function featuredBedsBaths(beds?: number | null, baths?: number | null): string {
+  const parts: string[] = [];
+  if (Number(beds) > 0) parts.push(`${Number(beds)} beds`);
+  if (Number(baths) > 0) parts.push(`${Number(baths)} baths`);
+  return parts.length ? ` | ${parts.join(" | ")}` : "";
+}
