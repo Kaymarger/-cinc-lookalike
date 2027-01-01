@@ -705,7 +705,9 @@ export async function purgeTrashedQaAuditLeads(): Promise<number> {
   if (!sql) return 0;
   const rows = await sql<{ id: string }[]>`
     DELETE FROM captured_leads
-    WHERE status = 'trashed' AND name ILIKE 'QA AUDIT%'
+    WHERE name ~* '^qa([[:space:]]|$)'
+       OR email ~* '^qa[-+.]'
+       OR email ILIKE '%+qa%'
     RETURNING id
   `;
   return rows.length;

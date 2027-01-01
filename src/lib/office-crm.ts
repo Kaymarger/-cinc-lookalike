@@ -2,12 +2,14 @@ export type CrmNote = { id: string; body: string; at: string; kind?: string; pin
 export type CrmReminder = { id: string; leadId: string; title: string; due: string; done?: boolean; [key: string]: unknown };
 export type CrmAppointment = { id: string; title: string; when: string; leadId?: string; [key: string]: unknown };
 export type CrmDeal = { id: string; client?: string; address?: string; [key: string]: unknown };
+export type CrmTemplate = { id: string; group: string; name: string; type: "Email" | "Text"; createdBy: string; edited: string; body: string; audience?: string };
 
 export type CrmStampMaps = {
   notes: Record<string, number>;
   reminders: Record<string, number>;
   appointments: Record<string, number>;
   deals: Record<string, number>;
+  templates: Record<string, number>;
   trashed: Record<string, number>;
   pipeline: Record<string, number>;
   labels: Record<string, number>;
@@ -25,6 +27,8 @@ export type OfficeCrm = {
   reminders: CrmReminder[];
   appointments: CrmAppointment[];
   deals: CrmDeal[];
+  templates: CrmTemplate[];
+  templatesReady: boolean;
   trashed: string[];
   pipeline: Record<string, string>;
   labels: Record<string, string[]>;
@@ -44,6 +48,7 @@ const EMPTY_STAMPS: CrmStampMaps = {
   reminders: {},
   appointments: {},
   deals: {},
+  templates: {},
   trashed: {},
   pipeline: {},
   labels: {},
@@ -61,6 +66,8 @@ export const EMPTY_CRM: OfficeCrm = {
   reminders: [],
   appointments: [],
   deals: [],
+  templates: [],
+  templatesReady: false,
   trashed: [],
   pipeline: {},
   labels: {},
@@ -101,6 +108,7 @@ function sanitizeStamps(value: unknown): CrmStampMaps {
     reminders: stampMap(raw.reminders),
     appointments: stampMap(raw.appointments),
     deals: stampMap(raw.deals),
+    templates: stampMap(raw.templates),
     trashed: stampMap(raw.trashed),
     pipeline: stampMap(raw.pipeline),
     labels: stampMap(raw.labels),
@@ -141,6 +149,7 @@ function dropTombstoned(crm: OfficeCrm): OfficeCrm {
     reminders: crm.reminders.filter((row) => !dead[row.id]),
     appointments: crm.appointments.filter((row) => !dead[row.id]),
     deals: crm.deals.filter((row) => !dead[row.id]),
+    templates: crm.templates.filter((row) => !dead[row.id] && !/^qa\b/i.test(row.name)),
   };
 }
 
@@ -173,6 +182,13 @@ export function sanitizeCrm(input: unknown): OfficeCrm {
     const id = text(row.id, 80);
     if (!id) return [];
     return [{ ...row, id, client: text(row.client, 120), address: text(row.address, 200) }];
+  }) : [];
+  const templates = Array.isArray(raw.templates) ? raw.templates.flatMap((item) => {
+    const row = record(item);
+    const id = text(row.id, 80);
+    if (!id) return [];
+    const type = row.type === "Text" ? "Text" as const : "Email" as const;
+    return [{ id, group: text(row.group, 80) || "Uncategorized", name: text(row.name, 160), type, createdBy: text(row.createdBy, 80), edited: text(row.edited, 40), body: text(row.body, 20000), audience: text(row.audience, 40) || undefined }];
   }) : [];
   const trashed = Array.isArray(raw.trashed) ? [...new Set(raw.trashed.map((id) => text(id, 80)).filter(Boolean))] : [];
   const stringMap = (value: unknown) => Object.fromEntries(Object.entries(record(value)).map(([key, item]) => [key.slice(0, 80), text(item, 200)]));
@@ -208,6 +224,8 @@ export function sanitizeCrm(input: unknown): OfficeCrm {
     reminders: byId(reminders),
     appointments: byId(appointments),
     deals: byId(deals),
+    templates: byId(templates),
+    templatesReady: Boolean(raw.templatesReady) || Array.isArray(raw.templates),
     trashed,
     pipeline: stringMap(raw.pipeline),
     labels,
@@ -248,6 +266,8 @@ export function mergeCrm(serverInput: unknown, localInput: unknown): OfficeCrm {
     reminders: byId([...server.reminders, ...local.reminders.filter((row) => !tombstones[row.id])]),
     appointments: byId([...server.appointments, ...local.appointments.filter((row) => !tombstones[row.id])]),
     deals: byId([...server.deals, ...local.deals.filter((row) => !tombstones[row.id])]),
+    templates: byId([...(server.templatesReady ? server.templates : []), ...local.templates.filter((row) => !tombstones[row.id] && (!server.templatesReady || !server.templates.some((item) => item.id === row.id)))]),
+    templatesReady: true,
     trashed: [...new Set([...server.trashed, ...local.trashed])],
     pipeline: { ...local.pipeline, ...server.pipeline },
     labels: { ...local.labels, ...server.labels },
@@ -264,6 +284,7 @@ export function mergeCrm(serverInput: unknown, localInput: unknown): OfficeCrm {
       reminders: { ...local.stamps.reminders, ...server.stamps.reminders },
       appointments: { ...local.stamps.appointments, ...server.stamps.appointments },
       deals: { ...local.stamps.deals, ...server.stamps.deals },
+      templates: { ...local.stamps.templates, ...server.stamps.templates },
       trashed: { ...local.stamps.trashed, ...server.stamps.trashed },
       pipeline: { ...local.stamps.pipeline, ...server.stamps.pipeline },
       labels: { ...local.stamps.labels, ...server.stamps.labels },
@@ -311,6 +332,7 @@ export function stampCrmChanges(previousInput: unknown, nextInput: unknown, now 
     reminders: { ...previous.stamps.reminders, ...next.stamps.reminders },
     appointments: { ...previous.stamps.appointments, ...next.stamps.appointments },
     deals: { ...previous.stamps.deals, ...next.stamps.deals },
+    templates: { ...previous.stamps.templates, ...next.stamps.templates },
     trashed: { ...previous.stamps.trashed, ...next.stamps.trashed },
     pipeline: { ...previous.stamps.pipeline, ...next.stamps.pipeline },
     labels: { ...previous.stamps.labels, ...next.stamps.labels },
@@ -334,6 +356,8 @@ export function stampCrmChanges(previousInput: unknown, nextInput: unknown, now 
   for (const id of removedIds(previous.appointments, next.appointments)) tombstones[id] = now;
   for (const id of changedIds(previous.deals, next.deals)) stamps.deals[id] = now;
   for (const id of removedIds(previous.deals, next.deals)) tombstones[id] = now;
+  for (const id of changedIds(previous.templates, next.templates)) stamps.templates[id] = now;
+  for (const id of removedIds(previous.templates, next.templates)) tombstones[id] = now;
 
   const leadIds = new Set([
     ...Object.keys(previous.pipeline), ...Object.keys(next.pipeline),
@@ -514,6 +538,7 @@ export function applyCrmWrite(serverInput: unknown, incomingInput: unknown, now 
   const reminders = mergeRows(server.reminders, incoming.reminders, server.stamps.reminders, incoming.stamps.reminders, tombstones, now);
   const appointments = mergeRows(server.appointments, incoming.appointments, server.stamps.appointments, incoming.stamps.appointments, tombstones, now);
   const deals = mergeRows(server.deals, incoming.deals, server.stamps.deals, incoming.stamps.deals, tombstones, now);
+  const templates = mergeRows(server.templates, incoming.templates, server.stamps.templates, incoming.stamps.templates, tombstones, now);
   const maps = mergeLeadMaps(server, incoming);
 
   const grouped: Record<string, CrmNote[]> = {};
@@ -527,6 +552,8 @@ export function applyCrmWrite(serverInput: unknown, incomingInput: unknown, now 
     reminders: reminders.rows,
     appointments: appointments.rows,
     deals: deals.rows,
+    templates: templates.rows,
+    templatesReady: server.templatesReady || incoming.templatesReady || incoming.templates.length > 0,
     trashed: maps.trashed,
     pipeline: maps.pipeline,
     labels: maps.labels,
@@ -544,6 +571,7 @@ export function applyCrmWrite(serverInput: unknown, incomingInput: unknown, now 
       reminders: reminders.stamps,
       appointments: appointments.stamps,
       deals: deals.stamps,
+      templates: templates.stamps,
     },
   });
 }

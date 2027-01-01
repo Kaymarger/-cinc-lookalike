@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useChrome } from "./chrome-context";
 import { loadOfficePrefs, readLocalPrefs, saveOfficePrefs, writeLocalPrefs } from "./office-prefs";
+import { featuredBedsBaths } from "@/lib/office-display";
 import { Btn, inputCls } from "./ui";
 
 const LAYOUTS = ["Default", "Lucid", "Spring", "Circles", "Split", "Photo", "Video", "Castle", "Castle Light", "Castle Dark"] as const;
@@ -552,7 +553,7 @@ export function PageEditor({ page }: { page: string }) {
                     {card.image ? <img src={card.image} alt="" className="h-28 w-full object-cover" /> : <div className="grid h-28 place-items-center bg-[#f4f7f8] text-[12px] text-[#888]">No photo</div>}
                     <div className="p-2">
                       <p className="font-semibold text-[#7ec8de]">{card.address}</p>
-                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"}{` | ${card.beds || 0} beds | ${card.baths || 0} baths`}</p>
+                      <p className="text-[12px] text-[#666]">{card.price ? `$${Number(card.price).toLocaleString("en-CA")}` : "Price on request"}{featuredBedsBaths(card.beds, card.baths)}</p>
                     </div>
                   </div>
                 ))}

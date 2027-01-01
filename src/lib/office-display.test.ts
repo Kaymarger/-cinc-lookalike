@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dealPotentialAmount, officeAddedLead, registeredPhrase, templateAudienceFromChecks } from "./office-display.ts";
+import { dealPotentialAmount, featuredBedsBaths, isQaTestLead, isQaTestTemplate, officeAddedLead, registeredPhrase, templateAudienceFromChecks } from "./office-display.ts";
 
 test("manual office leads are recognized after the notes rewrite", () => {
   assert.equal(officeAddedLead("Added by an agent"), true);
@@ -23,4 +23,19 @@ test("template audience follows the checked boxes", () => {
   assert.equal(templateAudienceFromChecks(true, false), "Buyers");
   assert.equal(templateAudienceFromChecks(true, true), "Buyers & Sellers");
   assert.equal(templateAudienceFromChecks(false, true), "Sellers");
+});
+
+test("QA test leads and templates are recognized without matching a real name", () => {
+  assert.equal(isQaTestLead({ name: "QA Newlead" }), true);
+  assert.equal(isQaTestLead({ name: "QA Retest" }), true);
+  assert.equal(isQaTestLead({ name: "Qasim Ali" }), false);
+  assert.equal(isQaTestTemplate({ name: "QA Audit Template" }), true);
+  assert.equal(isQaTestTemplate({ name: "Day 12 - Email" }), false);
+});
+
+test("featured cards hide zero or missing beds and baths", () => {
+  assert.equal(featuredBedsBaths(0, 0), "");
+  assert.equal(featuredBedsBaths(undefined, null), "");
+  assert.equal(featuredBedsBaths(3, 0), " | 3 beds");
+  assert.equal(featuredBedsBaths(3, 2), " | 3 beds | 2 baths");
 });
